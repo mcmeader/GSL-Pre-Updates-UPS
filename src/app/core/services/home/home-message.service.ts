@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, filter, finalize, Observable, take } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/app/environments/environment';
 import { ApiResponse } from '../../models/common/api.common.model';
 import { GetAllMessages, HomeMessage } from '../../models/home/message.model';
 import { CommonUtils } from '../../utils/common/common.utils';

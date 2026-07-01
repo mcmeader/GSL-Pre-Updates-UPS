@@ -1,14 +1,32 @@
-import { Component, Input, output } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  IonButton,
+  IonCol,
+  IonIcon,
+  IonInput,
+  IonRow,
+} from '@ionic/angular/standalone';
 import { InputType, SpecialCharacters } from 'src/app/core/enums';
+import { SortType } from 'src/app/core/models/common/table-column.model';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { IMAGE_SRC } from '../../../shared-constants';
 
 @Component({
   selector: 'app-table-search-component',
+  imports: [
+    IonRow,
+    IonCol,
+    NgClass,
+    IonInput,
+    IonIcon,
+    IonButton,
+    ReactiveFormsModule,
+    FormsModule,
+  ],
   templateUrl: './table-search.component.html',
   styleUrls: ['./table-search.component.scss'],
-  standalone: false,
 })
 export class TableSearchComponent {
   //Required Fields
@@ -24,9 +42,14 @@ export class TableSearchComponent {
   @Input() placeholder = '';
   //Align header text left, otherwise align right
   @Input() rightAlign = false;
+  @Input() isSort = false;
 
   //Outputs
-  emitSearch = output<KeyboardEvent>();
+  @Output() emitSearch = new EventEmitter<KeyboardEvent>();
+  @Output() sortChange = new EventEmitter<SortType>();
+
+  showCancelButton = false;
+  isAscOrder = false;
 
   readonly IMAGE_SRC = IMAGE_SRC;
   readonly InputType = InputType;
@@ -47,5 +70,10 @@ export class TableSearchComponent {
   clearText() {
     this.control.setValue('');
     this.emitSearch.emit(this.control.value);
+  }
+
+  onSortChange() {
+    this.isAscOrder = !this.isAscOrder;
+    this.sortChange.emit(this.isAscOrder ? 'asc' : 'desc');
   }
 }

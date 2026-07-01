@@ -1,0 +1,17 @@
+input {
+  width: 3.5rem;
+  height: 35px;
+  margin-bottom: 10px;
+
+  &.start-time-field {
+    margin-left: 10px;
+  }
+}
+
+.offset-field {
+  margin-bottom: 10px;
+}
+
+.field-labels {
+  text-transform: uppercase;
+}

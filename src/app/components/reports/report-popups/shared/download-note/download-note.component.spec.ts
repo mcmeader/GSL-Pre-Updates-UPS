@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DownloadNoteComponent } from './download-note.component';
 
 describe('DownloadNoteComponent', () => {
@@ -10,11 +9,8 @@ describe('DownloadNoteComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DownloadNoteComponent],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(DownloadNoteComponent);
     component = fixture.componentInstance;
     component.numRows = '2,000';

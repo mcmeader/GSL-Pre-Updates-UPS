@@ -1,0 +1,77 @@
+<div class="cross-reference-page">
+  <h1 class="heading">{{ CONST.HEADER }}</h1>
+  <ion-row>
+    <ion-col size="auto" class="pr-32">
+      <ion-card class="cross-reference-card">
+        <form [formGroup]="crossReferenceForm">
+          <ion-row class="ion-justify-content-between">
+            <ion-col size="5">
+              <div
+                class="tracking-number-input-container"
+                [class.invalid-tracking-number]="isInvalid()"
+              >
+                <app-form-input-field
+                  [label]="CONST.OLD"
+                  [required]="true"
+                  [placeholder]="CONST.PLACEHOLDER"
+                  [maxLength]="18"
+                  [formControlName]="FORM_CONTROLS.OLD"
+                  (input)="resetValidationFlag()"
+                >
+                </app-form-input-field>
+                @if (isInvalid()) {
+                  <div class="tracking-number-invalid-error-message">
+                    {{ CONST.INVALID }}
+                  </div>
+                }
+              </div>
+            </ion-col>
+            <ion-col size="5">
+              <div
+                class="tracking-number-input-container"
+                [class.invalid-tracking-number]="isSame()"
+              >
+                <app-form-input-field
+                  [label]="CONST.NEW"
+                  [required]="true"
+                  [placeholder]="CONST.PLACEHOLDER"
+                  [maxLength]="18"
+                  [formControlName]="FORM_CONTROLS.NEW"
+                  (input)="resetValidationFlag()"
+                >
+                </app-form-input-field>
+                @if (isSame()) {
+                  <div class="tracking-number-invalid-error-message">
+                    {{ CONST.SAME }}
+                  </div>
+                }
+              </div>
+            </ion-col>
+            <ion-col size="2" class="ion-text-end">
+              <ion-button
+                class="submit-btn"
+                [disabled]="crossReferenceForm.invalid"
+                type="submit"
+                (click)="submit()"
+              >
+                {{ CONST.SUBMIT }}
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </form>
+      </ion-card>
+      <div
+        class="cross-reference-table-container"
+        [ngStyle]="{ opacity: !tableData().length && !isFormSubmitted ? 0 : 1 }"
+      >
+        <app-table
+          [displayedColumns]="displayedColumns"
+          [columns]="COLUMN_CONFIG"
+          [data]="tableData()"
+          #childTable
+        >
+        </app-table>
+      </div>
+    </ion-col>
+  </ion-row>
+</div>

@@ -6,3 +6,16 @@
   margin-bottom: 1rem;
 }
 
+.from-to-date-container {
+  ::ng-deep {
+    .mat-datepicker-toggle {
+      .mdc-icon-button {
+        img {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}

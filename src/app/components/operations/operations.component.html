@@ -1,0 +1,299 @@
+<body class="arrive-depart">
+  <!-- Table header -->
+  <app-table-header
+    [headerText]="
+      operationType === OPERATION_TYPES.ARRIVE
+        ? CONSTANTS.ARRIVE
+        : CONSTANTS.DEPART
+    "
+    [hasSubHeader]="false"
+    [hasAddItem]="true"
+    [hasSingleAlternateAddItem]="true"
+    [alternateAddItemSrc]="SRC.ADD_CIRCLE_FILL"
+    [alternateAddButtonText]="CONSTANTS.KEY_ENTRY"
+    [filterDisabled]="!isFilterEnabled"
+    (clearFilterEvent)="clearAllFilters()"
+    (exportExcelEvent)="exportExcel()"
+    (addItemEvent)="addKeyEntry()"
+  ></app-table-header>
+  <div class="table-container">
+    <!-- Table -->
+    <div class="arrive-depart-table">
+      <table mat-table matSort [dataSource]="dataSource">
+        <caption>
+          {{
+            operationType === OPERATION_TYPES.ARRIVE
+              ? CONSTANTS.ARRIVE
+              : CONSTANTS.DEPART
+          }}
+        </caption>
+
+        <!-- ULD Number -->
+        <ng-container matColumnDef="ULDNumber">
+          <th mat-header-cell mat-sort-header *matHeaderCellDef id="header">
+            <app-table-search-component
+              [columnName]="COLUMN_TEXT.ULD_NUMBER"
+              [control]="uldNumberData.formControl"
+              [sortColumn]="true"
+              (emitSearch)="search()"
+              [isSort]="true"
+              (sortChange)="sortDataSource('ULDNumber', $event)"
+            >
+            </app-table-search-component>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let operations"
+            headers="header"
+            class="left-data-column"
+          >
+            {{ operations.ULDNumber }}
+          </td>
+        </ng-container>
+
+        <!-- ULD Type -->
+        <ng-container matColumnDef="ULDType">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <app-table-header-dropdown
+              [columnText]="COLUMN_TEXT.ULD_TYPE"
+              [itemId]="uldTypeData.itemId"
+              [searchResults]="uldType"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[0]"
+              [sortColumn]="true"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, uldTypeData)
+              "
+              [isSort]="true"
+              (sortChange)="sortDataSource('ULDType', $event)"
+            >
+            </app-table-header-dropdown>
+          </th>
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations?.ULDType }}
+          </td>
+        </ng-container>
+
+        <!-- Load Create Date -->
+        <ng-container matColumnDef="loadCreateDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <ion-row class="th-text"
+              >{{ COLUMN_TEXT.LOAD_CREATE_DATE }}
+              <ion-button
+                fill="clear"
+                size="small"
+                class="sorting-btn"
+                (click)="onSortChange('date')"
+              >
+                <ion-icon
+                  src="assets/sort-up-down.svg"
+                  class="btn-icon"
+                ></ion-icon>
+              </ion-button>
+            </ion-row>
+            <div class="date-picker-container">
+              <app-form-date-picker
+                [icon]="SRC.CALENDAR"
+                [formControl]="loadCreateDateData.formControl"
+                [maxDate]="maxDate"
+                [minDate]="minDate"
+                [placeholder]="CONSTANTS.SELECT_DATE"
+                (valueChange)="search()"
+              ></app-form-date-picker>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations.loadCreateDate | date: "yyyy-MM-dd" }}
+            <!--   -->
+          </td>
+        </ng-container>
+
+        <!-- Destination CC -->
+        <ng-container matColumnDef="destCC">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <app-table-search-component
+              [columnName]="COLUMN_TEXT.DESTINATION_CC"
+              [control]="destinationCcData.formControl"
+              [sortColumn]="true"
+              (emitSearch)="search()"
+              [isSort]="true"
+              (sortChange)="sortDataSource('destCC', $event)"
+            ></app-table-search-component>
+          </th>
+
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations.destCC }}
+          </td>
+        </ng-container>
+
+        <!-- Destination Slic -->
+        <ng-container matColumnDef="destSLIC">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <app-table-search-component
+              [columnName]="COLUMN_TEXT.DESTINATION_SLIC"
+              [control]="destinationSlicData.formControl"
+              [sortColumn]="true"
+              (emitSearch)="search()"
+              [isSort]="true"
+              (sortChange)="sortDataSource('destSLIC', $event)"
+            >
+            </app-table-search-component>
+          </th>
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations.destSLIC }}
+          </td>
+        </ng-container>
+
+        <!-- Destination Sort -->
+        <ng-container matColumnDef="destSort">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <app-table-header-dropdown
+              [columnText]="COLUMN_TEXT.DESTINATION_SORT"
+              [itemId]="destinationSortData.itemId"
+              [searchResults]="destinationSort"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[1]"
+              [sortColumn]="true"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, destinationSortData)
+              "
+              [isSort]="true"
+              (sortChange)="sortDataSource('destSort', $event)"
+              [popoverStyle]="{ maxWidth: 150, offsetX: -65 }"
+            >
+            </app-table-header-dropdown>
+          </th>
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations.destSort }}
+          </td>
+        </ng-container>
+
+        <!-- Service Level -->
+        <ng-container matColumnDef="serviceLevel">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <app-table-header-dropdown
+              [columnText]="COLUMN_TEXT.SERVICE_LEVEL"
+              [itemId]="serviceLevelData.itemId"
+              [searchResults]="serviceLevel"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[2]"
+              [sortColumn]="true"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, serviceLevelData)
+              "
+              [isSort]="true"
+              (sortChange)="sortDataSource('serviceLevel', $event)"
+              [popoverStyle]="{ maxWidth: 100, offsetX: -65 }"
+            >
+            </app-table-header-dropdown>
+          </th>
+          <td mat-cell *matCellDef="let operations" headers="header">
+            {{ operations.serviceLevel }}
+          </td>
+        </ng-container>
+
+        <!-- Arrive/Depart Date -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header id="header">
+            <ion-row class="th-text"
+              >{{
+                operationType === OPERATION_TYPES.ARRIVE
+                  ? COLUMN_TEXT.ARRIVE_DATE
+                  : COLUMN_TEXT.DEPART_DATE
+              }}
+              <ion-button
+                fill="clear"
+                size="small"
+                class="sorting-btn"
+                (click)="onSortChange('date')"
+              >
+                <ion-icon
+                  src="assets/sort-up-down.svg"
+                  class="btn-icon"
+                ></ion-icon>
+              </ion-button>
+            </ion-row>
+            <div class="date-picker-container">
+              <app-form-date-picker
+                [icon]="SRC.CALENDAR"
+                [formControl]="dateData.formControl"
+                [maxDate]="maxDate"
+                [minDate]="minDate"
+                [placeholder]="CONSTANTS.SELECT_DATE"
+                (valueChange)="search()"
+              ></app-form-date-picker>
+            </div>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let operations; let i = index"
+            headers="header"
+            class="arrive-date"
+          >
+            @if (operations.date) {
+              <div>
+                {{
+                  operationType === OPERATION_TYPES.ARRIVE
+                    ? operations.arriveDate
+                    : operations.departDate
+                }}
+              </div>
+            }
+            @if (!operations.date) {
+              <div class="operations-popup-wrapper">
+                @if (operationType === OPERATION_TYPES.ARRIVE) {
+                  <a (click)="openArrivePopup(operations)">
+                    {{ CONSTANTS.ARRIVE }}
+                    <img
+                      [src]="SRC.ARROW_RIGHT_BLUE"
+                      [alt]="CONSTANTS.RIGHT_ARROW"
+                    />
+                  </a>
+                }
+                @if (operationType === OPERATION_TYPES.DEPART) {
+                  <a (click)="openDepartPopup(operations)">
+                    {{ CONSTANTS.DEPART }}
+                    <img
+                      [src]="SRC.ARROW_RIGHT_BLUE"
+                      [alt]="CONSTANTS.RIGHT_ARROW"
+                    />
+                  </a>
+                }
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"
+        ></tr>
+
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns; let i = index"
+        ></tr>
+
+        <!-- No data row -->
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell no-border no-results"
+            [attr.colspan]="displayedColumns.length"
+          >
+            <app-no-results-found></app-no-results-found>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+</body>

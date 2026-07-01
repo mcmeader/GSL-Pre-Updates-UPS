@@ -1,0 +1,189 @@
+.uld-count-modal-container {
+  padding: 24px;
+  .uld-count-card {
+    border: 1px solid #ccc;
+  }
+  .custom-col {
+    display: flex;
+    align-items: flex-start;
+  }
+  .close-time {
+    margin: 0 16px;
+    app-form-time-picker {
+      ::ng-deep {
+        .input-label {
+          font-size: 14px;
+          margin-top: 5px;
+          color: inherit;
+          .required-field {
+            font-size: inherit;
+            bottom: 0;
+          }
+        }
+        .form-control {
+          min-height: 40px;
+          width: 90px;
+          --padding-start: 10px;
+        }
+      }
+    }
+  }
+  .percent-full {
+    app-form-input-field {
+      ::ng-deep {
+        .text-label {
+          font-size: 14px;
+          margin-bottom: 5px;
+          .required-field {
+            font-size: inherit;
+            bottom: 0;
+          }
+        }
+        .custom-item {
+          width: 90px;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+
+  .sort-date-picker-container {
+    width: 140px;
+    .date-label {
+      font-size: 14px;
+      margin-bottom: 0;
+      .required-field {
+        color: #cc0000;
+      }
+    }
+    ::ng-deep {
+      app-form-date-picker {
+        .date-picker-wrapper {
+          margin-bottom: 0;
+          margin-top: 0;
+        }
+        --mdc-outlined-text-field-container-shape: 2px;
+        --mdc-icon-button-state-layer-size: 40px;
+        mat-form-field {
+          margin-top: 6px;
+          width: 100%;
+        }
+        .mat-mdc-icon-button.mat-mdc-button-base {
+          padding: 6px 12px 12px 12px;
+        }
+        .mat-mdc-text-field-wrapper {
+          border-radius: 2px;
+          height: 40px;
+          font-size: 14px;
+          padding-right: 0;
+          input {
+            font-size: 14px;
+          }
+        }
+      }
+      .mat-datepicker-input {
+        height: 40px !important;
+      }
+    }
+  }
+  .btn-container {
+    margin-left: 16px;
+    align-self: anchor-center;
+    margin-top: 18px;
+    .submit-btn {
+      --background: #2196f3;
+      margin: 0;
+      --box-shadow: none;
+      text-transform: capitalize;
+      &[disabled] {
+        --background: #aaaaaa;
+        opacity: 1;
+      }
+    }
+  }
+  .uld-count-table-container {
+    ::ng-deep {
+      .custom-header-empty-size {
+        display: none;
+      }
+    }
+    .th-text {
+      display: flex;
+      align-items: center;
+      justify-content: left;
+      padding-left: 16px;
+      background-color: #e4e4e4;
+      border-bottom: 1px solid #9b9b9b;
+      border-right: 1px solid #9b9b9b;
+      border-top: 1px solid #9b9b9b;
+      white-space: nowrap;
+      font-size: 12px;
+      font-family:
+        Roboto,
+        Helvetica Neue,
+        sans-serif;
+      height: 30px;
+      font-weight: 500;
+      .checkbox-label {
+        font-size: 12px;
+        line-height: 16px;
+        margin: 0;
+      }
+    }
+    .item {
+      --background: transparent;
+      --padding-start: 0;
+      --min-height: 20px;
+      --background-focused: transparent;
+      --background-hover: transparent;
+      .btn-label {
+        font-size: 14px;
+        line-height: 16px;
+        margin: 0;
+      }
+    }
+    .checkbox {
+      --checkbox-background-checked: #2196f3;
+      --border-color-checked: #2196f3;
+    }
+  }
+
+  .key-update-btn {
+    --border-color: #aaaaaa;
+    --color: #aaaaaa;
+    height: 35px;
+    --border-width: 1px;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 19px;
+    text-transform: capitalize;
+    margin-top: 1.5rem;
+    &.active-clear-btn {
+      --border-color: #2196f3;
+      --color: #2196f3;
+    }
+    &[disabled] {
+      --border-color: #aaaaaa;
+      --color: #aaaaaa;
+      opacity: 1;
+    }
+  }
+}
+.action-btn-column {
+  display: flex;
+  align-items: end;
+  justify-content: flex-end;
+  align-self: anchor-center;
+  app-filter-icon {
+    display: block;
+    margin-block-end: 17px;
+  }
+}
+
+.checkbox-item-container {
+  padding-left: 2.5rem;
+}
+.radio-btn {
+  margin: 0 10px 0 0;
+  --color-checked: #2196f3;
+}

@@ -1,0 +1,57 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [rightButton]="{
+    text: CONST.SUBMIT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+  }"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+  }"
+  (emitExit)="onClose()"
+  (emitLeftClick)="onClose()"
+  (emitRightClick)="submit()"
+>
+  <div [formGroup]="EDIForm" class="edit-edi-container">
+    <ion-row class="mb-24">
+      <ion-col size="7" class="plr-8">
+        <!-- equipmentNumber  -->
+        <app-form-input-field
+          [label]="CONST.EQUIPMENT_NUMBER"
+          formControlName="equipmentNumber"
+          [required]="false"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="5" class="plr-8">
+        <!-- Origin Sort -->
+        <app-form-select
+          [label]="CONST.ORIGIN_SORT"
+          [options]="sortOption"
+          [formControlName]="'originSort'"
+          [required]="false"
+        >
+        </app-form-select>
+      </ion-col>
+
+      <ion-col size="7" class="plr-8">
+        <!-- destinationMnemonic  -->
+        <app-form-input-field
+          [label]="CONST.DESTINATION_MNEMONIC"
+          formControlName="destinationMnemonic"
+          [required]="false"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="5" class="plr-8">
+        <!-- Origin Sort -->
+        <app-form-select
+          [label]="CONST.DESTINATION_SORT"
+          [options]="sortOption"
+          [formControlName]="'destinationSort'"
+          [required]="false"
+        >
+        </app-form-select>
+      </ion-col>
+    </ion-row>
+  </div>
+</app-modal-frame>

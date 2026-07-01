@@ -7,14 +7,15 @@
   </span>
   <span class="input-form-control-container">
     <ion-input
+      appTimeInput
       class="form-control"
       [formControlName]="control"
+      [ngxTimepicker]="picker"
+      [format]="24"
       [disableClick]="true"
-      [placeholder]="placeholderText"
-      (ionInput)="fixTimeFormat()"
-      (ionBlur)="validateTimeOnBlur()"
+      [placeholder]="defaultStartTime"
+      [maxlength]="5"
     ></ion-input>
-
     <ngx-material-timepicker-toggle
       [for]="picker"
       [ngClass]="{ 'alt-spacing': altIconSpacing }"
@@ -25,7 +26,6 @@
     <ngx-material-timepicker
       #picker
       [defaultTime]="form.get(control)?.value || defaultStartTime"
-      [format]="24"
       (timeSet)="inputChanged($event)"
     ></ngx-material-timepicker>
   </span>

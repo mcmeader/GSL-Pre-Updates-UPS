@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { currentLocale } from 'src/app/locale.config';
 
 @Component({
   selector: 'app-nav-icon',
@@ -11,7 +10,6 @@ import { currentLocale } from 'src/app/locale.config';
 export class NavIconComponent {
   @Input({ required: true }) icon!: string | undefined;
   @Input({ required: true }) route!: string | undefined;
-  @Input() localize = true;
   @Input() displayText = '';
   @Input() hasDisplayText = false;
 
@@ -22,8 +20,6 @@ export class NavIconComponent {
   }
 
   get link() {
-    const localizedRoute = `${currentLocale()}${this.route}`;
-    const route = `${this.route}`;
-    return this.localize ? localizedRoute : route;
+    return `${this.route}`;
   }
 }

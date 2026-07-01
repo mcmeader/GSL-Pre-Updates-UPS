@@ -1,7 +1,7 @@
 import { MESSAGE_TYPE } from 'src/app/core/models/home/message.model';
-import { IOption } from '../../shared/form/components/form-select/form-select.component';
+import { IOption } from '../../shared/form/components/form-select/form-select.model';
 
-export const EDIT_MESSAGE_CONSTS = {
+export const CONSTS = {
   HEADER_EDIT: $localize`Edit Notification`,
   HEADER_ADD: $localize`Add Notification`,
   DISPLAY_TYPE: $localize`Display Type`,

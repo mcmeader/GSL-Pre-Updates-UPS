@@ -8,8 +8,7 @@ import {
 import { FormControl } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject } from 'rxjs';
-import { STOP_TYPES } from 'src/app/components/operations/pickup-assignment/pickup/pickup.constants';
-import { STATUS_OPTIONS } from '../../../shared-constants';
+import { STATUS_OPTIONS, STOP_TYPES } from '../../../shared-constants';
 import { TableDropdownStatusComponent } from './table-dropdown-status.component';
 import {
   IDO_ICONS,
@@ -26,9 +25,7 @@ describe('TableDropdownStatusComponent', () => {
       imports: [MatTooltipModule],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TableDropdownStatusComponent);
     component = fixture.componentInstance;
     component.header = '';
@@ -39,6 +36,8 @@ describe('TableDropdownStatusComponent', () => {
       checkAllIds: true,
     };
     component.resetData = new BehaviorSubject(false);
+    component.showDropdown = true;
+
     fixture.detectChanges();
   });
 

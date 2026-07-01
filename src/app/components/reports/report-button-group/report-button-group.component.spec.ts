@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
+import { RolePermissionsUtils } from 'src/app/core/utils/permissions/screen-permissions/role-permissions.utils';
 import { ReportButtonGroupComponent } from './report-button-group.component';
 
 describe('ReportButtonGroupComponent', () => {
@@ -11,7 +9,6 @@ describe('ReportButtonGroupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ReportButtonGroupComponent],
-      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: RolePermissionsUtils,
@@ -19,9 +16,7 @@ describe('ReportButtonGroupComponent', () => {
         },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ReportButtonGroupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

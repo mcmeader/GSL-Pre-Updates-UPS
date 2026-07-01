@@ -1,14 +1,14 @@
 <form [formGroup]="formGroupValue">
   <ion-row class="from-to-date-container">
     <!-- From Date -->
-    <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="12">
+    <ion-col size="6">
       <div>
         <span>{{ CONSTS.FROM_LABEL }}</span>
       </div>
       <app-form-date-picker
         class="report-date-picker"
-        [minDate]="customMinFromDate ? customMinFromDate : minDate"
-        [maxDate]="customMaxFromDate ? customMaxFromDate : maxDate"
+        [minDate]="minDate"
+        [maxDate]="maxDate"
         [formControlName]="fromControl"
         [icon]="SRC.CALENDAR"
         (valueChange)="updateValue()"
@@ -16,14 +16,14 @@
     </ion-col>
 
     <!-- To Date -->
-    <ion-col size="12" size-sm="6" size-md="6" size-lg="6" size-xl="12">
+    <ion-col size="6">
       <div>
         <span>{{ CONSTS.TO_LABEL }}</span>
       </div>
       <app-form-date-picker
         class="report-date-picker"
-        [minDate]="customMinToDate ? customMinToDate : minDate"
-        [maxDate]="customMaxToDate ? customMaxToDate : maxDate"
+        [minDate]="minDate"
+        [maxDate]="maxDate"
         [formControlName]="toControl"
         [icon]="SRC.CALENDAR"
         (valueChange)="updateValue()"

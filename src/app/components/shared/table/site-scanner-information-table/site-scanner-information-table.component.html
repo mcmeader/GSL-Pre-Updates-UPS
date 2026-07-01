@@ -1,0 +1,162 @@
+<!-- Table -->
+<form [formGroup]="siteTableForm" autocomplete="off">
+  <ng-container formArrayName="tableDataSource">
+    <table
+      mat-table
+      [dataSource]="tableDataSource.controls"
+      [trackBy]="trackByControl"
+      id="excel-table"
+      class="site-scanner-information-table"
+    >
+      <caption>
+        Site Scanner information
+      </caption>
+
+      <!-- scannerId -->
+      <ng-container matColumnDef="scannerId">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          id="scannerId-headers"
+          class="test-package-column-header"
+        >
+          <ion-row class="th-text"> {{ COLUMNTEXT.SCANNER_ID }}</ion-row>
+        </th>
+        <td
+          headers="scannerId-header"
+          class="selectable cursor-pointer"
+          mat-cell
+          [formGroup]="siteScannerInformation"
+          *matCellDef="let siteScannerInformation; let i = index"
+        >
+          @if (siteEditableRecordIndex === i) {
+            <app-form-input-field
+              formControlName="scannerId"
+              (keypress)="
+                commonUtils.preventSpecialCharacters(
+                  $event,
+                  SpecialCharacters.NUMBER_ONLY
+                )
+              "
+              [required]="true"
+              [hasRequiredSign]="false"
+            ></app-form-input-field>
+          } @else {
+            {{ siteScannerInformation.get("scannerId").value }}
+          }
+        </td></ng-container
+      >
+
+      <!-- sorterId -->
+      <ng-container matColumnDef="sorterId">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          id="sorterId-headers"
+          class="test-package-column-header"
+        >
+          <ion-row class="th-text"> {{ COLUMNTEXT.SORTER_ID }}</ion-row>
+        </th>
+        <td
+          headers="sorterId-header"
+          class="selectable cursor-pointer"
+          mat-cell
+          [formGroup]="siteScannerInformation"
+          *matCellDef="let siteScannerInformation; let i = index"
+        >
+          @if (siteEditableRecordIndex === i) {
+            <app-form-input-field
+              formControlName="sorterId"
+              (keypress)="
+                commonUtils.preventSpecialCharacters(
+                  $event,
+                  SpecialCharacters.NUMBER_ONLY
+                )
+              "
+              [required]="true"
+              [hasRequiredSign]="false"
+            ></app-form-input-field>
+          } @else {
+            {{ siteScannerInformation.get("sorterId").value }}
+          }
+        </td></ng-container
+      >
+
+      <!-- scannerDescription -->
+      <ng-container matColumnDef="scannerDescription">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          id="scannerDescription-headers"
+          class="test-package-column-header"
+        >
+          <ion-row class="th-text">
+            {{ COLUMNTEXT.SCANNER_DESCRIPTION }}</ion-row
+          >
+        </th>
+        <td
+          headers="scannerDescription-header"
+          class="selectable cursor-pointer"
+          mat-cell
+          [formGroup]="siteScannerInformation"
+          *matCellDef="let siteScannerInformation; let i = index"
+        >
+          @if (siteEditableRecordIndex === i) {
+            <app-form-input-field
+              formControlName="scannerDescription"
+              (keypress)="
+                commonUtils.preventSpecialCharacters(
+                  $event,
+                  SpecialCharacters.ALPHABET_NUMBER
+                )
+              "
+              [required]="true"
+              [hasRequiredSign]="false"
+            ></app-form-input-field>
+          } @else {
+            {{ siteScannerInformation.get("scannerDescription").value }}
+          }
+        </td></ng-container
+      >
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="action-headers">
+          <ion-row class="th-text">
+            {{ COLUMNTEXT.ACTIONS }}
+          </ion-row>
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let siteScannerInformation; let i = index"
+          headers="action-headers"
+        >
+          <app-editable-action-cell
+            [isEditVisible]="siteEditableRecordIndex === i"
+            [isFormInvalid]="siteTableForm.invalid"
+            (saveClick)="saveChanges()"
+            (cancelClick)="cancelSiteEdit(i)"
+            (editClick)="onSiteEdit(siteScannerInformation, i)"
+            (deleteClick)="removeSite(siteScannerInformation, i)"
+          ></app-editable-action-cell>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns; let i = index"
+      ></tr>
+
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td
+          class="mat-cell no-border message"
+          [attr.colspan]="displayedColumns.length"
+        >
+          <app-no-results-found></app-no-results-found>
+        </td>
+      </tr>
+    </table>
+  </ng-container>
+</form>

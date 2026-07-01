@@ -1,0 +1,127 @@
+<ng-container>
+  <table
+    mat-table
+    [dataSource]="dataSource"
+    class="configured-test-package-table"
+  >
+    <caption>
+      Configured Test Package
+    </caption>
+
+    <!-- trackingNumber -->
+    <ng-container matColumnDef="testTrackingNo">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        id="trackingNumber-headers"
+        class="test-package-column-header"
+      >
+        <ion-row class="th-text"> {{ COLUMNTEXT.TRACKING_NUMBER }}</ion-row>
+      </th>
+      <td
+        headers="tracking-number-header"
+        class="selectable cursor-pointer"
+        mat-cell
+        *matCellDef="let configuredTestPackage; let i = index"
+      >
+        {{ configuredTestPackage.testTrackingNo }}
+      </td>
+    </ng-container>
+
+    <!-- LENGTH -->
+    <ng-container matColumnDef="testLength">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        id="length-headers"
+        class="length-column-header"
+      >
+        <ion-row class="th-text"> {{ COLUMNTEXT.LENGTH }}</ion-row>
+      </th>
+      <td
+        headers="length-header"
+        class="selectable cursor-pointer"
+        mat-cell
+        *matCellDef="let configuredTestPackage; let i = index"
+      >
+        {{ configuredTestPackage.testLength }}
+      </td>
+    </ng-container>
+
+    <!-- WIDTH -->
+    <ng-container matColumnDef="testWidth">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        id="width-headers"
+        class="width-column-header"
+      >
+        <ion-row class="th-text"> {{ COLUMNTEXT.WIDTH }}</ion-row>
+      </th>
+      <td
+        headers="width-header"
+        class="selectable cursor-pointer"
+        mat-cell
+        *matCellDef="let configuredTestPackage; let i = index"
+      >
+        {{ configuredTestPackage.testWidth }}
+      </td>
+    </ng-container>
+
+    <!-- HEIGHT -->
+    <ng-container matColumnDef="testHeight">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        id="height-headers"
+        class="height-column-header"
+      >
+        <ion-row class="th-text"> {{ COLUMNTEXT.HEIGHT }}</ion-row>
+      </th>
+      <td
+        headers="height-header"
+        class="selectable cursor-pointer"
+        mat-cell
+        *matCellDef="let configuredTestPackage; let i = index"
+      >
+        {{ configuredTestPackage.testHeight }}
+      </td>
+    </ng-container>
+
+    <!-- WEIGHT -->
+    <ng-container matColumnDef="testWeight">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        id="weight-headers"
+        class="weight-column-header"
+      >
+        <ion-row class="th-text"> {{ COLUMNTEXT.WEIGHT }}</ion-row>
+      </th>
+      <td
+        headers="weight-header"
+        class="selectable cursor-pointer"
+        mat-cell
+        *matCellDef="let configuredTestPackage; let i = index"
+      >
+        {{ configuredTestPackage.testWeight }}
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+
+    <tr
+      mat-row
+      *matRowDef="let row; columns: displayedColumns; let i = index"
+    ></tr>
+
+    <tr class="mat-row no-data-row" *matNoDataRow>
+      <td
+        class="mat-cell no-border message"
+        [attr.colspan]="displayedColumns.length"
+      >
+        <app-no-results-found></app-no-results-found>
+      </td>
+    </tr>
+  </table>
+</ng-container>

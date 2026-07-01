@@ -1,0 +1,127 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [rightButton]="{
+    text: CONST.SUBMIT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+  }"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+  }"
+  (emitExit)="onClose()"
+  (emitLeftClick)="onClose()"
+  (emitRightClick)="submit()"
+>
+  <div [formGroup]="transferUldForm" class="transfer-uld-container">
+    <ion-row class="mb-24">
+      <!-- Sort date -->
+      <ion-col size="3" class="plr-8 disabled-form-control">
+        <app-form-input-field
+          [label]="CONST.SORT_DATE"
+          formControlName="sortDate"
+          [required]="false"
+          [disabled]="true"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="3" class="plr-8 disabled-form-control">
+        <!-- Load name -->
+        <app-form-input-field
+          [label]="CONST.LOAD_NAME"
+          formControlName="loadName"
+          [required]="false"
+          [disabled]="true"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="3" class="plr-8 disabled-form-control">
+        <!-- Equipment Number -->
+        <app-form-input-field
+          formControlName="equipmentNumber"
+          [regexType]="SPECIAL_CHARS"
+          [label]="CONST.EQUIPMENT_NUMBER"
+          [required]="false"
+          [disabled]="true"
+          [maxLength]="11"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="2" class="plr-8 disabled-form-control">
+        <!-- origin Sort -->
+        <app-form-input-field
+          [label]="CONST.ORIGIN_SORT"
+          formControlName="originSort"
+          [required]="false"
+          [disabled]="true"
+        ></app-form-input-field>
+      </ion-col>
+    </ion-row>
+    <ion-row class="mb-24">
+      <ion-col size="3" class="plr-8">
+        <!-- EquipmentNumber second -->
+        <app-form-input-field
+          formControlName="equipmentNumberSecond"
+          [label]="CONST.EQUIPMENT_NUMBER"
+          [regexType]="SPECIAL_CHARS"
+          [required]="false"
+          [maxLength]="11"
+        ></app-form-input-field>
+      </ion-col>
+      <ion-col size="3" class="plr-8">
+        <!-- Equipment Type -->
+        <app-form-select
+          [label]="CONST.EQUIPMENT_TYPE"
+          [options]="equipmentTypeOptions"
+          [formControlName]="'equipmentType'"
+          [required]="false"
+          [isSearchable]="false"
+        >
+        </app-form-select>
+      </ion-col>
+      <ion-col size="3" class="plr-8">
+        <!-- destCountry -->
+        <app-form-input-field
+          [label]="CONST.DEST_COUNTRY"
+          formControlName="destCountry"
+          [required]="false"
+          [maxLength]="18"
+        ></app-form-input-field>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col size="3" class="plr-8">
+        <!-- destination slic -->
+        <app-form-input-field
+          [label]="CONST.DESTINATION_SLIC"
+          formControlName="destSlic"
+          [required]="false"
+          [maxLength]="18"
+        ></app-form-input-field>
+      </ion-col>
+
+      <ion-col size="3" class="plr-8">
+        <!-- Destination Sort -->
+        <app-form-select
+          [label]="CONST.DESTINATION_SORT"
+          [options]="sortOptions"
+          [formControlName]="'destSort'"
+          [required]="false"
+          [isAppendToBody]="true"
+          [isSearchable]="false"
+        >
+        </app-form-select>
+      </ion-col>
+      <ion-col size="3" class="plr-8">
+        <!-- Service Level -->
+        <app-form-select
+          [label]="CONST.SERVICE_LEVEL"
+          [options]="serviceLevelOptions"
+          [formControlName]="'serviceLevel'"
+          [required]="false"
+          [isAppendToBody]="true"
+          [isSearchable]="false"
+        >
+        </app-form-select>
+      </ion-col>
+    </ion-row>
+  </div>
+</app-modal-frame>

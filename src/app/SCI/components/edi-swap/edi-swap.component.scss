@@ -1,0 +1,103 @@
+.edi-swap {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+
+  .edi-swap-table-container {
+    margin: 1.5rem 2.5rem;
+    border: 1px solid #979797;
+    border-top: none;
+    overflow: auto;
+    height: 60vh;
+
+    .edi-swap-table {
+      .mat-mdc-row {
+        &:nth-child(even) {
+          background-color: #ededed;
+        }
+      }
+
+      .left-data-column {
+        text-align: center !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 12px !important;
+      }
+    }
+
+    .th-text {
+      justify-content: center;
+      border: 1px solid #9b9b9b;
+      border-left: none;
+      background-color: #e4e4e4;
+      white-space: nowrap;
+      padding: 0.75rem 1rem;
+      font-size: 12px;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      height: 30px;
+      font-weight: 500;
+    }
+  }
+
+  .no-data-row {
+    width: 100%;
+    height: 51vh;
+  }
+}
+
+::ng-deep {
+  .mdc-data-table__cell,
+  .mdc-data-table__header-cell {
+    padding: 0 !important;
+    text-align: center !important;
+  }
+
+  app-table-search-component {
+    .th-text {
+      padding-right: 1rem;
+    }
+  }
+
+  app-table-dropdown-status {
+    .th-text {
+      min-width: 50px !important;
+      padding-right: 1rem;
+    }
+  }
+
+  app-table-header-dropdown {
+    .th-text {
+      padding-right: 1rem;
+    }
+  }
+}
+
+::ng-deep th.date-header .th-text {
+  width: 156px;
+}
+
+::ng-deep .service-headers .dropdown-search-wrapper {
+  margin-left: -15px !important;
+}
+
+::ng-deep .swapService-headers .dropdown-search-wrapper {
+  margin-left: -10px !important;
+}
+
+.edi-swap .edi-swap-table {
+  table-layout: fixed;
+  min-width: 1600px;
+}
+
+.mat-column-id {
+  min-width: 120px;
+}
+
+.mat-column-active {
+  min-width: 90px;
+}
+
+.mat-column-name {
+  min-width: 140px;
+}

@@ -1,7 +1,7 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Tab } from 'src/app/core/models/tab.model';
 import { TabComponent } from './tab/tab.component';
+import { Tab } from 'src/app/core/models/tab.model';
+
 import { TabsComponent } from './tabs.component';
 
 describe('TabsComponent', () => {
@@ -11,11 +11,9 @@ describe('TabsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TabsComponent, TabComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TabsComponent);
     component = fixture.componentInstance;
     component.tabs[0] = new TabComponent(component);

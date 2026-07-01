@@ -6,9 +6,9 @@ export enum Language {
   FRENCH = `FR`,
   GERMAN = `DE`,
   SPANISH = `ES`,
-  TURKISH = `TR`,
+  TURKISH = `TE`,
 }
 
-export const AVAILABLE_LANGUAGES = Object.values(Language).map((l) =>
-  l.toLowerCase(),
-);
+export const AVAILABLE_LANGUAGES = Object.values(Language).map((val) => {
+  return val.toLowerCase();
+});

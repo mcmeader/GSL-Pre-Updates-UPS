@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import {
   IonButton,
@@ -18,7 +18,7 @@ import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { BUTTON_CLICK } from '../../shared/modal/warning-modal/warning-modal.constants';
 import { IMAGE_SRC } from '../../shared/shared-constants';
 import { EditMessageModalComponent } from '../edit-message-modal/edit-message-modal.component';
-import { MESSAGE_CARD_CONSTS } from './message-card.constant';
+import { CONSTS } from './message-card.constants';
 
 @Component({
   selector: 'app-message-card',
@@ -26,7 +26,7 @@ import { MESSAGE_CARD_CONSTS } from './message-card.constant';
   templateUrl: './message-card.component.html',
   styleUrl: './message-card.component.scss',
 })
-export class MessageCardComponent implements AfterViewInit {
+export class MessageCardComponent {
   index = input.required<number>();
   messageInput = input.required<HomeMessage>();
   canSeeButtons = input.required<boolean>();
@@ -38,14 +38,7 @@ export class MessageCardComponent implements AfterViewInit {
 
   readonly MESSAGE_TYPE = MESSAGE_TYPE;
   readonly IMAGE = IMAGE_SRC;
-  readonly CONSTS = MESSAGE_CARD_CONSTS;
-
-  ngAfterViewInit(): void {
-    document.getElementsByClassName('header-text')[this.index()].innerHTML =
-      this.messageInput().header;
-    document.getElementsByClassName('body-text')[this.index()].innerHTML =
-      this.messageInput().body;
-  }
+  readonly CONSTS = CONSTS;
 
   clickEdit(message: HomeMessage) {
     this.dialog
@@ -69,13 +62,10 @@ export class MessageCardComponent implements AfterViewInit {
   clickDelete(message: HomeMessage) {
     this.commonUtils
       .openWarningModal({
-        header: MESSAGE_CARD_CONSTS.DELETE_MODAL.HEADER,
-        body: MESSAGE_CARD_CONSTS.DELETE_MODAL.BODY.replace(
-          '%s',
-          message.header,
-        ),
-        confirmButtonText: MESSAGE_CARD_CONSTS.DELETE_MODAL.CONFIRM_BUTTON,
-        rejectButtonText: MESSAGE_CARD_CONSTS.DELETE_MODAL.REJECT_BUTTON,
+        header: CONSTS.DELETE_MODAL.HEADER,
+        body: CONSTS.DELETE_MODAL.BODY.replace('%s', message.header),
+        confirmButtonText: CONSTS.DELETE_MODAL.CONFIRM_BUTTON,
+        rejectButtonText: CONSTS.DELETE_MODAL.REJECT_BUTTON,
       })
       .afterClosed()
       .subscribe((resp) => {

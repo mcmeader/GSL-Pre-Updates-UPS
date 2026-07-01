@@ -1,10 +1,10 @@
 <div class="container">
-  @switch (BANNER_TYPE[bannerType].type) {
+  @switch (BANNER_TYPE[bannerType()].type) {
     <!-- SUCCESS BANNER-->
     @case (BANNER_MESSAGE_TYPE.SUCCESS) {
       <div class="background-success" [ngClass]="{ 'nav-open': drawerOpen }">
         <ion-icon class="icon" [src]="IMAGES.BANNER_SUCCESS"></ion-icon>
-        <div class="text">{{ BANNER_TYPE[bannerType].text }}</div>
+        <div class="text">{{ BANNER_TYPE[bannerType()].text }}</div>
         <ion-icon
           class="icon"
           [src]="IMAGES.CLOSE_BLACK"
@@ -19,7 +19,7 @@
       <div class="caution-container">
         <div class="background-caution" [ngClass]="{ 'nav-open': drawerOpen }">
           <ion-icon class="icon" [src]="IMAGES.CAUTION"></ion-icon>
-          <div class="text">{{ BANNER_TYPE[bannerType].text }}</div>
+          <div class="text">{{ BANNER_TYPE[bannerType()].text }}</div>
           <ion-icon
             class="icon"
             [src]="IMAGES.CLOSE_BLACK"
@@ -29,62 +29,81 @@
           ></ion-icon>
         </div>
 
-        @if (commonUtils.fileUploadResponse) {
+        @if (
+          commonUtils.fileUploadResponse().accepted !== 0 ||
+          commonUtils.fileUploadResponse().rejected.length !== 0 ||
+          commonUtils.fileUploadResponse().itemsNonProcessed.length !== 0
+        ) {
           <div class="file-upload-response-container">
             <div class="results-from-upload">
-              <div class="device-name">
-                <span class="sub-headers-file-upload"
-                  >{{ FILE_UPLOAD_RESPONSE.DEVICE_NAME }} :</span
-                >
-                {{ deviceNameFromMessage }}
-              </div>
-              <div class="total-items-response">
-                <span class="sub-headers-file-upload"
-                  >{{ FILE_UPLOAD_RESPONSE.NUMBER_OF_ROWS }} :</span
-                >
-                {{ commonUtils.fileUploadResponse.totalNumberOfItems }}
+              <div>
+                @if (commonUtils.fileUploadResponse().uniqueUploadId) {
+                  {{ FILE_UPLOAD_RESPONSE.DEVICE_NAME }} :
+                  {{ commonUtils.fileUploadResponse().uniqueUploadId }}
+                }
               </div>
 
-              <div class="building-scan-response">
-                <span class="sub-headers-file-upload"
-                  >{{ FILE_UPLOAD_RESPONSE.BUILDING_SCANS }} :</span
-                >
-                {{ FILE_UPLOAD_RESPONSE.ACCEPTED }} :
-                {{ commonUtils.fileUploadResponse.acceptedBuildingScans }}
-                {{ FILE_UPLOAD_RESPONSE.REJECTED }} :
-                {{ commonUtils.fileUploadResponse.rejectedBuildingScans }}
+              <div class="total-items-response">
+                @if (commonUtils.fileUploadResponse().received) {
+                  {{ FILE_UPLOAD_RESPONSE.NUMBER_OF_ROWS }} :
+                  {{ commonUtils.fileUploadResponse().received }}
+                }
               </div>
 
               <div class="packages-response">
-                <span class="sub-headers-file-upload">
-                  {{ FILE_UPLOAD_RESPONSE.PACKAGES }} :</span
-                >
                 {{ FILE_UPLOAD_RESPONSE.ACCEPTED }} :
-                {{ commonUtils.fileUploadResponse.acceptedPackages }}
+                {{ commonUtils.fileUploadResponse().accepted }}
+                <br />
+
                 {{ FILE_UPLOAD_RESPONSE.REJECTED }} :
-                {{ commonUtils.fileUploadResponse.rejectedPackages }}
+                {{ commonUtils.fileUploadResponse().rejected.length }}
+                <br />
+
+                @if (commonUtils.fileUploadResponse().rejected.length > 0) {
+                  @for (
+                    val of commonUtils.fileUploadResponse().rejected;
+                    track val
+                  ) {
+                    {{ val }}
+                    <br />
+                  }
+                }
+                <br />
+
+                @if (commonUtils.fileUploadResponse().itemsNonProcessed) {
+                  {{ FILE_UPLOAD_RESPONSE.NON_PROCESSED }} :
+                  {{
+                    commonUtils.fileUploadResponse().itemsNonProcessed.length
+                  }}
+
+                  <br />
+                  @for (
+                    val of commonUtils.fileUploadResponse().itemsNonProcessed;
+                    track val
+                  ) {
+                    {{ val }}
+                  }
+                }
               </div>
 
-              <div class="stops-response">
-                <span class="sub-headers-file-upload">
-                  {{ FILE_UPLOAD_RESPONSE.STOPS }} :</span
-                >
-                {{ FILE_UPLOAD_RESPONSE.ACCEPTED }} :
-                {{ commonUtils.fileUploadResponse.acceptedStops }}
-                {{ FILE_UPLOAD_RESPONSE.REJECTED }} :
-                {{ commonUtils.fileUploadResponse.rejectedStops }}
-              </div>
-
-              <div class="invalid-response">
-                <span class="sub-headers-file-upload">
-                  {{ FILE_UPLOAD_RESPONSE.INVALID }} :</span
-                >
-                {{ commonUtils.fileUploadResponse.invalidLines }}
-              </div>
-
-              @if (commonUtils.errorMessage) {
+              @if (isRejectedDueToInspectArray()) {
                 <div class="error-message">
-                  @for (line of commonUtils.errorMessage; track line) {
+                  @for (
+                    line of commonUtils.fileUploadResponse()
+                      .rejectedDueToInspect;
+                    track line
+                  ) {
+                    <p>{{ line }}</p>
+                  }
+                </div>
+              }
+
+              @if (commonUtils.fileUploadResponse().inspectLines) {
+                <div class="error-message">
+                  @for (
+                    line of commonUtils.fileUploadResponse().inspectLines;
+                    track line
+                  ) {
                     <p>{{ line }}</p>
                   }
                 </div>
@@ -99,7 +118,8 @@
       <div class="fail-container" [ngClass]="{ 'nav-open': drawerOpen }">
         <div class="background-fail">
           <ion-icon class="icon-fail" [src]="IMAGES.BANNER_FAIL"></ion-icon>
-          <div class="text">{{ BANNER_TYPE[bannerType].text }}</div>
+          <div class="text">{{ BANNER_TYPE[bannerType()].text }}</div>
+
           <ion-icon
             class="icon"
             [src]="IMAGES.CLOSE_BLACK"
@@ -112,7 +132,7 @@
           <div class="error-message">
             <p>
               {{ commonUtils.errorMessage[0] }}
-              <a [href]="commonUtils.errorHref">
+              <a [routerLink]="commonUtils.errorHref">
                 {{ commonUtils.errorMessage[1] }}
               </a>
               {{ commonUtils.errorMessage[2] }}
@@ -127,7 +147,9 @@
         <div class="background-fail">
           <ion-icon class="icon-fail" [src]="IMAGES.BANNER_FAIL"></ion-icon>
           <div class="text">
-            {{ BANNER_TYPE[bannerType].text.replace("%s", BANNER_400_MESSAGE) }}
+            {{
+              BANNER_TYPE[bannerType()].text.replace("%s", BANNER_400_MESSAGE())
+            }}
           </div>
           <ion-icon
             class="icon"

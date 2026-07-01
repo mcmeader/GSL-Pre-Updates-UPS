@@ -9,8 +9,9 @@
       (reload)="loadMessages()"
     ></app-message-card>
   }
-  <!-- Commenting it until BE is implemented and integrated -->
-  <!-- @if (
+
+  <!-- Commenting out for now since BE isn't done -->
+  @if (
     messages.length < 2 &&
     (userService.getCurrentUser$() | async)?.roleName === USER_ROLE.ADMIN
   ) {
@@ -19,24 +20,23 @@
         <div class="button-text">
           {{ DISPLAY.ADD_BANNER_BUTTON }}
         </div>
-        <ion-icon src="assets/add-home.svg" slot="end"></ion-icon>
+        <img src="assets/add-home.svg" />
       </ion-button>
     </div>
-  } -->
+  }
 
   <div class="centered">
     <ion-row class="welcome-wrapper">
-      <h2 class="welcome-title">
-        {{ DISPLAY.TITLE }}
-      </h2>
-    </ion-row>
-    <ion-row class="welcome-wrapper">
-      <p class="welcome-text">
-        {{ DISPLAY.LOGIN_NOTE }}
-        <br />
-        {{ DISPLAY.FUNCTION_NOTE }}
-      </p>
-      <br />
+      <ion-col>
+        <h2 class="welcome-title">
+          {{ DISPLAY.TITLE }}
+        </h2>
+        <p class="welcome-text">
+          {{ DISPLAY.LOGIN_NOTE }}
+          <br />
+          {{ DISPLAY.FUNCTION_NOTE }}
+        </p>
+      </ion-col>
     </ion-row>
     <ion-row>
       @for (card of CARD_TEXT; track card; let i = $index) {

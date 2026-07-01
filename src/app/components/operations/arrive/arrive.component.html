@@ -1,0 +1,6 @@
+<app-operations
+  [dataSource]="dataSource"
+  [operationType]="OPERATION_TYPES.ARRIVE"
+  (newKeyEntry)="addArriveLoad($event)"
+  (arriveLoad)="arriveLoad($event)"
+></app-operations>

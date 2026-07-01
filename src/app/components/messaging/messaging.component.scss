@@ -1,0 +1,393 @@
+.messaging {
+  padding: 40px;
+  &-container {
+    border-left: 1px solid #cccccc;
+    padding: 0 20px 20px 0;
+
+    .inbox-sidebar {
+      width: 380px;
+      overflow: auto;
+      max-height: 780px;
+      border-top: 1px solid #ccc;
+      border-bottom: 1px solid #ccc;
+      &::-webkit-scrollbar {
+        width: 17px;
+      }
+      &::-webkit-scrollbar-track {
+        background: #d8d8d8;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: #939393;
+      }
+      &-header {
+        padding: 24px 24px 0 24px;
+
+        .heading {
+          font-size: 32px;
+          font-weight: 700;
+          line-height: 38px;
+          letter-spacing: 0em;
+          text-align: left;
+          margin-bottom: 0;
+        }
+        .outline-icon-btn,
+        .fill-icon-btn {
+          width: 84px;
+          height: 35px;
+          --color: #2196f3;
+          --border-radius: 3px;
+          --border-width: 1px;
+          --padding-bottom: 6px;
+          --padding-end: 6px;
+          --padding-top: 6px;
+          --padding-start: 6px;
+          .btn-icon {
+            width: 16px;
+            height: 17px;
+            margin-right: 4px;
+          }
+          .btn-text {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 19px;
+            letter-spacing: 0em;
+            text-align: left;
+            text-transform: initial;
+          }
+        }
+        .fill-icon-btn {
+          --background: #2196f3;
+          --color: white;
+        }
+        .col-end {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+        }
+        .custom-searchbar {
+          display: flex;
+          height: 40px;
+          border: 1px solid #cccccc;
+          align-items: center;
+          padding: 6px 12px;
+          margin-top: 1rem;
+          margin-bottom: 9px;
+          .input-box {
+            border: none;
+          }
+        }
+        .filter-btn-container {
+          text-align: end;
+          margin-bottom: 9px;
+          .sort-btn {
+            margin-right: 0;
+            --padding-end: 0;
+          }
+        }
+      }
+      .no-results {
+        &-item {
+          border-top: 1px solid #ccc;
+          padding: 16px 19px;
+          &-active {
+            border-left: 3px solid #2196f3;
+          }
+          .subject-row {
+            display: flex;
+            justify-content: space-between;
+            .left-content {
+              display: flex;
+            }
+            .sub-heading {
+              font-family: Roboto, "Helvetica Neue", sans-serif;
+              font-size: 14px;
+              font-weight: 600;
+              line-height: 20px;
+              letter-spacing: 0em;
+              text-align: left;
+              margin-bottom: 0;
+            }
+            .route-chip {
+              height: 22px;
+              border-radius: 3px;
+              background: #f2f1ef;
+              padding: 6px 8px 6px 8px;
+              width: 81px;
+              display: flex;
+              align-items: center;
+              margin: 0 8px;
+              .text {
+                font-family: Roboto, "Helvetica Neue", sans-serif;
+                font-size: 14px;
+                font-weight: 500;
+                line-height: 20px;
+                letter-spacing: 0em;
+                text-align: left;
+                margin-bottom: 0;
+              }
+            }
+            .warning-icon {
+              width: 18px;
+              height: 18px;
+            }
+            .time {
+              font-family: Roboto, "Helvetica Neue", sans-serif;
+              font-size: 14px;
+              font-weight: 400;
+              line-height: 20px;
+              letter-spacing: 0em;
+              text-align: right;
+              margin-bottom: 0;
+            }
+          }
+          .subject-text {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            letter-spacing: 0em;
+            text-align: left;
+            margin-bottom: 0;
+            margin-top: 0.5rem;
+          }
+          .no-results {
+            &-preview {
+              display: flex;
+              align-items: flex-end;
+              .action-btns {
+                display: flex;
+                .action-btn {
+                  --padding-start: 0;
+                  --padding-end: 0;
+                }
+              }
+            }
+            &-text {
+              font-family: Roboto, "Helvetica Neue", sans-serif;
+              font-size: 14px;
+              font-weight: 400;
+              line-height: 20px;
+              letter-spacing: 0em;
+              text-align: left;
+              color: #000;
+              margin-bottom: 0;
+            }
+          }
+        }
+      }
+    }
+    .messaging-body {
+      width: 1353px;
+      .inbox-header {
+        background-color: #fafafb;
+        padding: 22px;
+        border: 1px solid #cccccc;
+
+        .text {
+          font-size: 14px;
+          font-weight: 400;
+          line-height: 20px;
+          letter-spacing: 0em;
+          text-align: left;
+          width: 80px;
+          margin-bottom: 0;
+        }
+        .flag-icon {
+          height: 17px;
+          width: 17px;
+        }
+        .recipient-dropdown-container {
+          width: calc(100% - 80px);
+        }
+        .subject-custom-input {
+          border: 1px solid #cccccc;
+          width: 460px;
+          background: white;
+          display: flex;
+          padding-right: 12px;
+          .form-control {
+            border: none;
+          }
+          .text-counter {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+            letter-spacing: 0px;
+            text-align: right;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            color: #aaaaaa;
+          }
+        }
+        .custom-col {
+          display: flex;
+          align-items: center;
+        }
+        .selected-msg {
+          .left-content {
+            display: flex;
+            margin-bottom: 15px;
+          }
+          .sub-heading {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 23px;
+            letter-spacing: 0em;
+            margin-bottom: 0;
+          }
+          .route-chip {
+            height: 22px;
+            border-radius: 3px;
+            background: #f2f1ef;
+            padding: 6px 8px 6px 8px;
+            width: 81px;
+            display: flex;
+            align-items: center;
+            margin: 0 8px;
+            .text {
+              font-family: Roboto, "Helvetica Neue", sans-serif;
+              font-size: 14px;
+              font-weight: 500;
+              line-height: 20px;
+              letter-spacing: 0em;
+              text-align: left;
+              margin-bottom: 0;
+            }
+          }
+          .warning-icon {
+            width: 18px;
+            height: 18px;
+          }
+          .flag-icon-container {
+            width: 100%;
+            text-align: end;
+          }
+          .subject-text {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 23px;
+            letter-spacing: 0em;
+            margin-bottom: 0;
+          }
+        }
+      }
+      .inbox-body {
+        height: 100%;
+        min-height: 444px;
+        border: 1px solid #cccccc;
+        padding: 26px;
+        &.selected-msg-inbox-body {
+          min-height: 517px;
+        }
+        .sender-row {
+          display: flex;
+          align-items: center;
+          .name {
+            color: #2196f3;
+            margin-right: 1rem;
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 23px;
+            letter-spacing: 0em;
+          }
+          .date-time {
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+            letter-spacing: 0em;
+            color: #aeaeae;
+          }
+        }
+        .message-desc {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-size: 14px;
+          font-weight: 400;
+          line-height: 20px;
+          letter-spacing: 0em;
+          color: #000;
+        }
+      }
+      .inbox-footer {
+        padding: 20px 15px 0;
+        border: 1px solid #cccccc;
+        border-top: none;
+        .message-box {
+          border: 1px solid #cccccc;
+          padding: 12px;
+          border-radius: 2px;
+          height: 95px;
+
+          .text-area {
+            margin-top: 0;
+            height: 27px;
+            width: 80%;
+          }
+          .custom-item {
+            width: 270px;
+            margin-left: auto;
+            --min-height: 30px;
+            .checkbox {
+              --background-checked: #2196f3;
+            }
+            .checkbox-label {
+              font-family: Roboto, "Helvetica Neue", sans-serif;
+              font-size: 14px;
+              font-weight: 400;
+              line-height: 20px;
+              letter-spacing: 0em;
+              text-align: right;
+              color: #000;
+              max-width: 121px;
+              margin-right: 36px;
+              margin-left: 0.5rem;
+            }
+            .send-btn {
+              --border-radius: 5px;
+              --background: #2196f3;
+              width: 50px;
+              height: 35px;
+              color: white;
+              margin: 0;
+              &[disabled] {
+                --background: #aaaaaa;
+                opacity: 1;
+              }
+            }
+          }
+        }
+        .message-text-counter {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-size: 14px;
+          font-weight: 400;
+          line-height: 20px;
+          letter-spacing: 0px;
+          text-align: right;
+          margin-top: 0.5rem;
+        }
+      }
+    }
+  }
+}
+.sort-by-popover {
+  --max-width: 189px;
+  --backdrop-opacity: 0;
+  --offset-y: 1px;
+  --offset-x: -102px;
+  .item {
+    --min-height: 32px;
+  }
+  .label {
+    --color: #212121;
+    font-size: 14px;
+    letter-spacing: 0em;
+    color: #212121;
+    margin: 5px 0;
+  }
+}

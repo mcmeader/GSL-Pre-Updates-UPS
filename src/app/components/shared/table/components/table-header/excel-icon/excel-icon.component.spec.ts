@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ExcelIconComponent } from './excel-icon.component';
 
 describe('ExcelIconComponent', () => {
@@ -10,11 +9,8 @@ describe('ExcelIconComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ExcelIconComponent],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ExcelIconComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

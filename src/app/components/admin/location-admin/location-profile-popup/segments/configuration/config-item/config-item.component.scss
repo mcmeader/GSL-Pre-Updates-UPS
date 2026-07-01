@@ -1,0 +1,45 @@
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  max-width: none;
+
+  &.open-container {
+    justify-content: flex-start;
+  }
+
+  .icon-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    padding-right: 1rem;
+    padding-left: 1rem;
+
+    .icon {
+      height: 20px;
+      width: 20px;
+    }
+
+    .icon-expandable {
+      height: 20px;
+      width: 16px;
+      padding-left: 0.5rem;
+    }
+  }
+}
+
+::ng-deep {
+  app-form-checkbox {
+    .item {
+      --background: transparent;
+      --inner-padding-end: 0;
+
+      .checkbox {
+        --checkbox-background-checked: #2196f3;
+        --border-color-checked: #2196f3;
+      }
+    }
+  }
+}

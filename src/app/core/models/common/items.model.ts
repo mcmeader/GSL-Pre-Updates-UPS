@@ -3,4 +3,5 @@ export interface Items {
   selected: boolean;
   src?: string;
   index?: number;
+  label?: string;
 }

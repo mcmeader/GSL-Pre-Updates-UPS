@@ -1,9 +1,10 @@
 import {
   Component,
+  EventEmitter,
   Input,
   OnChanges,
   OnInit,
-  output,
+  Output,
   SimpleChanges,
 } from '@angular/core';
 import { IMAGE_SRC, STATUS_OPTIONS } from '../../../shared-constants';
@@ -22,10 +23,11 @@ export class ColumnFormComponent implements OnInit, OnChanges {
   @Input({ required: true }) disable!: boolean;
   @Input() iconName = '';
   @Input() searchPlaceholder = '';
+
   @Input() isGroupForm!: boolean;
 
-  emitCheckboxesSelected = output<boolean>();
-  emitAssignUnassign = output<TwoColumnFormData[]>();
+  @Output() emitCheckboxesSelected = new EventEmitter<boolean>();
+  @Output() emitAssignUnassign = new EventEmitter<TwoColumnFormData[]>();
 
   readonly SELECT_TEXT = STATUS_OPTIONS.ALL_SELECTED;
   readonly IMAGES = IMAGE_SRC;
@@ -55,21 +57,19 @@ export class ColumnFormComponent implements OnInit, OnChanges {
   }
 
   search(searchData: string): void {
-    if (searchData === '') {
+    const searchValue = searchData;
+    if (searchValue === '') {
       this.displayedData = this.data;
-    } else {
-      const filteredValues = this.data.filter((value: TwoColumnFormData) => {
-        const searchField = this.isGroupForm
-          ? value.data.code
-          : value.data.name;
-        return searchField
-          ?.toString()
-          .toLowerCase()
-          .includes(searchData.toLowerCase());
-      });
-
-      this.displayedData = [...filteredValues];
+      return;
     }
+
+    const filteredValues = this.data.filter((value: TwoColumnFormData) => {
+      return value.data.code
+        ?.toString()
+        .toLowerCase()
+        .includes(searchValue?.toString().toLowerCase() ?? '');
+    });
+    this.displayedData = [...filteredValues];
   }
 
   clearSearch() {

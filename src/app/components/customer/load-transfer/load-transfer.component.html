@@ -1,0 +1,125 @@
+<body class="load-transfer">
+  <div class="load-transfer-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <form class="custom-col" [formGroup]="transferLoadForm">
+      <ion-row class="ion-margin-bottom">
+        <ion-col size="auto">
+          <div class="sort-date-picker-container">
+            <p class="date-label">
+              {{ CONST.SORT_DATE }} <span class="required-field">*</span>
+            </p>
+            <app-form-date-picker
+              [icon]="SRC.CALENDAR"
+              [placeholder]="CONST.SELECT_DATE"
+              formControlName="sortDate"
+              [minDate]="minSortDate"
+              [maxDate]="maxSortDate"
+            ></app-form-date-picker>
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="sort-dropdown-container sort-header-dropdown">
+            <app-form-select
+              [label]="CONST.SORT_CODE"
+              [options]="sortOption"
+              formControlName="sortCode"
+              [required]="true"
+            >
+            </app-form-select>
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <ion-button
+            class="submit-btn"
+            (click)="getLoads()"
+            [disabled]="transferLoadForm.invalid"
+          >
+            {{ CONST.SUBMIT }}
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </form>
+    <div
+      class="load-transfer-table-container"
+      [ngStyle]="{ opacity: !tableData.length && !isFormSubmitted ? 0 : 1 }"
+    >
+      <app-table
+        [displayedColumns]="displayedColumns"
+        [columns]="COLUMN_CONFIG"
+        [data]="tableData"
+        [customHeader]="customHeader"
+        [customColumn]="customColumn"
+        [dropdownColumnFields]="['equipmentType']"
+        #childTable
+      >
+      </app-table>
+      <!-- Table Custom Header -->
+      <ng-template
+        #customHeader
+        let-columnConfig="columnConfig"
+        let-index="index"
+      >
+        @switch (columnConfig?.key) {
+          @case (ColumnIds.EQUIPMENT_NUMBER) {
+            <app-table-search-component
+              [columnName]="ColumnText.EQUIPMENT_NUMBER"
+              [control]="equipmentNumberData.formControl"
+              [maxLength]="10"
+              (emitSearch)="search()"
+            ></app-table-search-component>
+          }
+          @case (ColumnIds.EQUIPMENT_TYPE) {
+            <app-table-header-dropdown
+              [columnText]="ColumnText.EQUIPMENT_TYPE"
+              [searchResults]="equipmentTypeOption"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[1]"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, equipmentTypeData)
+              "
+            >
+            </app-table-header-dropdown>
+          }
+          @case (ColumnIds.LOAD_KEY) {
+            <app-table-search-component
+              [columnName]="ColumnText.LOAD_KEY"
+              [control]="loadKeyData.formControl"
+              [maxLength]="10"
+              (emitSearch)="search()"
+            ></app-table-search-component>
+          }
+          @case (ColumnIds.PARENT_ULD) {
+            <app-table-search-component
+              [columnName]="ColumnText.PARENT_ULD"
+              [control]="parentUldData.formControl"
+              [maxLength]="10"
+              (emitSearch)="search()"
+            ></app-table-search-component>
+          }
+        }
+      </ng-template>
+
+      <!-- Table Custom Body -->
+      <ng-template
+        #customColumn
+        let-columnItem="columnItem"
+        let-columnConfig="columnConfig"
+        let-index="index"
+      >
+        @if (columnConfig?.key === ColumnIds.ACTION) {
+          <ion-button fill="clear" (click)="transferUld(columnItem)">
+            <ion-icon [src]="SRC.MOVE_DOWN" class="action-move-icon"></ion-icon>
+          </ion-button>
+        }
+      </ng-template>
+    </div>
+  </div>
+  @if (childTable && childTable?.dataSource) {
+    <app-table-pagination
+      [datasource]="childTable.dataSource"
+    ></app-table-pagination>
+  }
+</body>

@@ -1,35 +1,32 @@
 <!-- PDF-Sub-header -->
-<div style="width: 1280px">
+<div
+  style="width: 100%; display: flex"
+  [ngStyle]="{
+    'justify-content': hasSingleSubHeaderView ? 'end' : 'space-between',
+  }"
+>
   <ng-content select="[sub-header]"></ng-content>
 </div>
 @if (!isNonTableView) {
   <!-- PDF-Body -->
   <table
-    style="table-layout: fixed; width: 1024px; text-align: left"
+    style="width: 100%; max-width: 100%"
     [ngStyle]="{ 'font-size': tableFontSize }"
   >
     <caption>
       Pdf Report Generator
     </caption>
-    <tr style="width: 1024px; text-align: left; border: 1px solid black">
-      @for (column of columns; track column; let i = $index) {
-        <th
-          style="font-weight: 400; padding: 8px; text-align: left; white-space: pre-line"
-          [style.width]="getColWidth(i)"
-        >
-          {{ column }}
-        </th>
+    <tr style="border: 1px solid black; height: 50px">
+      @for (column of colums; track column; let i = $index) {
+        <th style="font-weight: 400">{{ column }}</th>
       }
     </tr>
-    @for (columnData of columnsData; track columnData) {
+    @for (columnData of columsData; track columnData) {
       <tr [style.height.px]="dataRowHeight">
-        @for (field of dataFields; track field; let i = $index) {
+        @for (field of dataFields; track field) {
           <td
-            style="font-weight: 400; padding: 8px; text-align: left"
-            [ngStyle]="{
-              'font-size': columnDataFontSize,
-            }"
-            [style.width]="getColWidth(i)"
+            style="text-align: center; min-width: 40px"
+            [ngStyle]="{ 'font-size': columnDataFontSize }"
           >
             {{ columnData[field] }}
           </td>

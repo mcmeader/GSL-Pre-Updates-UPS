@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NewItemIconComponent } from './new-item-icon.component';
 
 describe('NewItemIconComponent', () => {
@@ -9,12 +8,9 @@ describe('NewItemIconComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NewItemIconComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [NewItemIconComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(NewItemIconComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

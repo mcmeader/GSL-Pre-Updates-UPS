@@ -8,14 +8,14 @@
   <form [formGroup]="timeForm">
     <div class="search-header-labels">
       <input
+        appTimeInput
         class="input time-picker-input"
         [ngxTimepicker]="picker"
         [formControlName]="'time'"
         [format]="24"
         [disableClick]="true"
         [placeholder]="placeholder"
-        (ionInput)="fixTimeFormat()"
-        (ionChange)="onModelChange($event)"
+        (ngModelChange)="onModelChange($event)"
       />
       <ngx-material-timepicker-toggle [for]="picker">
         <ion-icon [src]="icon" ngxMaterialTimepickerToggleIcon></ion-icon>

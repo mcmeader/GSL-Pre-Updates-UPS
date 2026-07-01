@@ -1,65 +1,65 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { ComponentType } from '@angular/cdk/overlay';
+import { formatDate } from '@angular/common';
+import { Injectable, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
-  FormGroup,
   ValidationErrors,
   ValidatorFn,
 } from '@angular/forms';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { jsPDF } from 'jspdf';
-import { distinctUntilChanged, from, take } from 'rxjs';
-import { STATUS } from 'src/app/components/admin/access-point/access-point.constants';
+import {
+  Observable,
+  catchError,
+  finalize,
+  from,
+  map,
+  mergeMap,
+  of,
+  take,
+  tap,
+  toArray,
+} from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import { CONSTANTS } from 'src/app/components/shared/modal/components/loading-modal/loading-modal.constants';
+import { PackageInterceptConfirmationModalComponent } from 'src/app/components/revenue-recovery/package-intercept-confirmation-modal/package-intercept-confirmation-modal.component';
 import { ExitModalComponent } from 'src/app/components/shared/modal/exit-modal/exit-modal.component';
 import { WarningModalComponent } from 'src/app/components/shared/modal/warning-modal/warning-modal.component';
-import { EUROPEAN_LOCATION_CODES } from 'src/app/components/shared/shared-constants';
-
-import { formatDate } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DoNotProcessComponent } from 'src/app/components/shared/modal/do-not-process/do-not-process.component';
 import { REGEX_PATTERNS, SpecialCharacters } from '../../enums';
 import { LATITUDE_LONGITUDE } from '../../enums/lat-long.enum';
-import { AdlDetail, UapLocation } from '../../models/admin/adl.model';
 import {
-  EnterpriseErrorMessage,
-  InterceptError,
-} from '../../models/common/api.common.model';
+  LinkedSite,
+  LocationGroup,
+} from '../../models/admin/location-admin.model';
+import { SORTS_TYPES } from '../../models/common/common.model';
 import { Items } from '../../models/common/items.model';
 import { TableColumn } from '../../models/common/table-column.model';
-import { FileUploadResponse } from '../../models/operations/operations-file-upload.model';
-import { FormatType, OrientationType } from '../../models/reports/pdf.model';
+import {
+  FileUploadResponse,
+  FileUploadResults,
+} from '../../models/file-upload-results.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CommonUtils {
   private lockLoadingModalUpdate = false;
-  showLoadingModal = signal(false);
-  loadingModalText = signal('');
-  showBanner = signal(false);
-  bannerType = signal(BANNER_TYPE.DOWNLOAD_SUCCESSFUL);
-  errorMessage: string[] | string | null = [''];
-  fileUploadResponse!: FileUploadResponse | null;
-  errorHref!: string;
-
-  unknownBannerText = signal('');
   private dialog = inject(MatDialog);
-
-  /**
-   * Flipping this will display the Loading Overlay (app-loading-modal) in app-component
-   *
-   * @param {boolean} newValue
-   * @memberof CommonUtils
-   */
-  updateLoadingModal(newValue: boolean, text: string = CONSTANTS.LOADING) {
-    if (!this.lockLoadingModalUpdate) {
-      this.showLoadingModal.set(newValue);
-      this.loadingModalText.set(text);
-    }
-  }
+  showLoadingModal = signal<boolean>(false);
+  showBanner = signal<boolean>(false);
+  bannerType = signal<BANNER_TYPE>(BANNER_TYPE.DOWNLOAD_SUCCESSFUL);
+  errorMessage: string[] | string | null = [''];
+  unknownBannerText = signal('');
+  errorHref!: string;
+  fileUploadResponse = signal<FileUploadResults>({
+    uniqueUploadId: '',
+    fileName: '',
+    fileSize: 0,
+    accepted: 0,
+    rejected: [],
+    received: 0,
+    itemsNonProcessed: [],
+  });
 
   /**
    * Flipping this will display the Loading Overlay (app-loading-modal) in app-component
@@ -68,10 +68,31 @@ export class CommonUtils {
    * @memberof CommonUtils
    */
   updateBannerType400Error(message: string) {
+    this.showLoadingModal.set(true);
+    this.updateBannerType(BANNER_TYPE.API_400_ERROR);
+    this.unknownBannerText.set(message);
+  }
+
+  /**
+   * Flipping this will display the Loading Overlay (app-loading-modal) in app-component
+   *
+   * @param {boolean} newValue
+   * @memberof CommonUtils
+   */
+  updateInterceptError(trackingNumber: string) {
+    this.updateBannerType(BANNER_TYPE.INTERCEPT_ERROR);
+    this.unknownBannerText.set(trackingNumber);
+  }
+
+  /**
+   * Flipping this will display the Loading Overlay (app-loading-modal) in app-component
+   *
+   * @param {boolean} newValue
+   * @memberof CommonUtils
+   */
+  updateLoadingModal(newValue: boolean) {
     if (!this.lockLoadingModalUpdate) {
-      this.showLoadingModal.set(true);
-      this.updateBannerType(BANNER_TYPE.API_400_ERROR);
-      this.unknownBannerText.set(message);
+      this.showLoadingModal.set(newValue);
     }
   }
 
@@ -104,7 +125,7 @@ export class CommonUtils {
   updateBannerType(
     newValue: BANNER_TYPE,
     errorMessage?: string[] | string | null,
-    fileUploadResponse?: FileUploadResponse,
+    fileUploadResponse?: FileUploadResults,
     href?: string,
   ) {
     this.showBanner.set(false);
@@ -112,7 +133,9 @@ export class CommonUtils {
       this.bannerType.set(newValue);
       this.showBanner.set(true);
       this.errorMessage = errorMessage ?? null;
-      this.fileUploadResponse = fileUploadResponse ?? null;
+      if (fileUploadResponse) {
+        this.fileUploadResponse.set(fileUploadResponse);
+      }
       this.errorHref = href ?? '';
     }, 500);
   }
@@ -131,9 +154,6 @@ export class CommonUtils {
   ): boolean {
     let regex = /[\s\S]*/;
     switch (regexType) {
-      case SpecialCharacters.NO_SPACE:
-        regex = /[^\s]/;
-        break;
       case SpecialCharacters.DOT:
         regex = /[a-zA-Z0-9.-]/;
         break;
@@ -155,17 +175,20 @@ export class CommonUtils {
       case SpecialCharacters.ALPHABET_NUMBER_NO_SPACE:
         regex = /[a-zA-Z0-9]/;
         break;
-      case SpecialCharacters.NUMBER_ONLY:
-        regex = /\d/;
+      case SpecialCharacters.NO_SPACE:
+        regex = /[a-zA-Z0-9]/;
         break;
       case SpecialCharacters.SOME:
-        regex = /[\+\-\@\w]/;
-        break;
-      case SpecialCharacters.LAT_LONG:
-        regex = /[0-9.-]/;
+        regex = /[a-zA-Z0-9+-_@]/;
         break;
       case SpecialCharacters.ADDRESS:
         regex = /[a-zA-Z0-9.,\- ]/;
+        break;
+      case SpecialCharacters.NUMBER_ONLY:
+        regex = /\d/;
+        break;
+      case SpecialCharacters.LAT_LONG:
+        regex = /[0-9.-]/;
         break;
       case SpecialCharacters.SPECIAL_WITH_PERIOD:
         regex = /[0-9.]/;
@@ -174,28 +197,25 @@ export class CommonUtils {
         regex = /[a-zA-Z0-9,]/;
         break;
       case SpecialCharacters.EMAIL:
-        regex = /[a-zA-Z0-9_+\-@.]/;
+        regex = /[a-z0-9_+-@]/;
         break;
       case SpecialCharacters.CURRENCY_USD:
         regex = /[$0-9.]/;
         break;
       case SpecialCharacters.TIME:
-        regex = /[\d:]/;
+        regex = /[0-9:]/;
+        break;
+      case SpecialCharacters.CURRENCY:
+        regex = /([A-Z])/;
         break;
       case SpecialCharacters.LINKED_SITES:
-        regex = /[a-zA-Z\d ,/]/;
+        regex = /[a-zA-Z0-9 ,/]/;
         break;
       case SpecialCharacters.DECIMAL_NUMBER:
-        regex = /^\d+\.\d+$/;
+        regex = /^[0-9]*\.?[0-9]*$/;
         break;
-      case SpecialCharacters.PICKUP_POPUP:
-        regex = /[A-Za-z0-9\,\#\:\&\/\-\_\.\"\'\ ]/;
-        break;
-      case SpecialCharacters.PICKUP_ADDRESS:
-        regex = /[A-Za-z0-9\-. ]/;
-        break;
-      case SpecialCharacters.ALPHABET_BASIC_PUNCT:
-        regex = /[A-Za-z0-9 ,\.']/;
+      case SpecialCharacters.DATE_NEGATIVE_NUMBER:
+        regex = /[0-9\-]/;
         break;
     }
     if (regex.test(event.key)) {
@@ -241,36 +261,37 @@ export class CommonUtils {
    * Common function to export table as a CSV file
    *
    * @param {string[]} columnHeading
-   * @param {string} fileName
+   * @param {string} _fileName
    * @param {any[]} data
    * @param {string[]} [excludedFields]
    * @memberof CommonUtils
    */
   exportExcel<T>(
-    columnHeading: string[],
+    columnHeading: string[] | null = null,
     fileName: string,
     data: T[],
     excludedFields: string[] = [
       'actions',
-      'action',
       'ACTIONS',
+      'action',
       'version',
-      'defaultlanguage',
-      'usertype',
-      'pickupsassigned',
-      'displayloop',
+      'defaultLanguage',
+      'userType',
+      'pickUpsAssigned',
+      'displayLoop',
       'index',
       'availability',
+      'AVAILABILITY',
     ],
   ): void {
     // init stuff
     const dataToExport: string[][] = [];
-    const filteredColumnHeading = columnHeading.filter(
-      (value) => !excludedFields.includes(value.toLowerCase()),
-    );
+    if (columnHeading) {
+      const filteredColumnHeading = columnHeading.filter(
+        (value) => !excludedFields.includes(value.toLowerCase()),
+      );
 
-    // push headers as first row
-    if (filteredColumnHeading.length > 0) {
+      // push headers as first row
       dataToExport.push(filteredColumnHeading);
     }
 
@@ -383,104 +404,6 @@ export class CommonUtils {
   }
 
   /**
-   * Used to generate PDF from html with given parameters
-   *
-   * @param {*} htmlContent
-   * @param {string} reportTitle
-   * @param {string} fileName
-   * @param {OrientationType} [orientation='p']
-   * @param {FormatType} [format='letter']
-   * @memberof CommonUtils
-   */
-  generatePdfFromHtml(
-    htmlContent: string,
-    reportTitle: string,
-    fileName: string,
-    orientation: OrientationType = 'p',
-    format: FormatType = 'letter',
-    recreatePDF = false,
-    noPages = 0,
-  ) {
-    const doc = new jsPDF({ orientation, format, unit: 'mm' });
-    const pageWidthMM = doc.internal.pageSize.getWidth();
-    const margins: [number, number, number, number] = [4, 12, 12, 4];
-    const contentWidthMM = pageWidthMM - (margins[1] + margins[3]);
-    const windowWidthPx = 1024;
-
-    const img = new Image();
-    img.src = 'assets/UPS_Shield_Black.png';
-    doc.addImage(img, 'png', 4, 4, 15, 15);
-    doc.text(reportTitle, 20, 12);
-    doc.setFont('helvetica');
-    doc.setFontSize(18);
-    if (recreatePDF) {
-      let val = 0;
-      do {
-        doc.addPage(format, orientation);
-        val++;
-      } while (val < noPages - 1);
-    }
-    doc.html(htmlContent, {
-      callback: () => {
-        this.addPdfFooter(doc);
-        //Re-call this function to solve an issue with acrobat thinking the pdf is invalid
-        //https://github.com/parallax/jsPDF/issues/3428
-        if (!recreatePDF) {
-          this.generatePdfFromHtml(
-            htmlContent,
-            reportTitle,
-            fileName,
-            orientation,
-            format,
-            true,
-            doc.getNumberOfPages(),
-          );
-        } else {
-          doc.save(`${fileName}.pdf`);
-          this.lockUpdateLoadingModal(false);
-          this.updateLoadingModal(false);
-          this.updateBannerType(BANNER_TYPE.DOWNLOAD_SUCCESSFUL);
-        }
-      },
-      margin: [4, 12, 12, 4],
-      x: 0,
-      y: 20,
-      width: contentWidthMM,
-      windowWidth: windowWidthPx, // 816 = letter paper pixel width at 96dpi (web), 786 = less the 30px margin
-      autoPaging: 'text',
-      html2canvas: {
-        logging: false,
-        windowWidth: windowWidthPx, // 816 = letter paper pixel width at 96dpi (web), 786 = less the 30px margin
-        letterRendering: true,
-      },
-    });
-  }
-
-  /**
-   *
-   * Used to add footer text in pdf printed date and page numbers
-   * @param {jsPDF} doc
-   * @memberof CommonUtils
-   */
-  addPdfFooter(doc: jsPDF) {
-    const printedDate = formatDate(new Date(), 'EEE MMM dd hh:mm', 'en-US');
-    const pageCount = Array(doc.getNumberOfPages()).fill(0);
-    pageCount.forEach((_page, index) => {
-      doc.setFont('helvetica');
-      doc.setFontSize(8);
-      doc.setPage(index + 1);
-      const pageText = `Page ${index + 1} of ${pageCount.length}`;
-      // Tue Jan 23 16:02
-      const printedText = `Printed ${printedDate}`;
-      const pageHeight = doc.internal.pageSize.height - 8;
-      const pageWidth = doc.internal.pageSize.width - 35;
-      const margin = 4;
-      doc.text(printedText, margin, pageHeight);
-      doc.text(pageText, pageWidth, pageHeight);
-    });
-  }
-
-  /**
    *  Validate Lat Long Inputs for FormControls.
    * Doesn't allow Long > 180 or < -180
    * Doesn't allow Lat > 90 or < -90
@@ -543,22 +466,33 @@ export class CommonUtils {
     link.remove();
   }
 
-  openExitModal(touched: boolean) {
+  openExitModal<T>(
+    modal: ComponentType<unknown> | null,
+    data: T,
+    touched = false,
+    minWidth = '25rem',
+  ) {
     if (touched) {
-      this.dialog.open(ExitModalComponent, {
-        width: '20rem',
-        height: '14rem',
-        disableClose: true,
-        autoFocus: false,
+      this.dialog.afterAllClosed.pipe(take(1)).subscribe(() => {
+        this.dialog.open(ExitModalComponent, {
+          width: '20rem',
+          height: '14rem',
+          disableClose: true,
+          autoFocus: false,
+          data: {
+            modal: modal,
+            data: data,
+            minWidth,
+          },
+        });
       });
-    } else {
-      this.dialog.closeAll();
     }
+    this.dialog.closeAll();
   }
 
   openWarningModal<T>(data: T) {
     return this.dialog.open(WarningModalComponent, {
-      width: 'min(24.375rem, calc(100vw - 2rem))',
+      width: '24.375rem',
       minHeight: '15.2rem',
       disableClose: true,
       autoFocus: false,
@@ -576,91 +510,65 @@ export class CommonUtils {
     });
   }
 
-  convertStatus(statusCode: string): string {
-    switch (statusCode) {
-      case '01':
-        return STATUS.ACTIVE.toUpperCase();
-      case '02':
-        return STATUS.INACTIVE.toUpperCase();
-      case '03':
-        return STATUS.CANCELLED.toUpperCase();
-      case '04':
-        return STATUS.PENDING.toUpperCase();
-      case '05':
-        return STATUS.INCOMPLETE.toUpperCase();
-      case '06':
-        return STATUS.SUSPENDED.toUpperCase();
-      case '07':
-        return STATUS.ACTIVE_UNAVAILABLE.toUpperCase();
-      case '08':
-        return STATUS.TERMINATED.toUpperCase();
+  sortLinkedSite(
+    array: LinkedSite[] | LocationGroup[],
+  ): LinkedSite[] | LocationGroup[] {
+    return array.sort((a, b) => a.code.localeCompare(b.code)) || [];
+  }
+
+  getSort(sortType: string): string {
+    switch (sortType) {
+      case SORTS_TYPES.SUNRISE:
+        return 'S';
+      case SORTS_TYPES.MORNING:
+        return 'M';
+      case SORTS_TYPES.DAY:
+        return 'D';
+      case SORTS_TYPES.TWILIGHT:
+        return 'T';
+      case SORTS_TYPES.NIGHT:
+        return 'N';
+      case SORTS_TYPES.PRELOAD:
+        return 'P';
+      case SORTS_TYPES.LOCAL:
+        return 'L';
+      case SORTS_TYPES.AFTERNOON:
+        return 'A';
       default:
-        return STATUS.UNKNOWN.toUpperCase();
+        return '';
     }
   }
 
-  filterOutInvalidAccessPoints(values: AdlDetail[] | UapLocation[]) {
-    return values.filter(
-      (value) =>
-        value.uapStatus !== null &&
-        this.convertStatus(value.uapStatus) !== STATUS.TERMINATED,
-    );
+  getDateStringFromFormattedDate(date: string) {
+    const time = date.split(' ')?.[1] ?? '12:00';
+    const dateWithTime = `${date.split(' ')[0]} ${time}`;
+    const convertedDate = new Date(dateWithTime);
+    return convertedDate.toDateString();
   }
 
-  isStateProvinceOptional(
-    countryCode?: string,
-    groupCode?: string,
-    locCode?: string,
-  ) {
-    return (
-      EUROPEAN_LOCATION_CODES.includes(locCode ?? '') ||
-      groupCode === 'R16' ||
-      groupCode === 'R17' ||
-      countryCode === 'TW' ||
-      countryCode === 'SG' ||
-      countryCode === 'TH'
-    );
+  getDateFromString(date: string) {
+    const [year, month, day] = date?.split('-').map(Number);
+    return new Date(year, month - 1, day);
   }
 
-  downloadCSV(data: string[][], exportFileName: string) {
-    const formattedData = data
-      .map((row) =>
-        row
-          .map((cell) => {
-            if (/["\n,]/.test(cell)) {
-              return `"${cell.replace(/"/g, '""')}"`;
-            }
-            return cell;
-          })
-          .join(','),
-      )
-      .join('\n');
-    const blob = new Blob([formattedData], { type: 'application/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.download = `${exportFileName}.csv`;
-    a.href = url;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+  generateUploadString(
+    date: Date,
+    locationCode: string,
+    loginId: string,
+  ): string {
+    const formattedDate = date.toISOString().split('T')[0];
+    return `${formattedDate}-${locationCode}-${loginId}-Upload`;
   }
 
-  autoFocusOnNewInput(index: number) {
-    //Auto-focus on the tracking number input when adding a new number
-    setTimeout(() => {
-      const inputs = document.getElementsByTagName('ion-input');
-      if (inputs[inputs.length - index]) {
-        from(
-          document
-            .getElementsByTagName('ion-input')
-            [inputs.length - index]?.setFocus(),
-        )
-          .pipe(take(1))
-          .subscribe();
-      }
-    }, 100);
+  openPackageInterceptPopup(trackingNumber: string, isLocalIntercept = false) {
+    return this.dialog.open(PackageInterceptConfirmationModalComponent, {
+      width: '24.38rem',
+      disableClose: true,
+      data: {
+        trackingNumber: trackingNumber,
+        isLocalIntercept,
+      },
+    });
   }
 
   sanitizePaste(
@@ -698,74 +606,135 @@ export class CommonUtils {
     target.setRangeText(cleaned.trim(), start, end, 'end');
     target.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  /*************************************************/
 
-  openDoNotProcessModal(errorVals: InterceptError[]) {
-    const trackingNums = errorVals
-      .filter((val) => val.message === EnterpriseErrorMessage)
-      .map((val) => val.trackingNumber);
-
-    if (trackingNums.length > 0) {
-      return this.dialog.open(DoNotProcessComponent, {
-        width: '30rem',
-        minHeight: '17rem',
-        disableClose: true,
-        data: {
-          trackingNumberList: trackingNums,
-        },
-      });
-    } else {
-      return { afterClosed: () => {} } as MatDialogRef<
-        DoNotProcessComponent,
-        any
-      >;
-    }
+  private downloadCSV(data: string[][], exportFileName: string) {
+    const formattedData = data
+      .map((row) =>
+        row
+          .map((cell) => {
+            if (/["\n,]/.test(cell)) {
+              return `"${String(cell).replace(/"/g, '""')}"`;
+            }
+            return cell;
+          })
+          .join(','),
+      )
+      .join('\n');
+    const blob = new Blob([formattedData], { type: 'application/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.download = `${exportFileName}.csv`;
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
-  async autoCapitalize(
-    form: FormGroup,
-    controls: string[],
-    destroy: DestroyRef,
-  ) {
-    controls.forEach((controlName) => {
-      const ctrl = form.get(controlName);
-      if (!ctrl) return;
+  createLocalDate(date: string, time: string, timeZone: string): Date {
+    const combined = new Date(`${date} ${time}`);
 
-      ctrl.valueChanges
-        .pipe(takeUntilDestroyed(destroy), distinctUntilChanged())
-        .subscribe(async (val) => {
-          if (val == null) return;
+    // Get offset like "+0100" from IANA zone
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      timeZoneName: 'shortOffset',
+    }).formatToParts(combined);
 
-          const next = val.toString().toUpperCase();
-          if (next === val) return;
+    const offsetText =
+      parts.find((p) => p.type === 'timeZoneName')?.value ?? 'GMT';
 
-          // Find the ion-input for this control
-          const ionInput = document.querySelector(
-            `ion-input[formControlName="${controlName}"]`,
-          ) as HTMLIonInputElement;
+    let offset = '+0000';
 
-          if (!ionInput) {
-            // fallback if selector fails
-            ctrl.setValue(next, { emitEvent: false });
-            return;
-          }
+    const match = offsetText.match(/^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/);
+    if (match) {
+      const [, sign, hours, minutes] = match;
+      offset = `${sign}${hours.padStart(2, '0')}${(minutes ?? '00').padStart(2, '0')}`;
+    }
 
-          // Get native input
-          const nativeInput = await ionInput.getInputElement();
+    const normalized = formatDate(
+      combined,
+      'yyyy-MM-ddTHH:mm:ss',
+      'en-US',
+      offset,
+    );
 
-          // Save cursor position
-          const start = nativeInput.selectionStart;
-          const end = nativeInput.selectionEnd;
+    return new Date(normalized);
+  }
 
-          // Update control
-          ctrl.setValue(next, { emitEvent: false });
-
-          // Restore cursor AFTER DOM re-render
-          setTimeout(() => {
-            try {
-              nativeInput.setSelectionRange(start, end);
-            } catch {}
-          });
-        });
+  runFileUploadCallsInChunks(
+    calls$: {
+      numbers: string[];
+      call$: Observable<FileUploadResponse>;
+    }[],
+    uniqueUploadId: string,
+    fileName: string,
+    fileSize: number,
+    chunkSize = 10,
+  ): Observable<boolean> {
+    this.fileUploadResponse.set({
+      uniqueUploadId,
+      fileName,
+      fileSize,
+      accepted: 0,
+      rejected: [],
+      received: 0,
+      itemsNonProcessed: [],
     });
+
+    return from(calls$).pipe(
+      mergeMap(
+        ({ numbers, call$ }) =>
+          call$.pipe(
+            tap((val) => {
+              this.fileUploadResponse.update((resp: FileUploadResults) => ({
+                fileName: resp?.fileName ?? '',
+                uniqueUploadId: resp?.uniqueUploadId ?? '',
+                fileSize: resp?.fileSize ?? 0,
+                accepted:
+                  resp?.accepted +
+                  (val.response.itemsAccepted ?? val.response.accepted ?? 0),
+                rejected: [
+                  ...resp?.rejected,
+                  ...(val.response?.resultMessages ??
+                    val.response?.message ??
+                    []),
+                ],
+                received:
+                  resp?.received +
+                  (val.response.itemsAccepted ?? val.response.accepted ?? 0) +
+                  (val.response.itemsRejected ?? val.response.rejected ?? 0) +
+                  (val.response.itemsNonProcessed ?? 0),
+                itemsNonProcessed: resp?.itemsNonProcessed ?? [],
+              }));
+            }),
+            catchError((val) => {
+              this.fileUploadResponse.update(
+                (resp: FileUploadResults | null) => ({
+                  fileName: resp?.fileName ?? '',
+                  uniqueUploadId: resp?.uniqueUploadId ?? '',
+                  fileSize: resp?.fileSize ?? 0,
+                  accepted: resp?.accepted ?? 0,
+                  rejected: resp?.rejected ?? [],
+                  received: resp?.received + val.nonProcessed,
+                  itemsNonProcessed: [
+                    ...(resp?.itemsNonProcessed ?? []),
+                    ...numbers,
+                  ],
+                }),
+              );
+              return of({ val: val, nums: val.numbers });
+            }),
+          ),
+        chunkSize,
+      ),
+      toArray(),
+      map(() => this.fileUploadResponse()?.itemsNonProcessed.length === 0),
+      take(1),
+      finalize(() => {
+        this.updateLoadingModal(false);
+      }),
+    );
   }
 }

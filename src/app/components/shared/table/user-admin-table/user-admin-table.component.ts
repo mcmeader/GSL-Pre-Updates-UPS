@@ -7,29 +7,24 @@ import {
   Input,
   OnInit,
   Output,
-  ViewChild,
 } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { MatTableDataSource } from '@angular/material/table';
-import { BehaviorSubject, catchError, filter, map, of, take, tap } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
+import { filter, map, take, tap } from 'rxjs/operators';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
 import { SpecialCharacters } from 'src/app/core/enums';
-import { UserAdmin } from 'src/app/core/models/admin';
+import { UserAdmin } from 'src/app/core/models/admin/user-admin.model';
 import { Items } from 'src/app/core/models/common/items.model';
 import { TableColumn } from 'src/app/core/models/common/table-column.model';
-import { UserService } from 'src/app/core/services/user/user.service';
+import { UserService } from 'src/app/core/services/admin/user/user.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
-import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
-import { ExitModalComponent } from '../../modal/exit-modal/exit-modal.component';
+import { UserProfilePermissionUtils } from 'src/app/core/utils/permissions/user-profile-permissions/user-profile-permissions.utils';
 import { ProfileModalComponent } from '../../modal/profile-modal/profile-modal.component';
-import {
-  CloseType,
-  FORM_STATUS,
-} from '../../modal/profile-modal/profile-modal.constants';
+import { FORM_STATUS } from '../../modal/profile-modal/profile-modal.constants';
 import { BUTTON_CLICK } from '../../modal/warning-modal/warning-modal.constants';
 import { ERROR_TEXT, IMAGE_SRC, STATUS_OPTIONS } from '../../shared-constants';
 import {
@@ -37,8 +32,25 @@ import {
   ColumnText,
   CONSTS,
   EXCEL_FILE_NAME,
+  GLOBAL_ID_FILE_NAME,
 } from './user-admin-table.constants';
 
+/** UserAdminTableComponent
+ *
+ * Responsible for rendering and managing the Admin Search table.
+ *
+ * Features:
+ * - Displays user administrative data with configurable columns
+ * - Supports column-level searching, filtering, and pagination
+ * - Enables role-based actions (view, add, edit, delete users)
+ * - Integrates status and role dropdown filters
+ * - Exports filtered results to Excel
+ *
+ * Behavior:
+ * - Data is fetched based on current user role and location
+ * - Filters are applied client-side using MatTableDataSource
+ * - All subscriptions are automatically cleaned up using DestroyRef
+ */
 @Component({
   selector: 'app-user-admin-table',
   templateUrl: './user-admin-table.component.html',
@@ -46,9 +58,6 @@ import {
   standalone: false,
 })
 export class UserAdminTableComponent implements OnInit, AfterViewInit {
-  userService = inject(UserService);
-  destroy = inject(DestroyRef);
-
   @Input() radioHeader!: string;
   @Input() firstOptionValue!: string;
   @Input() firstOptionName!: string;
@@ -60,7 +69,8 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
   @Input() isAdminSearch = false;
   @Output() radioButtonChange = new EventEmitter<Event>();
 
-  @ViewChild(MatSort, { static: true }) sort!: MatSort;
+  private userService = inject(UserService);
+  private destroy = inject(DestroyRef);
 
   readonly displayedColumns = Object.values(ColumnIds);
   readonly COLUMNTEXT = ColumnText;
@@ -90,6 +100,7 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
   locationData = this.createTableColumn(ColumnIds.LOCATION);
   userRoleData = this.createTableColumn(ColumnIds.USER_ROLE);
   emailData = this.createTableColumn(ColumnIds.EMAIL);
+  lastLoginData = this.createTableColumn(ColumnIds.LAST_LOGIN);
   statusData = this.createTableColumn(ColumnIds.STATUS);
 
   //Misc
@@ -99,28 +110,24 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
   currentUser?: UserAdmin;
   resetSelectDropdowns = new BehaviorSubject<boolean>(false);
   roles: Items[] = [];
-  currRole = '';
   dropdownOpen = [false, false];
-  sortLastUsedAsc = true;
+  currRole = '';
 
   constructor(
     readonly dialog: MatDialog,
     public commonUtils: CommonUtils,
-    private roleUtils: RolePermissionsUtils,
+    private roleUtils: UserProfilePermissionUtils,
   ) {}
 
-  /**
-   * Lifecycle hook that initializes the component.
+  /** Angular lifecycle hook invoked during component initialization.
    *
-   * - Retrieves the `UserService` instance from the service provider.
-   * - Subscribes to the current user observable (`getCurrentUser$`).
-   * - When a valid user is received:
-   *    - Stores the user in `currentUser`.
-   *    - Sets the current role.
-   *    - Refreshes the data for the user's location.
-   *    - Loads available roles.
+   * This method:
+   * - Subscribes to the current logged-in user stream
+   * - Initializes role-based permissions
+   * - Loads user data based on admin search mode and location
+   * - Fetches available roles for role-based filtering
    *
-   * Uses `takeUntil(this.destroy$)` to prevent memory leaks on component destroy.
+   * Subscription cleanup is handled automatically using DestroyRef.
    */
   ngOnInit(): void {
     this.userService
@@ -130,125 +137,139 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
         filter((user): user is UserAdmin => !!user),
         tap((user) => {
           this.currentUser = user;
-          this.currRole = this.currentUser?.roleName;
-          this.refreshData(this.currentUser?.location);
+          this.currRole = user.roleName;
+          this.refreshData(this.currentUser?.locationCode);
           this.getRoles();
         }),
       )
       .subscribe();
   }
 
-  /**
-   * Toggles the loading state of the UI.
+  /** Toggles the global loading modal used across the application.
    *
-   * @param flag - `true` to show loading modal and lock updates, `false` to hide it.
+   * This method is typically invoked before and after
+   * asynchronous operations to indicate processing state
+   * and prevent unintended user interaction.
    *
-   * Delegates to `commonUtils` for modal visibility and locking behavior.
+   * @param flag - Determines whether the loading modal is shown or hidden
    */
   toggleLoading(flag: boolean): void {
     this.commonUtils.updateLoadingModal(flag);
     this.commonUtils.lockUpdateLoadingModal(flag);
   }
 
-  /**
-   * Fetches all available user roles from the backend and populates the roles dropdown.
+  /** Retrieves all available user roles from the backend service.
    *
-   * - Calls `getAllRoles()` from `UserService`.
-   * - Iterates through the roles and pushes them into the `roles` array.
-   * - Marks each role as selected by default.
+   * This method:
+   * - Populates the role dropdown filter options
+   * - Initializes all roles as selected by default
+   * - Stores role data centrally via the UserService
    *
-   * Uses `takeUntil(this.destroy$)` to clean up subscriptions.
+   * Roles are later used for both filtering and permission checks.
    */
   getRoles() {
     this.userService
       .getAllRoles()
       .pipe(
         takeUntilDestroyed(this.destroy),
-        map((roles) => {
+        map((res) => {
           // Add to User Role Dropdown
-          roles.response.roles.forEach((role) => {
+          res.response?.roles?.forEach((role) => {
             this.roles.push({
               id: role.roleName,
               selected: true,
             });
           });
+          this.userService.setUserRoles$(res.response.roles);
         }),
       )
       .subscribe();
   }
 
-  /**
-   * Lifecycle hook that runs after the component's view has been fully initialized.
+  /** Retrieves all available user roles from the backend service.
    *
-   * - Sets a custom filter predicate for the data source using `commonUtils.createFilter()`.
-   * - This enables custom filtering logic for the table.
+   * This method:
+   * - Populates the role dropdown filter options
+   * - Initializes all roles as selected by default
+   * - Stores role data centrally via the UserService
+   *
+   * Roles are later used for both filtering and permission checks.
    */
-  ngAfterViewInit(): void {
+  ngAfterViewInit() {
     this.dataSource.filterPredicate = this.commonUtils.createFilter();
   }
 
-  /**
-   * Exports the filtered data in the table to an Excel file.
+  /** Exports the current table data to an Excel file.
    *
-   * - Uses `commonUtils.exportExcel()` with:
-   *    - Column headers (`ColumnText` enum values).
-   *    - File name (`EXCEL_FILE_NAME` constant).
-   *    - Filtered data from the table (`dataSource.filteredData`).
-   */
+   * This method performs the following steps:
+   * - Extracts only the rows currently visible in the table
+   *   (i.e., data after all active filters are applied).
+   * - Maps the table data to a flattened export-friendly structure,
+   *   including only the required user attributes.
+   * - Delegates the actual Excel file generation and download
+   *   to the CommonUtils utility service.
+   *
+   * Behavior:
+   * - The exported file reflects the current filter state of the table.
+   * - Column headers are derived from the ColumnText configuration.
+   * - The file name is dynamically selected based on admin search mode.*/
   exportExcel(): void {
+    const filteredData = this.dataSource.filteredData.map((item) => ({
+      loginId: item.loginId,
+      employeeId: item.employeeId,
+      familyName: item.familyName,
+      givenName: item.givenName,
+      locationCode: item.locationCode,
+      locationGroupCode: item.locationGroupCode,
+      roleName: item.roleName,
+      email: item.email,
+      lastLoggedIn: item.lastLoggedIn,
+      enabled: item.enabled,
+    }));
     this.commonUtils.exportExcel(
       Object.values(ColumnText),
-      EXCEL_FILE_NAME,
-      this.dataSource.filteredData,
+      this.isAdminSearch ? GLOBAL_ID_FILE_NAME : EXCEL_FILE_NAME,
+      filteredData,
     );
   }
 
-  /**
-   * Removes a user from the list and updates the backend.
+  /** Deletes the specified user from the backend and updates the UI.
    *
-   * @param selectedUser - The user to remove from the list.
+   * Responsibilities:
+   * - Invokes backend delete operation
+   * - Removes user from the table data source
+   * - Displays a success banner upon completion
    *
-   * - Calls `deleteUser()` from `UserService` using the user's login ID.
-   * - On success:
-   *    - Refreshes the data for the current user's location.
-   *    - Filters out the deleted user from the data source.
-   *    - Updates the success banner.
-   *
-   * Uses `takeUntil(this.destroy$)` to clean up subscriptions.
+   * @param selectedUser User to be removed
    */
-  removeUserFromList(selectedUser: UserAdmin): void {
+  removeUserFromList(selectedUser: UserAdmin) {
     const selectedId = selectedUser?.loginId || '';
     if (selectedId) {
       this.userService
         .deleteUser(selectedId)
         .pipe(take(1))
         .subscribe(() => {
-          this.refreshData(this.currentUser?.location);
+          this.refreshData(this.currentUser?.locationCode);
           const filteredData = this.dataSource.data.filter(
             (ele: UserAdmin) =>
               ele?.loginId?.toLowerCase() !=
               selectedUser?.loginId.toLowerCase(),
           );
           this.dataSource.data = filteredData;
-          this.dataSource.sort = this.sort;
           this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
         });
     }
   }
 
-  /**
-   * Clears all table filters and resets the associated form controls and dropdowns.
+  /** Clears all active filters and restores the original table state.
    *
-   * - Delegates to `commonUtils.clearAllFilters()` to reset:
-   *   - The `MatTableDataSource` filters,
-   *   - The local `userData` backing array,
-   *   - The provided form controls for all filterable columns.
-   * - Emits `true` on `resetSelectDropdowns` to instruct any select components to reinitialize.
-   *
-   * Side effects:
-   * - Resets UI state for filters and dropdowns.
+   * Actions performed:
+   * - Resets all column form controls
+   * - Clears dropdown selections
+   * - Restores cached user data
+   * - Triggers dropdown reset events
    */
-  clearAllFilters(): void {
+  clearAllFilters() {
     this.commonUtils.clearAllFilters(this.dataSource, this.userData, [
       this.userIdData.formControl,
       this.employeeIdData.formControl,
@@ -257,25 +278,22 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
       this.emailData.formControl,
       this.locationGroupData.formControl,
       this.locationData.formControl,
+      this.lastLoginData.formControl,
     ]);
 
     this.resetSelectDropdowns.next(true);
-
-    this.sortLastUsedAsc = false;
   }
 
-  /**
-   * Applies the current set of filters to the table data source.
+  /** Applies all active filters to the table.
    *
-   * - Uses `commonUtils.searchFilter()` with:
-   *   - Field-level filter descriptors (`TableColumn`/wrapped configs) for text controls,
-   *   - The table data source (`MatTableDataSource`),
-   *   - Dropdown/status filters (e.g., user status and role).
+   * Combines:
+   * - Column-level text filters
+   * - Dropdown-based role and status filters
    *
-   * Side effects:
-   * - Updates `dataSource.filteredData` according to the active filters.
+   * Filtering is performed client-side using a custom predicate
+   * applied to the MatTableDataSource.
    */
-  search(): void {
+  search() {
     this.commonUtils.searchFilter(
       [
         this.userIdData,
@@ -285,6 +303,7 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
         this.locationGroupData,
         this.locationData,
         this.emailData,
+        this.lastLoginData,
       ],
       this.dataSource,
       [this.statusData, this.userRoleData],
@@ -292,61 +311,59 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Handles a status dropdown change for a given table field and reapplies filters.
+   * Handles changes to dropdown-based filters (status or role).
    *
-   * @param $event - The dropdown selection event payload (expected to be `Items`).
-   * @param field  - The table column configuration for the status field being changed.
+   * Updates the selected filter value for the given column
+   * and reapplies the table filtering logic.
    *
-   * Behavior:
-   * - Writes the selected item into `field.ids[0]` to align with the filter structure.
-   * - Calls `search()` to recompute the table filters with the updated status.
+   * @param $event Selected dropdown value
+   * @param field Associated TableColumn configuration
    */
-  onStatusChangeForDropdown($event: unknown, field: TableColumn): void {
+  onStatusChangeForDropdown($event: unknown, field: TableColumn) {
     field.ids[0] = $event as Items;
     this.search();
   }
 
   /**
-   * Opens the Profile modal in ADD mode and handles its close result.
+   * Opens the Add User modal dialog.
    *
-   * @param user - Optional user data to prefill the add form; defaults to `null` if not provided.
+   * On successful user creation:
+   * - Reloads the user list
+   * - Displays a success banner
    *
-   * Behavior:
-   * - Opens `ProfileModalComponent` with `FORM_STATUS.ADD`.
-   * - Subscribes to `afterClosed()` (single emission via `take(1)`).
-   * - Delegates the modal close payload to `handleProfileModalClose()` to cover:
-   *   - SAVE → create user → refresh → success banner,
-   *   - EXIT with changes → confirm → possibly reopen the modal.
+   * @param user Optional user data (not typically used for add)
    */
-  addUser(user?: UserAdmin): void {
-    this.dialog
-      .open(ProfileModalComponent, {
-        width: '47.5rem',
-        disableClose: true,
-        data: {
-          data: user ?? null,
-          formStatus: FORM_STATUS.ADD,
-          disableEmailRole: true,
-          modalHeader: CONSTS.ADD_USER_HEADER,
-          isOwnProfile: false,
-        },
-      })
+  addUser(user?: UserAdmin) {
+    const dialogRef = this.dialog.open(ProfileModalComponent, {
+      width: '47.5rem',
+      disableClose: true,
+      data: {
+        data: user ? user : null,
+        formStatus: FORM_STATUS.ADD,
+        disableEmailRole: true,
+        modalHeader: CONSTS.ADD_USER_HEADER,
+        isOwnProfile: false,
+      },
+    });
+    dialogRef
       .afterClosed()
       .pipe(take(1))
-      .subscribe((model: CloseType) => this.handleProfileModalClose(model));
+      .subscribe((status) => {
+        if (status) {
+          this.refreshData(this.currentUser?.locationCode);
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+        }
+      });
   }
 
   /**
-   * Opens the Profile modal in VIEW mode for a given user.
+   * Opens the View User modal dialog in read-only mode.
    *
-   * @param user - The user to view. A deep copy is used to avoid mutating the original object.
+   * Displays full user details without allowing modifications.
    *
-   * Behavior:
-   * - Clones the user object (`JSON.parse(JSON.stringify(user))`) to prevent side effects,
-   * - Opens `ProfileModalComponent` with `FORM_STATUS.VIEW`,
-   * - Disables action button(s) (`showButton: false`) for a pure read-only experience.
+   * @param user User whose details are to be viewed
    */
-  viewUser(user: UserAdmin): void {
+  viewUser(user: UserAdmin) {
     const _userSnapshot = JSON.parse(JSON.stringify(user));
     this.dialog.open(ProfileModalComponent, {
       width: '47.5rem',
@@ -362,25 +379,15 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
     });
   }
 
-  /**
-   * Opens the Profile modal in EDIT mode, handles save and exit flows.
+  /** Opens the Edit User modal dialog.
    *
-   * @param user       - The user to edit. A deep copy is passed to the modal to avoid side effects.
-   * @param isReOpened - Flag indicating this modal instance was reopened after an exit warning (default `false`).
+   * On successful update:
+   * - Reloads the user list
+   * - Displays a success banner
    *
-   * Behavior:
-   * - Opens `ProfileModalComponent` with `FORM_STATUS.EDIT`.
-   * - On SAVE (`onExit === false`):
-   *   - Calls `UserService.editUser(model.data)`, then refreshes data and shows success banner.
-   * - On EXIT with changes:
-   *   - Shows `ExitModalComponent`; if exit is rejected, recursively calls `editUser` with `isReOpened = true`.
-   *
-   * Notes:
-   * - Uses `takeUntil(this.destroy$)` to avoid leaks on teardown.
-   * - Includes basic error handling via `catchError(() => of())` to keep the stream alive.
+   * @param user User to be edited
    */
-  editUser(user: UserAdmin, isReOpened = false): void {
-    // flatten user for edit
+  editUser(user: UserAdmin) {
     if (user) {
       const _userSnapshot = JSON.parse(JSON.stringify(user));
       const dialogRef = this.dialog.open(ProfileModalComponent, {
@@ -391,62 +398,30 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
           formStatus: FORM_STATUS.EDIT,
           disableEmailRole: true,
           modalHeader: CONSTS.EDIT_USER_HEADER,
-          isReOpened,
           isOwnProfile: false,
         },
       });
-      dialogRef.afterClosed().subscribe((model: CloseType) => {
-        if (model.onExit === false) {
-          this.userService
-            .editUser(model.data)
-            .pipe(
-              take(1),
-              catchError(() => {
-                return of();
-              }),
-            )
-            .subscribe(() => {
-              this.refreshData(this.currentUser?.location);
-              this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-            });
-        } else {
-          if (!model.untouched) {
-            this.dialog?.afterAllClosed?.pipe(take(1)).subscribe(() => {
-              this.dialog
-                .open(ExitModalComponent, {
-                  width: '24.375rem',
-                  disableClose: true,
-                  autoFocus: false,
-                  data: {
-                    ignoreExit: true,
-                  },
-                })
-                .afterClosed()
-                .pipe(take(1))
-                .subscribe((button) => {
-                  if (button === BUTTON_CLICK.REJECT) {
-                    this.editUser(model.data, true);
-                  }
-                });
-            });
+      dialogRef
+        .afterClosed()
+        .pipe(take(1))
+        .subscribe((status) => {
+          if (status) {
+            this.refreshData(this.currentUser?.locationCode);
+            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
           }
-        }
-      });
+        });
     }
   }
 
   /**
-   * Opens a warning modal to confirm user removal, and removes the user if accepted.
+   * Initiates the user deletion workflow.
    *
-   * @param admin - The user/admin to remove.
+   * Displays a confirmation modal and proceeds with deletion
+   * only after explicit user approval.
    *
-   * Behavior:
-   * - Displays a confirmation modal with user details,
-   * - On ACCEPT, calls `removeUserFromList(admin)` which:
-   *   - Invokes backend deletion,
-   *   - Refreshes table data and updates UI feedback (banner).
+   * @param admin User selected for deletion
    */
-  removeUser(admin: UserAdmin): void {
+  removeUser(admin: UserAdmin) {
     this.commonUtils
       .openWarningModal({
         header: this.CONSTS.REMOVE_USER_HEADER,
@@ -463,137 +438,55 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Loads all users for a given location (or all if undefined) and binds them to the table.
-   *
-   * @param locationCode - Optional location code to scope the user list.
-   *
-   * Behavior:
-   * - Retrieves `UserService` and calls `getAllUsers(locationCode)`.
-   * - On response:
-   *   - Sorts users by `familyName` (ascending),
-   *   - Populates `userData` and binds sorted array to `dataSource.data`.
-   *
-   * Notes:
-   * - Uses `takeUntil(this.destroy$)` for stream cleanup on destroy.
-   * - Defensive checks for response shape to guard against null/undefined.
+   * Emits radio button selection changes to the parent component.
+   * Used to notify parent components of admin search mode changes.
+   * @param $event Radio button change event
    */
-  getAllUsers(locationCode?: string): void {
-    this.userService
-      .getAllUsers(locationCode)
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe((bundled) => {
-        const users = bundled?.response?.users;
-        if (users && users.length > 0) {
-          users.sort((a, b) =>
-            (a.familyName?.toString() || '').localeCompare(
-              b.familyName?.toString() || '',
-            ),
-          );
-          users.forEach((data) => {
-            this.userData.push(data);
-          });
-        }
-        this.dataSource.data = users;
-
-        this.sortData(ColumnIds.LAST_LOGIN, false);
-      });
-  }
-
-  /**
-   * Emits the radio button change event to parent components/consumers.
-   *
-   * @param $event - The original radio button change event.
-   *
-   * Behavior:
-   * - Forwards the event through `radioButtonChange` `EventEmitter`.
-   * - Useful for reacting to row-level or toolbar radio changes outside this component.
-   */
-  emitRadioButtonChange($event: Event): void {
+  emitRadioButtonChange($event: Event) {
     this.radioButtonChange.emit($event);
   }
 
-  sortData(column: string, flipValue = true) {
-    if (flipValue) {
-      if (column === ColumnIds.LAST_LOGIN) {
-        this.sortLastUsedAsc = !this.sortLastUsedAsc;
-      }
-    }
-
-    this.dataSource.data.sort((a: UserAdmin, b: UserAdmin) => {
-      switch (column) {
-        case ColumnIds.LAST_LOGIN:
-          return this.convertData(
-            a.lastLoggedIn as string,
-            b.lastLoggedIn as string,
-            this.sortLastUsedAsc,
-          );
-        default:
-          return 0;
-      }
-    });
-    this.dataSource._updateChangeSubscription();
-  }
-
-  /**
-   * Indicates whether the current role is allowed to add users.
+  /** Opens the Add User modal dialog.
+   * On successful user creation:
+   * - Reloads the user list
+   * - Displays a success banner
    *
-   * Delegates to `roleUtils.canAddUsers(currRole)` which encapsulates
-   * permission logic for the active role.
-   *
-   * @returns `true` if the current role can add users; otherwise `false`.
+   * @param user Optional user data (not typically used for add)
    */
-  get canAddUsers(): boolean {
+  get canAddUsers() {
     return this.roleUtils.canAddUsers(this.currRole);
   }
 
-  /**
-   * Indicates whether the current role is allowed to edit users.
+  /** Opens the Edit User modal dialog.
    *
-   * Behavior:
-   * - When `isAdminSearch` is `true`, uses `roleUtils.canEditAdminSearchUsers(currRole)`,
-   *   which applies the permissions specific to the Admin Search context.
-   * - Otherwise, uses `roleUtils.canEditDeleteUserAdminUsers(currRole)`,
-   *   which applies the permissions for the User Admin context.
+   * On successful update:
+   * - Reloads the user list
+   * - Displays a success banner
    *
-   * @returns `true` if the current role can edit users in the active context; otherwise `false`.
+   * @param user User to be edited
    */
-  get canEditUsers(): boolean {
-    return this.isAdminSearch
-      ? this.roleUtils.canEditAdminSearchUsers(this.currRole)
-      : this.roleUtils.canEditDeleteUserAdminUsers(this.currRole);
+  get canEditUsers() {
+    return this.roleUtils.canEditUsers(this.currRole);
+  }
+
+  /* Initiates the user deletion workflow.
+   *
+   * Displays a confirmation modal and proceeds with deletion
+   * only after explicit user approval.
+   *
+   * @param admin User selected for deletion
+   */
+  get canDeleteUsers() {
+    return this.roleUtils.canDeleteUsers(this.currRole);
   }
 
   /**
-   * Indicates whether the current role is allowed to delete users.
+   * Indicates whether any filter is currently active.
    *
-   * Behavior:
-   * - When `isAdminSearch` is `true`, uses `roleUtils.canDeleteAdminSearchUsers(currRole)`,
-   *   which applies the permissions specific to the Admin Search context.
-   * - Otherwise, uses `roleUtils.canEditDeleteUserAdminUsers(currRole)`,
-   *   which governs delete/edit permissions for the User Admin context.
-   *
-   * @returns `true` if the current role can delete users in the active context; otherwise `false`.
+   * Used by the UI to enable or disable the "Clear Filters" action.
+   * @returns True if at least one filter is applied, otherwise false
    */
-  get canDeleteUsers(): boolean {
-    return this.isAdminSearch
-      ? this.roleUtils.canDeleteAdminSearchUsers(this.currRole)
-      : this.roleUtils.canEditDeleteUserAdminUsers(this.currRole);
-  }
-
-  /**
-   * Indicates whether any filter is currently active/enabled.
-   *
-   * Checks text inputs for non-empty values and dropdown filters for selected IDs.
-   * This is commonly used to enable/disable the "Clear Filters" button or to show
-   * active filter badges.
-   *
-   * Evaluated fields:
-   * - Text controls: userId, employeeId, lastName, firstName, location, locationGroup, email.
-   * - Dropdowns: userRole (`ids.length > 0`), status (`ids.length > 0`).
-   *
-   * @returns `true` if at least one filter is applied; otherwise `false`.
-   */
-  get isFilterEnabled(): boolean {
+  get isFilterEnabled() {
     return (
       this.userIdData.formControl.value !== '' ||
       this.employeeIdData.formControl.value !== '' ||
@@ -602,29 +495,22 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
       this.locationData.formControl.value !== '' ||
       this.locationGroupData.formControl.value !== '' ||
       this.emailData.formControl.value !== '' ||
+      this.lastLoginData.formControl.value !== '' ||
       this.userRoleData.ids.length > 0 ||
       this.statusData.ids.length > 0
     );
   }
 
-  /**
-   * Refreshes the table data and resets all filter state.
+  /** Resets filter state and reloads user data from the backend.
    *
-   * Steps:
-   * 1. Clears all filters and resets dropdowns (`clearAllFilters()`).
-   * 2. Resets local data caches (`userData`) and all column `ids` arrays.
-   * 3. Reloads users:
-   *    - If `isAdminSearch` is `true`, loads **all users** across locations.
-   *    - Otherwise, loads users **scoped to the provided `locationCode`**.
+   * Responsibilities:
+   * - Clears all filters and cached data
+   * - Determines whether to fetch global or location-specific users
+   * - Triggers a fresh user data retrieval
    *
-   * @param locationCode - Optional location code used when not in Admin Search mode.
-   *
-   * Side effects:
-   * - Mutates filter state (`ids`, form controls).
-   * - Triggers data fetch via `getAllUsers(...)`.
-   * - Updates `dataSource.data` indirectly through `getAllUsers`.
+   * @param locationCode Optional location code for scoped searches
    */
-  private refreshData(locationCode?: string): void {
+  private refreshData(locationCode?: string) {
     this.clearAllFilters();
     this.userData = [];
     this.userIdData.ids = [];
@@ -641,48 +527,36 @@ export class UserAdminTableComponent implements OnInit, AfterViewInit {
     this.isAdminSearch ? this.getAllUsers() : this.getAllUsers(locationCode);
   }
 
-  /**
-   * Handles the close result of the Profile modal across all open/reopen flows.
+  /** Retrieves user data from the backend service.
    *
-   * @param model - The payload emitted by `ProfileModalComponent` on close.
-   *                Expected shape: `{ data, onExit, untouched? }`.
+   * Responsibilities:
+   * - Fetches users based on admin mode and location
+   * - Sorts users alphabetically by last name
+   * - Initializes the table data source
+   * - Caches data for filter reset operations
    *
-   * Behavior:
-   * - SAVE path (`onExit === false`):
-   *   - Obtains `UserService` from the provider.
-   *   - Calls `createUser(model.data)` and, on success:
-   *     - Refreshes data for the current location,
-   *     - Shows API success banner.
-   *
-   * Notes:
-   * - Ensures the reopened modal is also handled (important when `take(1)` completes on the first close).
-   * - Uses `takeUntil(this.destroy$)` to prevent leaks on component teardown.
+   * @param locationCode Optional location filter
    */
-  private handleProfileModalClose(model: CloseType): void {
-    if (!model) return;
-
-    // SAVE path
-    if (model.onExit === false) {
-      this.userService
-        .createUser(model.data)
-        .pipe(take(1))
-        .subscribe({
-          next: () => {
-            this.refreshData(this.currentUser?.location);
-            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-          },
-        });
-      return;
-    }
-  }
-
-  private convertData(a: string, b: string, sortAsc: boolean) {
-    const aVal = a ? a.toString().toLowerCase() : '';
-    const bVal = b ? b.toString().toLowerCase() : '';
-    if (sortAsc) {
-      return bVal.localeCompare(aVal);
-    } else {
-      return aVal.localeCompare(bVal);
-    }
+  getAllUsers(locationCode?: string): void {
+    this.userService
+      .getAllUsers(locationCode, this.isAdminSearch)
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((bundled) => {
+        const users = bundled?.response?.users;
+        if (users && users.length > 0) {
+          users.sort((a, b) =>
+            (a.familyName?.toString() || '').localeCompare(
+              b.familyName?.toString() || '',
+            ),
+          );
+          this.dataSource.data = users;
+          users.forEach((data) => {
+            this.userData.push(data);
+          });
+        } else {
+          this.dataSource.data = [];
+          this.userData = [];
+        }
+      });
   }
 }

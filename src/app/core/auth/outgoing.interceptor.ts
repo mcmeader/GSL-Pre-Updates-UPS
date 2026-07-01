@@ -4,11 +4,11 @@ import {
   HttpInterceptor,
   HttpRequest,
 } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AuthenticationResult } from '@azure/msal-browser';
 import { Observable, switchMap } from 'rxjs';
-import { environment } from 'src/environments/environment';
-import { AuthenticationService } from './authentication/authentication.service';
+import { environment } from 'src/app/environments/environment';
+import { AuthenticationService } from './authentication.service';
 
 @Injectable()
 export class OutgoingInterceptor implements HttpInterceptor {

@@ -21,9 +21,6 @@ export class TwoColumnFormComponent {
   @Input() assignedButtonIcon = IMAGE_SRC.REMOVE_CIRCLE;
   @Input() assignedSearchPlaceholderText = CONSTANTS.SEARCH_PLACEHOLDER;
 
-  @Input() isLocationGroupForm!: boolean;
-
-  @Output() canSubmitForm = new EventEmitter<boolean>();
   @Output() updateAssignedValues = new EventEmitter<TwoColumnFormData[]>();
 
   readonly DISPLAY_CONSTANTS = CONSTANTS;
@@ -37,27 +34,18 @@ export class TwoColumnFormComponent {
       this.availableData = this.availableData.concat($event);
       $event.forEach((item) => {
         this.assignedData = this.assignedData.filter((value) => {
-          if (this.isLocationGroupForm) {
-            return value.data.code !== item.data.code;
-          } else {
-            return value.data.name !== item.data.name;
-          }
+          return value.data.code !== item.data.code;
         });
       });
     } else {
-      this.assignedData = this.assignedData.concat($event);
+      this.assignedData = this.assignedData?.concat($event);
       $event.forEach((item) => {
         this.availableData = this.availableData.filter((value) => {
-          if (this.isLocationGroupForm) {
-            return value.data.code !== item.data.code;
-          } else {
-            return value.data.name !== item.data.name;
-          }
+          return value.data.code !== item.data.code;
         });
       });
     }
     this.sortValues();
-    this.canSubmitForm.emit(true);
     this.updateAssignedValues.emit(this.formatTotalData());
   }
 
@@ -72,13 +60,8 @@ export class TwoColumnFormComponent {
   private sortValues() {
     this.disableAssignedColumn = false;
     this.disableAvailableColumn = false;
-    if (this.isLocationGroupForm) {
-      this.availableData.sort((a, b) => a.data.code.localeCompare(b.data.code));
-      this.assignedData.sort((a, b) => a.data.code.localeCompare(b.data.code));
-    } else {
-      this.availableData.sort((a, b) => a.data.name.localeCompare(b.data.name));
-      this.assignedData.sort((a, b) => a.data.name.localeCompare(b.data.name));
-    }
+    this.availableData.sort((a, b) => a.data?.code.localeCompare(b.data?.code));
+    this.assignedData.sort((a, b) => a.data?.code.localeCompare(b.data?.code));
   }
 
   private formatTotalData() {

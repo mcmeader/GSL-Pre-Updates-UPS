@@ -1,5 +1,15 @@
 <ion-row class="th-text" [ngClass]="{ 'align-header-right': rightAlign }">
   {{ columnName }}
+  @if (isSort) {
+    <ion-button
+      fill="clear"
+      size="small"
+      class="sorting-btn"
+      (click)="onSortChange()"
+    >
+      <ion-icon src="assets/sort-up-down.svg" class="btn-icon"></ion-icon>
+    </ion-button>
+  }
 </ion-row>
 <ion-row
   class="search-wrapper"

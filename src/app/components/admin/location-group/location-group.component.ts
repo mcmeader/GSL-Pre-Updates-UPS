@@ -5,16 +5,18 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { catchError, finalize, forkJoin, map, of, take } from 'rxjs';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   GetLinkedSitesByGroup,
   LocationGroup,
-} from 'src/app/core/models/admin';
+} from 'src/app/core/models/admin/location-admin.model';
 import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { UserService } from 'src/app/core/services/admin/user/user.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { BANNER_TYPE } from '../../banner/banner.constants';
 import { IMAGE_SRC, STATUS_OPTIONS } from '../../shared/shared-constants';
@@ -39,13 +41,17 @@ import {
 export class LocationGroupComponent implements OnInit {
   @ViewChild(MatSort, { static: false }) sort!: MatSort;
 
+  private destroy = inject(DestroyRef);
+  private userService = inject(UserService);
+  public readonly commonUtils = inject(CommonUtils);
+  private locationService = inject(LocationService);
+  private dialog = inject(MatDialog);
+
   readonly CONSTANTS = DISPLAY_TEXT;
   readonly COLUMNTEXT = ColumnText;
   readonly IMAGE_SRC = IMAGE_SRC;
   readonly SELECT_ALL_TEXT = STATUS_OPTIONS.ALL_SELECTED;
   readonly displayedColumns = DISPLAYED_COLUMNS;
-
-  dataSource = new MatTableDataSource<LocationGroupTableData>([]);
 
   // Column Search Variables
   groupData = this.commonUtils.createTableColumn(ColumnIds.GROUP);
@@ -53,20 +59,23 @@ export class LocationGroupComponent implements OnInit {
   noOfSiteData = this.commonUtils.createTableColumn(ColumnIds.NOOFSITES);
 
   selectedGroup!: LocationGroupTableData;
-  originalLocationGroupTable: LocationGroup[] = [];
   locationGroups!: LocationGroup[];
   selectedIndex!: number;
-  destroy = inject(DestroyRef);
+  dataSource = new MatTableDataSource<LocationGroupTableData>([]);
+  originalLocationGroupTable: LocationGroup[] = [];
   isDeleteDisabled = true;
 
-  constructor(
-    public readonly commonUtils: CommonUtils,
-    private locationService: LocationService,
-    private dialog: MatDialog,
-  ) {}
-
   ngOnInit(): void {
-    this.getLocationGroup();
+    this.userService
+      .getCurrentUser$()
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        map(() => {
+          this.getLocationGroup();
+          this.clearAllFilters();
+        }),
+      )
+      .subscribe();
   }
 
   clearAllFilters() {
@@ -91,9 +100,7 @@ export class LocationGroupComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroy),
         map((data) => {
-          const locationData = data?.response?.locationGroups;
-          locationData.sort((a, b) => a.code.localeCompare(b.code));
-          this.locationGroups = locationData.map((group: LocationGroup) => {
+          this.locationGroups = data?.response?.map((group: LocationGroup) => {
             return {
               ...group,
               checked: false,
@@ -103,7 +110,7 @@ export class LocationGroupComponent implements OnInit {
           this.originalLocationGroupTable = this.locationGroups;
           this.setTableData(this.locationGroups);
           this.sort.sort({
-            id: 'numberOfSites',
+            id: 'siteCount',
             start: 'asc',
             disableClear: true,
           });
@@ -131,7 +138,7 @@ export class LocationGroupComponent implements OnInit {
       .subscribe((resp) => {
         this.selectedGroup = {
           ...locationGroup,
-          linkedSites: resp.response?.locations,
+          linkedSites: resp.response?.linkedSitesPerGroup,
         };
       });
   }
@@ -158,7 +165,7 @@ export class LocationGroupComponent implements OnInit {
         if (values !== false) {
           (values as GetLinkedSitesByGroup[]).forEach(
             (linkedSites, index: number) => {
-              linkedSites.response.locations.forEach((linkedSite) => {
+              linkedSites.response.linkedSitesPerGroup.forEach((linkedSite) => {
                 excelData.push({
                   [ColumnText.GROUP]: this.dataSource.filteredData[index]?.code,
                   [ColumnText.DESCRIPTION_COL]:
@@ -191,8 +198,6 @@ export class LocationGroupComponent implements OnInit {
     this.dialog
       .open(AddGroupComponent, {
         minWidth: '16.125rem',
-        disableClose: true,
-        autoFocus: false,
       })
       .afterClosed()
       .subscribe((value) => {

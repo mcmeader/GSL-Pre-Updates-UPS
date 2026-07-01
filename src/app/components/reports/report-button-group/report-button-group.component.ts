@@ -1,5 +1,17 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
+import {
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnInit,
+  Output,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UserRoles } from 'src/app/core/enums';
+import { CurrentLocation } from 'src/app/core/models/admin/location-admin.model';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { ReportsPermissionsUtils } from 'src/app/core/utils/permissions/reports-permissions/reports-permissions.utils';
 import { ReportButton } from '../reports.constants';
 
 @Component({
@@ -8,15 +20,30 @@ import { ReportButton } from '../reports.constants';
   styleUrls: ['./report-button-group.component.scss'],
   standalone: false,
 })
-export class ReportButtonGroupComponent {
+export class ReportButtonGroupComponent implements OnInit {
   @Input() sectionHeader!: string;
   @Input() buttons!: ReportButton[];
+  @Input() hasAltSpacing!: number;
   @Input() locationIdo!: boolean;
-  @Input() userRole!: string;
-  @Input() hasAltSpacing = false;
-  @Output() emitButtonGroupClick = new EventEmitter<ReportButton>();
+  @Input() userRole!: UserRoles;
+  @Input() sciIndicator!: number;
+  @Output() emitButtonGroupClick = new EventEmitter();
 
-  constructor(public roleUtils: RolePermissionsUtils) {}
+  readonly destroy = inject(DestroyRef);
+  private locationService = inject(LocationService);
+
+  currentLocation!: CurrentLocation;
+
+  constructor(public roleUtils: ReportsPermissionsUtils) {}
+
+  ngOnInit(): void {
+    this.locationService
+      .getCurrentLocation$()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((val) => {
+        this.currentLocation = val;
+      });
+  }
 
   buttonClicked(button: ReportButton) {
     this.emitButtonGroupClick.emit(button);

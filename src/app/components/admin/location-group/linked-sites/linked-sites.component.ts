@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import { filter, map, take } from 'rxjs';
+import { map, Subject, take } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
 import { BUTTON_CLICK } from 'src/app/components/shared/modal/exit-modal/exit-modal.constants';
 import {
@@ -21,14 +21,14 @@ import {
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SpecialCharacters } from 'src/app/core/enums';
-import { UserAdmin } from 'src/app/core/models/admin';
 import {
   GetLocationProfile,
   LocationGroup,
   LocationProfile,
 } from 'src/app/core/models/admin/location-admin.model';
+import { UserAdmin } from 'src/app/core/models/admin/user-admin.model';
 import { LocationService } from 'src/app/core/services/admin/location/location.service';
-import { UserService } from 'src/app/core/services/user/user.service';
+import { UserService } from 'src/app/core/services/admin/user/user.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { LocationProfilePopupComponent } from '../../location-admin/location-profile-popup/location-profile-popup.component';
 import {
@@ -52,8 +52,8 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
   @Input() isDeleteDisabled = true;
   @Output() linkSiteChanges = new EventEmitter();
 
-  readonly destroy = inject(DestroyRef);
   private userService = inject(UserService);
+  private destroy = inject(DestroyRef);
 
   groupReturnState!: {
     code: string;
@@ -79,12 +79,12 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
   linkedSiteDataSource!: MatTableDataSource<LinkedSite>;
   isEditMode = false;
   isTextChanged = false;
-  isUndoing = false;
   activeTextBox = '';
 
   sitesData = this.commonUtils.createTableColumn(ColumnIds.GROUP);
   slicData = this.commonUtils.createTableColumn(ColumnIds.SLIC);
   originalLinkSitesTable: LinkedSite[] = [];
+  destroy$ = new Subject<void>();
 
   currentUser!: UserAdmin;
 
@@ -100,7 +100,6 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
       .getCurrentUser$()
       .pipe(
         takeUntilDestroyed(this.destroy),
-        filter((user): user is UserAdmin => !!user),
         map((user) => {
           this.currentUser = user;
           const groupData = [{ ...this.group }];
@@ -157,8 +156,6 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
   }
 
   save(group: LocationGroupTableData) {
-    if (this.isUndoing || !this.isTextChanged) return;
-
     this.isEditMode = false;
     const payload = {
       id: group.id,
@@ -169,56 +166,30 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
 
     this.locationService
       .updateLocationGroup(this.group.code, payload)
-      .pipe(take(1))
-      .subscribe((res) => {
-        if (
-          res?.code === 200 &&
-          res?.response === 'Location Group updated successfully'
-        ) {
-          this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-          this.linkSiteChanges.emit();
-
-          this.group = {
-            ...this.group,
-            code: payload.code,
-            name: payload.name,
-          };
-
-          this.dataSource = new MatTableDataSource([{ ...this.group }]);
-
-          this.createReturnState(this.group);
-          this.isTextChanged = false;
-          this.isUndoing = false;
-        }
-      });
+      .pipe(
+        take(1),
+        map((res) => {
+          if (
+            res?.code === 200 &&
+            res?.response === 'Location Group updated successfully'
+          ) {
+            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+            this.linkSiteChanges.emit();
+            this.createReturnState({
+              ...this.group,
+              code: payload.code,
+              name: payload.name,
+            });
+            this.refresh();
+          }
+        }),
+      )
+      .subscribe();
   }
 
   refresh() {
-    if (this.isUndoing) return;
     this.isEditMode = false;
     this.dataSource.data = [{ ...this.group }];
-  }
-
-  async undo(): Promise<void> {
-    if (this.isUndoing) return;
-    this.isUndoing = true;
-
-    try {
-      const restored: LocationGroupTableData = {
-        ...this.group,
-        code: this.groupReturnState.code,
-        name: this.groupReturnState.name,
-      };
-
-      this.dataSource.data = [restored];
-      this.isTextChanged = false;
-
-      await new Promise((res) => setTimeout(res, 0));
-    } catch (e) {
-      (console.error('Undo failed'), e);
-    } finally {
-      this.isUndoing = false;
-    }
   }
 
   onDelete(groupName: string, index: number) {
@@ -259,8 +230,6 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
   openProfile(locationProfile: LocationProfile) {
     this.dialog.open(LocationProfilePopupComponent, {
       disableClose: true,
-      width: '57rem',
-      maxHeight: '95vh',
       data: { profile: locationProfile, edit: true },
     });
   }

@@ -20,20 +20,27 @@ export class BannerComponent {
   readonly IMAGES = IMAGE_SRC;
   readonly BANNER_TYPE = BANNER;
   readonly BANNER_MESSAGE_TYPE = BANNER_MESSAGE_TYPE;
-  readonly BANNER_400_MESSAGE = this.commonUtils.unknownBannerText();
-  readonly bannerType = this.commonUtils.bannerType();
+  readonly BANNER_400_MESSAGE = this.commonUtils.unknownBannerText;
+  readonly bannerType = this.commonUtils.bannerType;
   readonly FILE_UPLOAD_RESPONSE = FILE_UPLOAD_RESPONSE;
-  deviceNameFromMessage: string = '';
+
   constructor(public readonly commonUtils: CommonUtils) {}
 
-  ngOnInit() {
-    // Fetching Device Name from message which is the second element of the array
-    // Splitting the device name to remove the 'Unique device name for this upload' part from message
-    this.deviceNameFromMessage =
-      this.commonUtils.fileUploadResponse?.message[1]?.split(':')[1] ?? '';
+  clickExit() {
+    //Reset file upload banner on close
+    this.commonUtils.fileUploadResponse.set({
+      uniqueUploadId: '',
+      fileName: '',
+      fileSize: 0,
+      accepted: 0,
+      rejected: [],
+      received: 0,
+      itemsNonProcessed: [],
+    });
+    this.emitExit.emit();
   }
 
-  clickExit() {
-    this.emitExit.emit();
+  isRejectedDueToInspectArray(): boolean {
+    return !!this.commonUtils.fileUploadResponse().rejectedDueToInspect;
   }
 }

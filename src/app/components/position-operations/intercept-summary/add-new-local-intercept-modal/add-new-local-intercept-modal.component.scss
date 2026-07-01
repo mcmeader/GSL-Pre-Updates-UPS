@@ -1,0 +1,66 @@
+.new-local-intercept-modal {
+  padding: 32px 32px 24px;
+  &-form {
+    width: 100%;
+  }
+  .text-box-container {
+    ::ng-deep {
+      .text-label,
+      .custom-item {
+        font-size: 14px;
+        .input {
+          min-height: 40px;
+        }
+      }
+      .text-label {
+        color: #212121;
+        margin-bottom: 6px;
+      }
+      .required-field {
+        font-size: 16px !important;
+      }
+    }
+  }
+  .confirmation-message {
+    font-size: 18px;
+    margin-bottom: 24px;
+    width: 348px;
+  }
+  .tracking-number-container {
+    display: flex;
+    align-items: center;
+    .warning-icon {
+      height: 32px;
+      width: 32px;
+    }
+    .text {
+      margin-bottom: 0;
+      font-size: 18px;
+      margin-left: 12px;
+    }
+  }
+  .footer-container {
+    margin-top: 27px;
+  }
+  .cancel-btn {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    text-transform: capitalize;
+    --border-width: 1px;
+    font-size: 16px;
+  }
+  .submit-btn {
+    height: 35px;
+    text-transform: none;
+    --background: #2196f3;
+    --box-shadow: none;
+    --color: white;
+    width: auto;
+    margin: 0;
+    font-size: 16px;
+    &[disabled] {
+      opacity: 1;
+      --background: #9b9b9b;
+    }
+  }
+}

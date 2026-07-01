@@ -1,0 +1,25 @@
+.cross-reference-popup {
+  padding: 28px 28px 0;
+  ::ng-deep {
+    .text-label,
+    .custom-item {
+      font-size: 14px;
+    }
+    .text-label {
+      color: #212121;
+      margin-bottom: 6px;
+    }
+    .required-field {
+      font-size: 16px !important;
+    }
+    .disabled-control {
+      .custom-item {
+        --background: #ededed80;
+      }
+      .input {
+        opacity: 1;
+        color: #aaaaaa;
+      }
+    }
+  }
+}

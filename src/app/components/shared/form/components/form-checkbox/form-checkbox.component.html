@@ -3,8 +3,8 @@
     class="checkbox"
     [ngClass]="{ disabled: isDisabled }"
     [ngModel]="checked"
-    (ngModelChange)="onModelChange($event)"
     [disabled]="isDisabled"
+    (ngModelChange)="onModelChange($event)"
   >
   </ion-checkbox>
   <ion-label class="label"> {{ label }}</ion-label>

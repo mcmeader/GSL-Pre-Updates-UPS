@@ -15,7 +15,7 @@
 }
 
 .container {
-  width: 100%;
+  width: 328px;
   background: #ffffff;
   box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.14) !important;
   border-radius: 4px !important;
@@ -33,10 +33,4 @@
 .icon {
   width: 20px;
   height: 20px;
-}
-
-.arrow-icon-col {
-  @media (max-width: 932px) {
-    display: none;
-  }
 }

@@ -1,0 +1,126 @@
+.security-screening-form-container {
+  ::ng-deep {
+    app-form-date-picker {
+      .sort-date-picker {
+        .date-picker-wrapper {
+          margin-bottom: 0;
+          margin-top: 0;
+        }
+        --mdc-outlined-text-field-container-shape: 2px;
+        --mdc-icon-button-state-layer-size: 40px;
+        mat-form-field {
+          margin-top: 2px;
+          width: 100%;
+        }
+        .mat-mdc-icon-button.mat-mdc-button-base {
+          padding: 6px 12px 12px 12px;
+        }
+        .mat-mdc-text-field-wrapper {
+          border-radius: 2px;
+          height: 40px;
+          font-size: 14px;
+          padding-right: 0;
+          input {
+            font-size: 14px;
+          }
+        }
+        .mat-datepicker-input {
+          height: 40px !important;
+        }
+      }
+    }
+    .select-width-225 {
+      app-form-select {
+        .required-field {
+          font-size: 14px;
+          bottom: 0;
+        }
+        .custom-select {
+          width: 225px;
+          .ng-select-container {
+            border-radius: 2px;
+          }
+        }
+      }
+    }
+    app-form-input-field {
+      .item {
+        font-size: 14px;
+      }
+      .text-label {
+        font-size: 14px;
+        margin-block-end: 2px;
+        .required-field {
+          font-size: 14px;
+          bottom: 0;
+        }
+      }
+    }
+    .select-width-110 {
+      app-form-select {
+        .required-field {
+          font-size: 14px;
+          bottom: 0;
+        }
+        .custom-select {
+          width: 110px;
+          .ng-select-container {
+            border-radius: 2px;
+          }
+        }
+      }
+    }
+    .required-field {
+      color: #cc0000;
+      font-size: 14px;
+      bottom: 0;
+    }
+    app-form-checkbox {
+      .item {
+        margin-left: 12px;
+        .checkbox {
+          margin-inline-end: 8px !important;
+          width: auto !important;
+        }
+      }
+    }
+  }
+
+  .checkbox-disabled-container {
+    ::ng-deep {
+      .item {
+        pointer-events: none;
+        color: #aaaaaa;
+        .checkbox {
+          --border-color: #aaaaaa;
+        }
+        .required-field {
+          color: #aaaaaa !important;
+        }
+      }
+    }
+  }
+  .submit-btn-col {
+    display: flex;
+    align-items: center;
+  }
+  .submit-btn {
+    --background: #2196f3;
+    width: 81px;
+    height: 35px;
+    text-transform: capitalize;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 19px;
+    &[disabled] {
+      --background: #aaaaaa;
+      opacity: 1;
+    }
+  }
+  @media screen and (max-width: 1320px) {
+    .submit-btn {
+      margin-top: 16px;
+      margin-bottom: 0;
+    }
+  }
+}

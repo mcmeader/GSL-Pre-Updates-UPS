@@ -1,0 +1,48 @@
+<app-modal-frame
+  [headerText]="CONSTS.HEADER"
+  [rightButton]="{
+    type: BUTTON_TYPES.REPORT_BUTTON,
+  }"
+  (emitExit)="onExit()"
+  (emitRightClick)="getReport()"
+>
+  <div class="outbound-extract">
+    <form
+      [formGroup]="outBoundExtractForm"
+      class="outbound-extract-form report-form"
+    >
+      <ion-row>
+        <ion-col size="6" class="pr-12">
+          <div class="form-group form-group-lg no-margin">
+            <label class="big-label">{{ CONSTS.SORT_DATE }} </label>
+          </div>
+          <app-form-date-picker
+            [icon]="IMAGES.CALENDAR"
+            [customClass]="'report-date-picker'"
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            formControlName="sortDate"
+          ></app-form-date-picker>
+        </ion-col>
+        <ion-col size="6" class="pl-12">
+          <app-form-select
+            [label]="CONSTS.SORT_CODE"
+            [customClass]="'scan-type-dropdown report-select'"
+            [options]="SORT_CODES"
+            formControlName="sortCode"
+          >
+          </app-form-select>
+        </ion-col>
+        <ion-col size="12" class="mt-22">
+          <app-form-select
+            [label]="CONSTS.EXTRACT_TYPE"
+            [customClass]="'scan-type-dropdown report-select'"
+            [options]="EXTRACT_TYPES"
+            formControlName="extractType"
+          >
+          </app-form-select>
+        </ion-col>
+      </ion-row>
+    </form>
+  </div>
+</app-modal-frame>

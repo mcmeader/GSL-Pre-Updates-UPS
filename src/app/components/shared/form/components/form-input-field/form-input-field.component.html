@@ -1,0 +1,49 @@
+<div class="text-label">
+  {{ label }}
+  @if (required && hasRequiredSign) {
+    <span class="required-field">*</span>
+  }
+</div>
+<ion-item
+  class="custom-item"
+  lines="none"
+  [class.validation-error]="!!(required && hasError)"
+>
+  @if (autoCapitalize) {
+    <ion-input
+      appUppercase
+      #inputBox
+      class="input"
+      [type]="inputType"
+      [ngModel]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [attr.maxlength]="maxLength"
+      (ngModelChange)="onModelChange($event)"
+      (keypress)="preventSpecialCharacters($event)"
+    ></ion-input>
+  } @else {
+    <ion-input
+      #inputBox
+      class="input"
+      [type]="inputType"
+      [ngModel]="value"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [attr.maxlength]="maxLength"
+      (ngModelChange)="onModelChange($event)"
+      (keypress)="preventSpecialCharacters($event)"
+    ></ion-input>
+  }
+  <span slot="end" class="suffix">{{ suffix }}</span>
+</ion-item>
+@if (required && hasError) {
+  <div class="alert validation-message">
+    @if (control.errors?.["required"]) {
+      <span>{{ CONSTANTS.REQUIRED }} </span>
+    }
+    @if (control.errors?.["nonZero"]) {
+      <span>{{ CONSTANTS.NON_ZERO }} </span>
+    }
+  </div>
+}

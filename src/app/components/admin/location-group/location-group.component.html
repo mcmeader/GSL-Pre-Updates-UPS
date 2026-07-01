@@ -69,10 +69,10 @@
           </ng-container>
 
           <!-- Number of Sites. -->
-          <ng-container matColumnDef="numberOfSites">
+          <ng-container matColumnDef="siteCount">
             <th mat-header-cell *matHeaderCellDef class="no-of-site-header">
               <app-table-search-component
-                [columnName]="COLUMNTEXT.NUMBER_OF_SITES"
+                [columnName]="COLUMNTEXT.SITE_COUNT"
                 [control]="noOfSiteData.formControl"
                 [maxLength]="20"
                 [placeholder]="CONSTANTS.ENTER"
@@ -87,7 +87,7 @@
               headers="noOfSites-headers"
               class="align-right"
             >
-              {{ location?.numberOfSites }}
+              {{ location?.siteCount }}
             </td>
           </ng-container>
 

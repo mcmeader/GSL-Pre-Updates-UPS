@@ -1,7 +1,7 @@
 <ion-card
   class="container"
+  (onkeypress)="emitButtonClick.emit()"
   (click)="emitButtonClick.emit()"
-  onkeypress="emitButtonClick.emit()"
 >
   <ion-row class="row">
     <ion-col
@@ -10,13 +10,15 @@
     >
       {{ buttonText }}
     </ion-col>
+
     @if (hasDownloadIcon) {
       <ion-col [size]="1" class="icon-col">
         <ion-icon class="icon" [src]="IMAGES.DOWNLOAD"></ion-icon>
       </ion-col>
     }
+
     @if (hasArrowIcon) {
-      <ion-col [size]="1" class="icon-col arrow-icon-col">
+      <ion-col [size]="1" class="icon-col">
         <ion-icon class="icon" [src]="IMAGES.ARROW_RIGHT"></ion-icon>
       </ion-col>
     }

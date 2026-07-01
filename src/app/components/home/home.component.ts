@@ -1,38 +1,41 @@
-import { AsyncPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { AsyncPipe, CommonModule } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { IonCol, IonRow } from '@ionic/angular/standalone';
+import { IonButton, IonCol, IonRow } from '@ionic/angular/standalone';
 import { map, take } from 'rxjs';
-import { IMAGE_SRC } from 'src/app/components/shared/shared-constants';
 import { UserRoles } from 'src/app/core/enums';
 import {
   HomeMessage,
   MESSAGE_TYPE,
 } from 'src/app/core/models/home/message.model';
+import { UserService } from 'src/app/core/services/admin/user/user.service';
 import { HomeMessageService } from 'src/app/core/services/home/home-message.service';
-import { UserService } from 'src/app/core/services/user/user.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { IMAGE_SRC } from '../shared/shared-constants';
 import { EditMessageModalComponent } from './edit-message-modal/edit-message-modal.component';
 import { HomeCardComponent } from './home-card/home-card.component';
-import {
-  CARD_TEXT,
-  DISPLAY_CONSTS,
-  MOBILE_USER_GUIDE_PDF,
-  WEB_USER_GUIDE_PDF,
-} from './home.constants';
+import { CARD_TEXT, DISPLAY_CONSTS, PDF } from './home.constants';
 import { MessageCardComponent } from './message-card/message-card.component';
 
 @Component({
   selector: 'app-home',
-  imports: [IonRow, IonCol, MessageCardComponent, HomeCardComponent, AsyncPipe],
   templateUrl: './home.component.html',
+  imports: [
+    IonRow,
+    IonCol,
+    MessageCardComponent,
+    HomeCardComponent,
+    AsyncPipe,
+    CommonModule,
+    IonButton,
+  ],
   styleUrls: ['./home.component.scss'],
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   userService = inject(UserService);
-  private readonly commonUtils = inject(CommonUtils);
-  private readonly homeService = inject(HomeMessageService);
-  private readonly dialog = inject(MatDialog);
+  private commonUtils = inject(CommonUtils);
+  private homeService = inject(HomeMessageService);
+  private dialog = inject(MatDialog);
 
   readonly DISPLAY = DISPLAY_CONSTS;
   readonly CARD_TEXT = CARD_TEXT;
@@ -40,12 +43,11 @@ export class HomeComponent {
   readonly MESSAGE_TYPE = MESSAGE_TYPE;
   readonly USER_ROLE = UserRoles;
 
-  messages!: HomeMessage[];
+  messages: HomeMessage[] = [];
 
   ngOnInit(): void {
-    this.userService.getCurrentUser$;
-    // Commenting it until BE is complete and integrated, to avoid unnecessary API calls and errors on the UI
-    // this.loadMessages();
+    //Commenting out for now until BE apis are done
+    this.loadMessages();
   }
 
   loadMessages() {
@@ -80,21 +82,15 @@ export class HomeComponent {
   buttonClick(i: number) {
     switch (i) {
       case 0:
-        this.commonUtils.convertBase64toPdf(
-          MOBILE_USER_GUIDE_PDF,
-          'GPD_Mobile_Guide',
-        );
+        this.commonUtils.convertBase64toPdf(PDF, 'GSL_Guide');
         break;
       case 1:
-        this.commonUtils.convertBase64toPdf(WEB_USER_GUIDE_PDF, 'GPD_Guide');
-        break;
-      case 2:
         const nonUrgentAnchor = document.createElement('a');
         nonUrgentAnchor.href = 'mailto:UPSTundraTeam@ups.com';
         nonUrgentAnchor.click();
         nonUrgentAnchor.remove();
         break;
-      case 3:
+      case 2:
         const urgentAnchor = document.createElement('a');
         urgentAnchor.href =
           'https://upsprod.service-now.com/sp?id=kb_article&sysparm_article=kb0014954';

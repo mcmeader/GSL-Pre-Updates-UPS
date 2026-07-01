@@ -7,6 +7,7 @@ export type WarningModalInput = {
   rejectButtonText: string;
   extraText?: string;
   extraClass?: string;
+  hasOkButton?: boolean;
 };
 
 export enum BUTTON_CLICK {

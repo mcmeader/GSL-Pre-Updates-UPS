@@ -1,0 +1,134 @@
+.new-security-screening-modal {
+  padding: 32px;
+  &-form {
+    width: 100%;
+    ion-col {
+      padding-bottom: 32px;
+    }
+  }
+  .pl-col {
+    padding-left: 20px;
+  }
+  .pr-col {
+    padding-right: 20px;
+  }
+  .text-box-container {
+    ::ng-deep {
+      .text-label,
+      .custom-item {
+        font-size: 14px;
+      }
+      .text-label {
+        color: #212121;
+        margin-bottom: 6px;
+      }
+      .required-field {
+        font-size: 16px !important;
+      }
+    }
+  }
+  .checkbox-container {
+    ::ng-deep {
+      .item {
+        --padding-start: 0;
+      }
+    }
+  }
+  .checkbox-disabled-container {
+    ::ng-deep {
+      .item {
+        pointer-events: none;
+        --color: #aaaaaa;
+        .checkbox {
+          --border-color: #aaaaaa;
+        }
+      }
+    }
+  }
+  .form-group {
+    margin-bottom: 6px;
+    .big-label {
+      color: #212121;
+      margin-bottom: 6px;
+      .required-field {
+        font-size: 16px !important;
+        color: #cc0000;
+      }
+    }
+  }
+  ::ng-deep {
+    app-form-date-picker {
+      .date-picker-wrapper {
+        margin-bottom: 0;
+        margin-top: 0;
+      }
+      .mat-mdc-text-field-wrapper {
+        border-radius: 2px;
+        height: 40px;
+        font-size: 14px;
+      }
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none !important;
+      }
+      .mdc-icon-button .mat-icon {
+        height: 30px !important;
+        width: 20px !important;
+        font-size: 24px !important;
+      }
+      .mdc-notched-outline__leading {
+        border-top-left-radius: 2px;
+        border-bottom-left-radius: 2px;
+      }
+      .mdc-notched-outline__trailing {
+        border-bottom-right-radius: 2px;
+        border-top-right-radius: 2px;
+      }
+      .mat-datepicker-input {
+        height: 40px !important;
+      }
+    }
+
+    app-form-select {
+      label {
+        font-size: 14px !important;
+        color: #212121 !important;
+        opacity: 1;
+      }
+      .ng-select-container {
+        height: 40px;
+        border-radius: 2px;
+        margin-top: 6px;
+        .ng-arrow {
+          border-color: #212121 transparent transparent;
+        }
+      }
+      .ng-select-opened > .ng-select-container .ng-arrow {
+        border-color: transparent transparent #212121;
+      }
+      .required-field {
+        font-size: 16px !important;
+        bottom: 0 !important;
+      }
+    }
+  }
+
+  .cancel-btn {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    text-transform: capitalize;
+    --border-width: 1px;
+  }
+  .submit-btn {
+    height: 35px;
+    text-transform: none;
+    --background: #2196f3;
+    --box-shadow: none;
+    --color: white;
+    width: auto;
+    margin: 0;
+    &[disabled] {
+      opacity: 1;
+      --background: #9b9b9b;
+    }
+  }
+}

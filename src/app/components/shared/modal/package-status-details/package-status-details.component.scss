@@ -1,0 +1,86 @@
+.card-content {
+  padding: 30px 30px 0;
+  // height: 250px;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+
+  & ion-col {
+    font-size: 12px;
+    color: #212121;
+    padding-right: 2rem;
+    height: 58px;
+  }
+
+  .wrapper {
+    margin-bottom: 16px;
+  }
+
+  .profile-headers,
+  .profile-values {
+    font-size: 14px;
+  }
+}
+
+.footer-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12.5px 32px;
+
+  .continue-button {
+    --background: #2196f3;
+    height: 35px;
+    width: 70px;
+    text-transform: none;
+  }
+
+  .reset-button {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    --border-radius: 5px;
+    height: 35px;
+    width: 70px;
+    text-transform: none;
+  }
+
+  .icon {
+    height: 20px;
+    width: 42px;
+  }
+
+  .icon-save {
+    height: 42px;
+    width: 42px;
+  }
+
+  .icon-disabled {
+    height: 20px;
+    width: 20px;
+    --background: #aaaaaa;
+    opacity: 1;
+  }
+
+  .icon-save-disabled {
+    height: 42px;
+    width: 42px;
+    --background: #aaaaaa;
+    opacity: 1;
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.active-icon {
+  margin-left: 6px;
+  height: 22px;
+  width: 22px;
+}
+
+.deactivated-icon {
+  margin-left: -6px;
+  margin-top: -6px;
+}

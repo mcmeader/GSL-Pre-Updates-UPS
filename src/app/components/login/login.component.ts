@@ -14,10 +14,8 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
-  IonCol,
-  IonRow,
 } from '@ionic/angular/standalone';
-import { AuthenticationService } from 'src/app/core/auth/authentication/authentication.service';
+import { AuthenticationService } from 'src/app/core/auth/authentication.service';
 import { IMAGE_SRC } from '../shared/shared-constants';
 import { LoginErrorBannerComponent } from './login-error-banner/login-error-banner.component';
 import { CONSTS } from './login.constants';
@@ -25,8 +23,6 @@ import { CONSTS } from './login.constants';
 @Component({
   selector: 'app-login',
   imports: [
-    IonRow,
-    IonCol,
     IonButton,
     IonCard,
     IonCardHeader,

@@ -2,7 +2,6 @@ import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { IMAGE_SRC } from '../../shared/shared-constants';
 import { DONE } from './sublink-icon.constants';
-import { currentLocale } from 'src/app/locale.config';
 
 @Component({
   selector: 'app-sublink-icon',
@@ -24,6 +23,6 @@ export class SublinkIconComponent {
   }
 
   get link() {
-    return `${currentLocale()}/${this.route}`;
+    return `${this.route}`;
   }
 }

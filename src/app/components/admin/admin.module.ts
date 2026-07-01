@@ -1,4 +1,3 @@
-import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -8,75 +7,73 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   IonButton,
+  IonButtons,
   IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCheckbox,
   IonCol,
-  IonGrid,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
-  IonRadio,
-  IonRadioGroup,
   IonRow,
   IonSegment,
   IonSegmentButton,
 } from '@ionic/angular/standalone';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedModule } from '../shared/shared.module';
-import { AdlSummaryComponent } from './access-point/adl-summary/adl-summary.component';
-import { AvailabilityCardComponent } from './access-point/adl-summary/availability-card/availability-card.component';
-import { ContactCardComponent } from './access-point/adl-summary/contact-card/contact-card.component';
-import { IndicatorsCardComponent } from './access-point/adl-summary/indicators-card/indicators-card.component';
 import { AdminSearchComponent } from './admin-search/admin-search.component';
 import { AdminRoutingModule } from './admin.routing.module';
-import { AddDeviceComponent } from './device-admin/add-device/add-device.component';
-import { DeleteDeviceComponent } from './device-admin/delete-device/delete-device.component';
-import { DeviceAdminComponent } from './device-admin/device-admin.component';
 import { LocationAdminComponent } from './location-admin/location-admin.component';
-import { AddressFormComponent } from './location-admin/location-profile-popup/address-form/address-form.component';
-import { ConfigurationComponent } from './location-admin/location-profile-popup/configuration/configuration.component';
-import { FooterActionBarComponent } from './location-admin/location-profile-popup/footer-action-bar/footer-action-bar.component';
-import { GroupComponent } from './location-admin/location-profile-popup/group/group.component';
-import { LocationFormComponent } from './location-admin/location-profile-popup/location-form/location-form.component';
 import { LocationProfilePopupComponent } from './location-admin/location-profile-popup/location-profile-popup.component';
+import { ConfigItemComponent } from './location-admin/location-profile-popup/segments/configuration/config-item/config-item.component';
+import { ConfigurationComponent } from './location-admin/location-profile-popup/segments/configuration/configuration.component';
+import { CustomerLocationSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/customer-location-setting/customer-location-setting.component';
+import { CvisSmartEnabledSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/cvis-smart-enabled-setting/cvis-smart-enabled-setting.component';
+import { DefaultSortScheduleSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/default-sort-schedule-setting/default-sort-schedule-setting.component';
+import { EdiSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/edi-setting/edi-setting.component';
+import { FtpScanEventsSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/ftp-scan-events-setting/ftp-scan-events-setting.component';
+import { PackageSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/revenue-recovery-setting/package-setting/package-setting.component';
+import { PalletSettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/revenue-recovery-setting/pallet-setting/pallet-setting.component';
+import { RevenueRecoverySettingComponent } from './location-admin/location-profile-popup/segments/configuration/expanded-sections/revenue-recovery-setting/revenue-recovery-setting.component';
+import { TopSectionComponent } from './location-admin/location-profile-popup/segments/configuration/top-section/top-section.component';
+import { GroupComponent } from './location-admin/location-profile-popup/segments/group/group.component';
+import { LocationFormComponent } from './location-admin/location-profile-popup/segments/location-form/location-form.component';
 import { AddGroupComponent } from './location-group/add-group/add-group.component';
 import { LinkedSitesComponent } from './location-group/linked-sites/linked-sites.component';
 import { LocationGroupComponent } from './location-group/location-group.component';
-import { AddRouteIdoComponent } from './route-admin/route-admin-ido/add-route-ido/add-route-ido.component';
-import { RouteAdminIdoComponent } from './route-admin/route-admin-ido/route-admin-ido.component';
-import { RouteAdminNonIdoComponent } from './route-admin/route-admin-non-ido/route-admin-non-ido.component';
-import { RouteAdminComponent } from './route-admin/route-admin.component';
 import { UserAdminComponent } from './user-admin/user-admin.component';
+import { DeviceAdminComponent } from './device-admin/device-admin.component';
+import { AddDeviceComponent } from './device-admin/add-device/add-device.component';
+import { DeleteDeviceComponent } from './device-admin/delete-device/delete-device.component';
 
 @NgModule({
   declarations: [
-    DeleteDeviceComponent,
-    AdminSearchComponent,
     UserAdminComponent,
     DeviceAdminComponent,
+
     LocationAdminComponent,
     LocationGroupComponent,
-    RouteAdminNonIdoComponent,
-    RouteAdminIdoComponent,
-    RouteAdminComponent,
     LocationProfilePopupComponent,
     LocationFormComponent,
-    AddressFormComponent,
     GroupComponent,
     ConfigurationComponent,
     LinkedSitesComponent,
-    AddRouteIdoComponent,
-    AdlSummaryComponent,
     AddGroupComponent,
-    FooterActionBarComponent,
-    AvailabilityCardComponent,
-    ContactCardComponent,
-    IndicatorsCardComponent,
+    AdminSearchComponent,
+    ConfigItemComponent,
+    DefaultSortScheduleSettingComponent,
+    CustomerLocationSettingComponent,
+    CvisSmartEnabledSettingComponent,
+    EdiSettingComponent,
+    FtpScanEventsSettingComponent,
+    RevenueRecoverySettingComponent,
+    PackageSettingComponent,
+    PalletSettingComponent,
+    TopSectionComponent,
     AddDeviceComponent,
+    DeleteDeviceComponent,
   ],
   imports: [
     CommonModule,
@@ -86,27 +83,23 @@ import { UserAdminComponent } from './user-admin/user-admin.component';
     MatSortModule,
     MatTableModule,
     MatCheckboxModule,
+    MatTooltipModule,
     AdminRoutingModule,
     MatIconModule,
     MatSelectModule,
     MatProgressSpinnerModule,
     NgSelectModule,
-    IonRow,
-    IonCol,
-    IonCardContent,
     IonCard,
-    IonGrid,
-    IonCardHeader,
-    IonCheckbox,
-    IonButton,
+    IonRow,
     IonSegment,
-    IonLabel,
     IonSegmentButton,
-    IonRadioGroup,
+    IonLabel,
+    IonCol,
     IonItem,
-    IonRadio,
     IonInput,
-    ScrollingModule,
+    IonButtons,
+    IonButton,
+    IonIcon,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

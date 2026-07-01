@@ -9,32 +9,48 @@ export interface UserAdmin {
   familyName: string;
   givenName: string;
   email: string;
-  //this SHOULD NOT exist, but needed due to a bug in the BE to update for ADD/UPDATE user
-  enable?: boolean;
   //needs to be a string due to profile modal needing to change it to text to show icon
   enabled: boolean | string;
-  location: string;
-  locationGroup: string;
+  handheldSupervisor: boolean | string;
   //1 Character
   userType: string;
-  //Language enum OR default language (current set at '00')
   defaultLanguage: Language | string;
   roleName: UserRoles;
-  lastLoggedIn?: string | null;
+  locationGroupCode: string;
+  locationGroupId: number;
+  locationGroupName: string;
+  locationCode: string;
+  locationId: number;
+  locationName: string;
+  sciIndicator: number;
+  lastLoggedIn: string | null;
 }
 
 export interface GetAllUsers {
+  code: number;
+  status: string;
   response: {
     users: UserAdmin[];
   };
 }
 
 export interface GetUser {
-  status: string;
   code: number;
+  status: string;
   response: {
     user: UserAdmin;
   };
+}
+
+export interface AddUserRequest {
+  loginId: string;
+  familyName: string;
+  givenName: string;
+  email: string;
+  enabled: number;
+  locationId: number;
+  locationGroupId: number;
+  roleName: string;
 }
 
 export interface GetAllRolesResponse {
@@ -49,11 +65,11 @@ export interface GetAllRolesResponse {
     },
   ];
   response: {
-    roles: Roles[];
+    roles: Role[];
   };
 }
 
-export interface Roles {
+export interface Role {
   id: number;
   version: number;
   roleName: string;

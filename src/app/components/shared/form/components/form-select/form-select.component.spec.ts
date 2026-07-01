@@ -1,43 +1,23 @@
-import { forwardRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
-
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FormSelectComponent } from './form-select.component';
 
 describe('FormSelectComponent', () => {
   let component: FormSelectComponent;
   let fixture: ComponentFixture<FormSelectComponent>;
-  const mockOption = [
-    {
-      label: 'option 1',
-      value: '1',
-    },
-    {
-      label: 'option 2',
-      value: '2',
-    },
-  ];
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FormSelectComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [FormsModule, NgSelectModule],
-      providers: [
-        {
-          provide: NG_VALUE_ACCESSOR,
-          multi: true,
-          useExisting: forwardRef(() => FormSelectComponent),
-        },
-      ],
+      imports: [FormSelectComponent],
     }).compileComponents();
   });
-
   beforeEach(() => {
     fixture = TestBed.createComponent(FormSelectComponent);
     component = fixture.componentInstance;
     fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
-    component.options = mockOption;
+    component.options = [];
     fixture.detectChanges();
   });
   it('should create', () => {
@@ -66,18 +46,5 @@ describe('FormSelectComponent', () => {
     };
     component.registerOnTouched(mockFn);
     expect(component.onTouch).toBe(mockFn);
-  });
-  it('should call ngOnChanges and check options', () => {
-    const changedOption = [...mockOption, { label: 'option 3', value: '3' }];
-    const mockData = {
-      options: {
-        previousValue: [],
-        firstChange: false,
-        currentValue: changedOption,
-        isFirstChange: () => false,
-      },
-    };
-    component.ngOnChanges(mockData);
-    expect(component.options).toEqual(changedOption);
   });
 });

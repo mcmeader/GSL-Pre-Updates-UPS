@@ -1,21 +1,29 @@
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
-  Component,
-  EventEmitter,
-  Input,
-  OnInit,
-  Output,
-  signal,
-} from '@angular/core';
-import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+  IonButton,
+  IonCol,
+  IonGrid,
+  IonIcon,
+  IonRow,
+} from '@ionic/angular/standalone';
 import { IMAGE_SRC } from '../../../shared-constants';
-import { MODAL_BANNER_TYPE } from './modal-error-banner/modal-error-banner.constants';
 import { BUTTON_TYPES, ButtonInfo, CONSTANTS } from './modal-frame.constants';
 
 @Component({
   selector: 'app-modal-frame',
+  imports: [
+    IonGrid,
+    IonRow,
+    IonCol,
+    IonIcon,
+    IonButton,
+    CommonModule,
+    DragDropModule,
+  ],
   templateUrl: './modal-frame.component.html',
   styleUrls: ['./modal-frame.component.scss'],
-  standalone: false,
 })
 export class ModalFrameComponent implements OnInit {
   @Input() headerText!: string;
@@ -32,8 +40,6 @@ export class ModalFrameComponent implements OnInit {
     type: BUTTON_TYPES.NONE,
     disable: false,
   };
-  @Input() showErrorBanner = signal(false);
-  @Input() errorBannerType = signal(MODAL_BANNER_TYPE.API_ERROR);
 
   @Output() emitExit = new EventEmitter<string>();
   @Output() emitLeftClick = new EventEmitter<string>();
@@ -44,8 +50,6 @@ export class ModalFrameComponent implements OnInit {
   readonly BUTTON_TYPE = BUTTON_TYPES;
 
   showFooter!: boolean;
-
-  constructor(public commonUtils: CommonUtils) {}
 
   ngOnInit(): void {
     this.showFooter =

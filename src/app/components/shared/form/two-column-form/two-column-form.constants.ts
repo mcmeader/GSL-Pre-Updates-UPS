@@ -1,5 +1,4 @@
-import { LocationGroup } from 'src/app/core/models/admin';
-import { UapLocation } from 'src/app/core/models/admin/adl.model';
+import { LocationGroup } from 'src/app/core/models/admin/location-admin.model';
 
 export const CONSTANTS = {
   UNASSIGN_BUTTON_TEXT: $localize`Unassign`,
@@ -8,6 +7,6 @@ export const CONSTANTS = {
 };
 
 export type TwoColumnFormData = {
-  data: UapLocation | LocationGroup;
+  data: LocationGroup;
   selected: boolean;
 };

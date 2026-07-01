@@ -1,3 +1,4 @@
+import { NgClass, NgStyle } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -7,18 +8,53 @@ import {
   OnChanges,
   OnInit,
   Output,
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import {
+  IonButton,
+  IonCheckbox,
+  IonContent,
+  IonIcon,
+  IonItem,
+  IonItemGroup,
+  IonPopover,
+  IonRow,
+} from '@ionic/angular/standalone';
 import { BehaviorSubject } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { Items } from 'src/app/core/models/common/items.model';
 import { IMAGE_SRC, STATUS_OPTIONS } from '../../../shared-constants';
-
 @Component({
   selector: 'app-table-header-dropdown',
   templateUrl: './table-header-dropdown.component.html',
+  imports: [
+    IonRow,
+    IonButton,
+    NgClass,
+    IonIcon,
+    IonItem,
+    IonItemGroup,
+    NgStyle,
+    IonCheckbox,
+    ReactiveFormsModule,
+    FormsModule,
+    IonPopover,
+    IonContent,
+    NgClass,
+    IonItem,
+    IonButton,
+    IonItemGroup,
+    NgStyle,
+    IonIcon,
+    IonCheckbox,
+    ReactiveFormsModule,
+    FormsModule,
+    MatTooltipModule,
+  ],
   styleUrls: ['./table-header-dropdown.component.scss'],
-  standalone: false,
 })
 export class TableHeaderDropdownComponent implements OnInit, OnChanges {
   @Input({ required: true }) columnText!: string;
@@ -28,19 +64,24 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
   @Input() displayedTitle = STATUS_OPTIONS.ALL_SELECTED;
   @Input() textInputWidth = 100;
   @Input() rightAlign = false;
+  @Input() isSort = false;
+  @Input() popoverStyle = { maxWidth: 175, offsetX: -65 };
 
   @Output() checkboxesUpdated = new EventEmitter<string | string[]>();
   @Output() dropdownChange = new EventEmitter<string>();
+  @Output() sortChange = new EventEmitter();
 
   destroy = inject(DestroyRef);
+
+  @ViewChild('popover') popover!: HTMLIonPopoverElement;
 
   readonly IMAGES = IMAGE_SRC;
   readonly SELECT_ALL_LABEL = STATUS_OPTIONS.ALL_SELECTED;
   readonly STATUS_OPTIONS = STATUS_OPTIONS;
-
   selectAllModel = true;
   checkedData!: Items[];
-
+  popoverEvent: Event | null = null;
+  isListVisible = false;
   ngOnInit(): void {
     this.resetData
       .asObservable()
@@ -65,7 +106,6 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
       this.updateCheckbox();
     });
   }
-
   updateCheckbox() {
     setTimeout(() => {
       this.handleCheckBoxSelection();
@@ -74,7 +114,6 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
       this.checkboxesUpdated.emit(this.transformData());
     });
   }
-
   updateDropdown() {
     this.dropdownChange.emit('');
   }
@@ -108,7 +147,6 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
     }
     return transformedResults;
   }
-
   private handleDropdownText() {
     const filteredData = this.searchResults.filter((option) => option.selected);
     switch (true) {
@@ -122,7 +160,6 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
         return STATUS_OPTIONS.SOME_SELECTED;
     }
   }
-
   private handleCheckBoxSelection(): void {
     let selected = 0;
     this.searchResults.forEach((el) => {
@@ -130,21 +167,23 @@ export class TableHeaderDropdownComponent implements OnInit, OnChanges {
         selected++;
       }
     });
-
     this.selectAllModel = selected === this.searchResults.length;
   }
-
   private selectAllForCheckedColumn(): void {
     this.searchResults.forEach((item) => {
       item.selected = this.selectAllModel;
     });
   }
-
   private resetValues() {
     this.searchResults.forEach((value) => {
       value.selected = true;
     });
     this.selectAllModel = true;
     this.displayedTitle = this.STATUS_OPTIONS.ALL_SELECTED;
+  }
+
+  openSearchResultList(e: Event) {
+    this.popover.event = e;
+    this.isListVisible = true;
   }
 }

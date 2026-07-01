@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import { CONSTANTS } from 'src/app/components/shared/modal/components/loading-modal/loading-modal.constants';
-import { FormatType, OrientationType } from '../../models/reports/pdf.model';
 import { CommonUtils } from '../common/common.utils';
 
 @Injectable({
@@ -11,62 +9,44 @@ export class ReportsUtils {
   constructor(private readonly commonUtils: CommonUtils) {}
 
   /**
-   * Used to export pdf report of given parameters
-   *
-   * @param {*} htmlContent
-   * @param {string} reportTitle
-   * @param {string} reportFileName
-   * @param {OrientationType} [orientation='p']
-   * @param {FormatType} [format='letter']
-   * @memberof ReportsUtils
-   */
-  exportPdfReport(
-    htmlContent: string,
-    reportTitle: string,
-    reportFileName: string,
-    orientation: OrientationType = 'p',
-    format: FormatType = 'letter',
-  ) {
-    this.commonUtils.updateLoadingModal(true, CONSTANTS.PDF);
-    this.commonUtils.lockUpdateLoadingModal(true);
-    this.commonUtils.generatePdfFromHtml(
-      htmlContent,
-      reportTitle,
-      reportFileName,
-      orientation,
-      format,
-    );
-  }
-
-  /**
    * Used to export CSV report of given parameters
    *
-   * @param {(string[][] | null)} [customHeader=null]
    * @param {*} report
-   * @param {(string[][] | null)} [customFooter=null]
    * @param {string} fileName
+   * @param {(string[][] | null)} [_customFooter=null]
+   *
    * @memberof ReportsUtils
    */
   exportCSVReport<T>(
     report: T[],
     fileName: string,
-    customHeader: string[][] | null = null,
     customFooter: string[][] | null = null,
     customColumnHeading: string[] | null = null,
+    includeHeader: boolean = true,
+    orderedKeys: string[] | null = null,
+    withOutHeader = false,
   ) {
-    const dataToExport: string[][] = [];
     const normalizeObjectFields = this.normalizeObjectFields(report as []);
     const firstRecord = normalizeObjectFields[0];
     const columnHeading = Object.keys(firstRecord).map((i) => {
       return `${i.toUpperCase()}`;
     });
+    const dataToExport: string[][] = [];
 
-    if (customHeader) {
+    if (includeHeader) {
       dataToExport.push(customColumnHeading ?? columnHeading);
     }
 
+    // Get the ordered keys from the first object
+    const keys = orderedKeys ?? Object.keys(firstRecord);
+
+    // Process each row based on the key order
+    const reportDataItems = report.map(
+      (row: any) => keys.map((key) => row[key] ?? ''), // Maintain order and handle missing values
+    );
+
     // write each value to an array, push to array of arrays for worksheet
-    normalizeObjectFields.forEach((row: any) => {
+    reportDataItems.forEach((row) => {
       const exportedRow = [];
       for (const key in row) {
         exportedRow.push(row[key]);
@@ -79,17 +59,19 @@ export class ReportsUtils {
         dataToExport.push(val);
       });
     }
-
-    this.commonUtils.downloadCSV(dataToExport, fileName);
+    const reportColumnHeading =
+      withOutHeader || includeHeader ? null : columnHeading;
+    this.commonUtils.exportExcel(reportColumnHeading, fileName, dataToExport);
     this.commonUtils.updateBannerType(BANNER_TYPE.DOWNLOAD_SUCCESSFUL);
   }
 
-  private normalizeObjectFields<T extends Record<string, any>>(data: T[]): T[] {
+  normalizeObjectFields<T extends Record<string, any>>(data: T[]): T[] {
     if (!Array.isArray(data) || data.length === 0) return [];
 
     // Collect all unique keys from all records
     const keys = new Set<string>();
     data.forEach((item) => Object.keys(item).forEach((key) => keys.add(key)));
+
     // Normalize each record to ensure all keys exist
     return data.map((item) => {
       const newItem = { ...item } as any;

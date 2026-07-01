@@ -3,8 +3,8 @@
     <!-- Hamburger menu -->
     <div
       class="hamburger-menu"
-      onkeypress="toggleDrawer()"
       (click)="toggleDrawer()"
+      onkeypress="toggleDrawer()"
     >
       <img
         type="image"
@@ -15,18 +15,18 @@
       />
     </div>
 
-    @if (pageHeader()) {
-      <span class="page-header-small">{{ pageHeader() }}</span>
-    }
-
     <!-- App logo/name-->
     <div class="logo-container">
-      <img [src]="IMAGES.GPD" class="logo" alt="logo" />
-      <span id="text" class="app-name">{{ DISPLAY.APP_NAME }}</span>
-      <span id="text" class="app-name-small">{{ DISPLAY.APP_NAME_SMALL }}</span>
+      <img [src]="IMAGES.GSL" class="logo" alt="logo" />
+      <span id="text" class="app-name">
+        {{
+          currentUser?.sciIndicator === 1
+            ? DISPLAY.APP_NAME_SCI
+            : DISPLAY.APP_NAME
+        }}
+      </span>
     </div>
   </div>
-
   @if (authService.allowDrawerToggle()) {
     <div class="right-header">
       <!-- Profile Details -->
@@ -34,21 +34,20 @@
         <!-- Groups -->
         <ion-button
           id="text"
-          class="group-button"
           [matMenuTriggerFor]="groupMenu"
-          [disabled]="!canSeeGroups"
-          #groupTrigger="matMenuTrigger"
-          (menuOpened)="onGroupMenuOpened()"
+          [disabled]="!userProfileUtils.canEditUserLocationGroup(userRole)"
+          (click)="openLocationGroup()"
         >
           <div slot="start" id="button-text">
             {{ DISPLAY.GROUP_TEXT }}:
             {{
-              currentLocation == null
-                ? DISPLAY.LOADING_TEXT
-                : currentLocation.groupCode
+              currentLocation ? currentLocation.groupCode : DISPLAY.LOADING_TEXT
             }}
           </div>
-          @if (currentLocation && canSeeGroups) {
+          @if (
+            currentLocation &&
+            userProfileUtils.canEditUserLocationGroup(userRole)
+          ) {
             <ion-icon
               [src]="IMAGES.ARROW_DOWN"
               class="arrow-down"
@@ -57,11 +56,7 @@
           }
         </ion-button>
 
-        <mat-menu
-          #groupMenu="matMenu"
-          yPosition="below"
-          (closed)="resetValues()"
-        >
+        <mat-menu #groupMenu="matMenu" yPosition="below">
           <ng-template matMenuContent>
             <div
               class="menu-search"
@@ -74,30 +69,19 @@
                 lines="none"
                 [class.has-query]="groupSearch"
               >
+                <ion-button slot="start" fill="clear">
+                  <ion-icon
+                    class="search-icon"
+                    [src]="IMAGES.SEARCH"
+                  ></ion-icon>
+                </ion-button>
+
                 <ion-input
-                  #groupSearchInput
-                  name="groupSearch"
+                  #locationGroupSearch
                   class="topnav-group-search-input"
-                  maxlength="10"
                   [placeholder]="DISPLAY.SEARCH || 'Search'"
                   [(ngModel)]="groupSearch"
-                  [ngModelOptions]="{ standalone: true }"
                 ></ion-input>
-                <div
-                  class="clear-search-text-icons"
-                  onkeypress="resetGroupValue()"
-                  (click)="resetGroupValue()"
-                >
-                  <img
-                    alt="cancel"
-                    [src]="
-                      groupSearch.length > 0
-                        ? IMAGES.CLEAR_WHITE
-                        : IMAGES.SEARCH
-                    "
-                    [ngClass]="{ 'active-click': groupSearch.length > 0 }"
-                  />
-                </div>
               </ion-item>
             </div>
 
@@ -120,21 +104,21 @@
         <!-- Sites -->
         <ion-button
           id="text"
-          class="location-button"
           [matMenuTriggerFor]="siteMenu"
-          [disabled]="!canSeeLocations"
-          #siteTrigger="matMenuTrigger"
-          (menuOpened)="onSiteMenuOpened()"
+          [disabled]="!userProfileUtils.canEditUserLocation(userRole)"
+          (click)="openLocation()"
         >
           <div slot="start" id="button-text">
             {{ DISPLAY.LOCATION_TEXT }}:
             {{
-              currentLocation == null
-                ? DISPLAY.LOADING_TEXT
-                : currentLocation.location?.locationCode
+              currentLocation
+                ? currentLocation.location?.locationDetails?.code
+                : DISPLAY.LOADING_TEXT
             }}
           </div>
-          @if (currentLocation && canSeeLocations) {
+          @if (
+            currentLocation && userProfileUtils.canEditUserLocation(userRole)
+          ) {
             <ion-icon
               [src]="IMAGES.ARROW_DOWN"
               class="arrow-down"
@@ -143,11 +127,7 @@
           }
         </ion-button>
 
-        <mat-menu
-          #siteMenu="matMenu"
-          yPosition="below"
-          (closed)="resetValues()"
-        >
+        <mat-menu #siteMenu="matMenu" yPosition="below">
           <ng-template matMenuContent>
             <div
               class="menu-search"
@@ -160,28 +140,19 @@
                 lines="none"
                 [class.has-query]="siteSearch"
               >
+                <ion-button slot="start" fill="clear">
+                  <ion-icon
+                    class="search-icon"
+                    [src]="IMAGES.SEARCH"
+                  ></ion-icon>
+                </ion-button>
+
                 <ion-input
-                  #siteSearchInput
-                  name="siteSearch"
+                  #locationSearch
                   class="topnav-group-search-input"
-                  maxlength="10"
                   [placeholder]="DISPLAY.SEARCH || 'Search'"
                   [(ngModel)]="siteSearch"
-                  [ngModelOptions]="{ standalone: true }"
                 ></ion-input>
-                <div
-                  class="clear-search-text-icons"
-                  onkeypress="resetSiteValue()"
-                  (click)="resetSiteValue()"
-                >
-                  <img
-                    alt="cancel"
-                    [src]="
-                      siteSearch.length > 0 ? IMAGES.CLEAR_WHITE : IMAGES.SEARCH
-                    "
-                    [ngClass]="{ 'active-click': siteSearch.length > 0 }"
-                  />
-                </div>
               </ion-item>
             </div>
 
@@ -217,49 +188,59 @@
         <!----------------------->
 
         <!-- Searchbar -->
-        <ion-item
-          class="header-custom-searchbar"
-          lines="none"
-          [class.has-query]="searchQuery"
-        >
+        @if (
+          permissions.showScreen(
+            SCREENS.TRACKINGNUMBERSEARCH,
+            userRole,
+            currentLocation?.location,
+            sciIndicator
+          )
+        ) {
+          <ion-item
+            class="header-custom-searchbar"
+            lines="none"
+            [class.has-query]="searchQuery"
+          >
+            @if (!searchQuery) {
+              <ion-button slot="start" fill="clear">
+                <ion-icon class="search-icon" [src]="IMAGES.SEARCH"></ion-icon>
+              </ion-button>
+            }
+            <ion-input
+              class="topnav-tracking-number-input"
+              [placeholder]="DISPLAY.SEARCH_BAR_PLACEHOLDER"
+              [maxlength]="18"
+              [(ngModel)]="searchQuery"
+              (keypress)="pressKey($event)"
+              (onPaste)="paste()"
+            ></ion-input>
+            @if (searchQuery) {
+              <ion-button
+                onkeypress="searchQuery = ''"
+                slot="end"
+                fill="clear"
+                (click)="searchQuery = ''"
+              >
+                <ion-icon
+                  slot="icon-only"
+                  class="close-icon"
+                  [src]="IMAGES.CLOSE_SVG"
+                ></ion-icon>
+              </ion-button>
+            }
+          </ion-item>
+          <!----------------------->
+
+          <!-- Small Screen Search -->
           @if (!searchQuery) {
-            <ion-button slot="start" fill="clear">
+            <ion-button
+              class="small-search"
+              slot="icon-only"
+              (click)="openPackageTrackingPopup()"
+            >
               <ion-icon class="search-icon" [src]="IMAGES.SEARCH"></ion-icon>
             </ion-button>
           }
-          <ion-input
-            name="searchQuery"
-            class="topnav-tracking-number-input"
-            [placeholder]="DISPLAY.SEARCH_BAR_PLACEHOLDER"
-            [maxlength]="18"
-            [(ngModel)]="searchQuery"
-            [ngModelOptions]="{ standalone: true }"
-            (keypress)="pressKey($event)"
-          ></ion-input>
-          @if (searchQuery) {
-            <ion-button
-              onkeypress="searchQuery = ''"
-              slot="end"
-              fill="clear"
-              (click)="searchQuery = ''"
-            >
-              <ion-icon
-                slot="icon-only"
-                class="close-icon"
-                [src]="IMAGES.CLOSE_SVG"
-              ></ion-icon>
-            </ion-button>
-          }
-        </ion-item>
-
-        <!-- Small Screen Search -->
-        @if (!searchQuery) {
-          <ion-button
-            class="small-search"
-            (click)="openPackageTrackingPopup(null)"
-          >
-            <ion-icon class="search-icon" [src]="IMAGES.SEARCH"></ion-icon>
-          </ion-button>
         }
       </ion-buttons>
     </div>

@@ -53,7 +53,7 @@
               class="checkbox"
               [(ngModel)]="item.selected"
             >
-              {{ isGroupForm ? item.data.code : item.data.name }}
+              {{ item?.data?.code }}
             </ion-checkbox>
           </ion-item>
         }

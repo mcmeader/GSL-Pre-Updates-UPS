@@ -1,85 +1,65 @@
 <app-modal-frame
-  [headerText]="data.edit ? CONSTANTS.EDIT_HEADER : CONSTANTS.HEADER"
-  (emitExit)="close()"
+  [headerText]="data.edit ? CONSTANTS.EDIT_HEADER : CONSTANTS.ADD_HEADER"
+  [leftButton]="getLeftButton"
+  [rightButton]="getRightButton"
+  (emitLeftClick)="leftButtonClick()"
+  (emitRightClick)="rightButtonClick()"
+  (emitExit)="onClose()"
 >
   <div class="card-content">
-    <div class="segment-container">
+    <ion-row class="segment-container">
       <ion-segment
-        class="segment"
-        value="buttons"
-        [disabled]="data.edit ? formDirty : true"
+        class="segment ion-justify-content-start"
         [(ngModel)]="currentTab"
-        (ionChange)="onTabSelected($event)"
       >
-        <!-- LOCATION TAB -->
         <ion-segment-button
           class="segment-btn"
-          [value]="availableTabs.LOCATION"
+          [value]="AVAILABLE_TABS.LOCATION"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.LOCATION)
+          "
         >
-          <ion-label>{{ CONSTANTS.LOCATION }}</ion-label>
+          <ion-label>{{ AVAILABLE_TABS.LOCATION }}</ion-label>
         </ion-segment-button>
-        <!------------------>
 
-        <!-- ADDRESS TAB -->
-        <ion-segment-button class="segment-btn" [value]="availableTabs.ADDRESS">
-          <ion-label>{{ CONSTANTS.ADDRESS }}</ion-label>
+        <ion-segment-button
+          class="segment-btn"
+          [value]="AVAILABLE_TABS.GROUP"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.GROUP)
+          "
+        >
+          <ion-label>{{ AVAILABLE_TABS.GROUP }}</ion-label>
         </ion-segment-button>
-        <!------------------>
 
-        <!-- GROUP TAB -->
-        <ion-segment-button class="segment-btn" [value]="availableTabs.GROUP">
-          <ion-label>{{ CONSTANTS.GROUPS }}</ion-label>
-        </ion-segment-button>
-        <!------------------>
-
-        <!-- CONFIGURATION -->
         <ion-segment-button
           class="segment-btn large-btn"
-          [value]="availableTabs.CONFIGURATION"
+          [value]="AVAILABLE_TABS.CONFIGURATION"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.CONFIGURATION)
+          "
         >
-          <ion-label>{{ CONSTANTS.CONFIGURATIONS }}</ion-label>
+          <ion-label>{{ AVAILABLE_TABS.CONFIGURATION }}</ion-label>
         </ion-segment-button>
-        <!------------------>
       </ion-segment>
-    </div>
+    </ion-row>
 
-    <!------- Card Content --------->
-    <div class="content">
-      @switch (currentTab) {
-        @case (availableTabs.LOCATION) {
-          <app-location-form
-            [locationItem]="data.profile"
-            [edit]="data.edit"
-            (formStatus)="onFormChange($event)"
-            (changeTab)="onSubmitClicked($event)"
-          ></app-location-form>
-        }
-        @case (availableTabs.ADDRESS) {
-          <app-address-form
-            [locationItem]="data.profile"
-            [edit]="data.edit"
-            (formStatus)="onFormChange($event)"
-            (changeTab)="onSubmitClicked($event)"
-          ></app-address-form>
-        }
-        @case (availableTabs.GROUP) {
-          <app-group
-            [locationItem]="data.profile"
-            [edit]="data.edit"
-            (formStatus)="onFormChange($event)"
-            (changeTab)="onSubmitClicked($event)"
-          ></app-group>
-        }
-        @case (availableTabs.CONFIGURATION) {
-          <app-configuration
-            [locationItem]="data.profile"
-            [edit]="data.edit"
-            (formStatus)="onFormChange($event)"
-            (changeTab)="onSubmitClicked($event)"
-          ></app-configuration>
-        }
+    <ion-row class="content">
+      @if (currentTab === AVAILABLE_TABS.LOCATION) {
+        <app-location-form
+          [form]="locationForm"
+          [countryList]="countryOptionList"
+        ></app-location-form>
       }
-    </div>
-    <!------------------>
+      @if (currentTab === AVAILABLE_TABS.GROUP) {
+        <app-group [form]="form"></app-group>
+      }
+      @if (currentTab === AVAILABLE_TABS.CONFIGURATION) {
+        <app-configuration
+          [form]="configForm"
+          [unit]="getCurrUnit"
+        ></app-configuration>
+      }
+    </ion-row>
   </div>
 </app-modal-frame>

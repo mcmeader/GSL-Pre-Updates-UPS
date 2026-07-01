@@ -1,0 +1,29 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { RevenueRecoverySettingComponent } from './revenue-recovery-setting.component';
+import { FormGroup, FormControl } from '@angular/forms';
+import { RevenueRecoveryDetails } from 'src/app/core/models/admin/location-config.model';
+
+describe('RevenueRecoverySettingComponent', () => {
+  let component: RevenueRecoverySettingComponent;
+  let fixture: ComponentFixture<RevenueRecoverySettingComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [RevenueRecoverySettingComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(RevenueRecoverySettingComponent);
+    component = fixture.componentInstance;
+    component.form = new FormGroup({
+      test: new FormControl(),
+    });
+    component.initialVals = {} as RevenueRecoveryDetails;
+    component.unit = 'I';
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

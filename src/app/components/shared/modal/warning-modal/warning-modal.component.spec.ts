@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { WarningModalComponent } from './warning-modal.component';
@@ -12,7 +11,6 @@ describe('WarningModalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WarningModalComponent],
-      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: MatDialogRef,
@@ -21,9 +19,7 @@ describe('WarningModalComponent', () => {
         { provide: MAT_DIALOG_DATA, useValue: {} },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(WarningModalComponent);
     component = fixture.componentInstance;
     mockDialog = TestBed.inject(MatDialogRef) as jasmine.SpyObj<

@@ -1,0 +1,59 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [rightButton]="{
+    text: CONST.SUBMIT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+  }"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+  }"
+  (emitExit)="close()"
+  (emitLeftClick)="close()"
+  (emitRightClick)="submit()"
+>
+  <div class="cross-reference-popup">
+    <form [formGroup]="crossReferenceForm">
+      <ion-row class="ion-justify-content-between">
+        <ion-col size="12">
+          <div class="disabled-control">
+            <app-form-input-field
+              [label]="CONST.OLD"
+              [required]="true"
+              [placeholder]="CONST.PLACEHOLDER"
+              [maxLength]="18"
+              formControlName="old"
+              [disabled]="true"
+            >
+            </app-form-input-field>
+            @if (isInvalid) {
+              <div class="tracking-number-invalid-error-message">
+                {{ CONST.INVALID }}
+              </div>
+            }
+          </div>
+        </ion-col>
+        <ion-col size="12">
+          <div
+            class="tracking-number-input-container"
+            [class.invalid-tracking-number]="isSame"
+          >
+            <app-form-input-field
+              [label]="CONST.NEW"
+              [required]="true"
+              [placeholder]="CONST.PLACEHOLDER"
+              [maxLength]="18"
+              formControlName="new"
+              (input)="resetValidationFlag()"
+            >
+            </app-form-input-field>
+            @if (isSame) {
+              <div class="tracking-number-invalid-error-message">
+                {{ CONST.SAME }}
+              </div>
+            }
+          </div>
+        </ion-col>
+      </ion-row>
+    </form>
+  </div>
+</app-modal-frame>

@@ -1,0 +1,41 @@
+.intercept-summary-expanded-row {
+  .row-container {
+    margin: 24px 0 24px 40px;
+    padding: 0 16px;
+    border-radius: 5px 0 0 5px;
+    &.pl-5 {
+      padding-left: 5px;
+    }
+    &.mt-0 {
+      margin-top: 0;
+    }
+    &.mb-0 {
+      margin-bottom: 0;
+    }
+    .line-seperator {
+      height: 51px;
+      width: 5px;
+      background: #aeaeae;
+      border-radius: 4px;
+      margin-top: auto;
+      margin-bottom: auto;
+      margin-right: 12px;
+    }
+    .data-item {
+      width: 16% !important;
+      text-align: center;
+      &.text-align-left {
+        text-align: left;
+      }
+      .data-item-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .data-item-value {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+    }
+  }
+}

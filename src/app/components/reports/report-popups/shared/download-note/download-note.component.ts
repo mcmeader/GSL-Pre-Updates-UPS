@@ -10,6 +10,8 @@ import { CONSTS } from './download-note.constants';
 export class DownloadNoteComponent implements OnInit {
   @Input() numRows!: string;
 
+  readonly CONSTS = CONSTS;
+
   displayedText = '';
 
   ngOnInit(): void {

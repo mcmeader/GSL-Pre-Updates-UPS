@@ -1,8 +1,12 @@
 import { inject } from '@angular/core';
-import { Observable, take } from 'rxjs';
-import { AuthenticationService } from './authentication/authentication.service';
+import { Observable, of, take } from 'rxjs';
+import { AuthenticationService } from './authentication.service';
 
 export function EntryGuard(): Observable<boolean> {
   const authService = inject(AuthenticationService);
-  return authService.handleRedirect().pipe(take(1));
+  if (!authService.isFirstTimeLogin()) {
+    return authService.handleRedirect().pipe(take(1));
+  } else {
+    return of(true);
+  }
 }

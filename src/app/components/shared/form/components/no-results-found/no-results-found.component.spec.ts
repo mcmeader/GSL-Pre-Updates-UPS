@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NoResultsFoundComponent } from './no-results-found.component';
 
 describe('NoResultsFoundComponent', () => {
@@ -9,12 +8,9 @@ describe('NoResultsFoundComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NoResultsFoundComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [NoResultsFoundComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(NoResultsFoundComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

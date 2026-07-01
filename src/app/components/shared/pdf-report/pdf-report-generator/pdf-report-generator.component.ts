@@ -7,8 +7,8 @@ import { Dictionary } from 'src/app/core/models/common/generic.type.model';
   standalone: false,
 })
 export class PdfReportGeneratorComponent<T> {
-  @Input() columns!: string[];
-  @Input() columnsData!: Dictionary<T>[];
+  @Input() colums!: string[];
+  @Input() columsData!: Dictionary<T>[];
   @Input() dataFields!: string[];
   @Input() hasSingleSubHeaderView = true;
   @Input() hasTotalRow = false;
@@ -16,11 +16,4 @@ export class PdfReportGeneratorComponent<T> {
   @Input() dataRowHeight = 30;
   @Input() columnDataFontSize = '12px';
   @Input() tableFontSize = '12px';
-  @Input() columnWidths: number[] | null = null;
-  defaultWidths: number[] = [];
-
-  getColWidth(index: number): string | null {
-    const w = this.columnWidths?.[index] ?? this.defaultWidths?.[index];
-    return typeof w === 'number' ? `${w}px` : null;
-  }
 }

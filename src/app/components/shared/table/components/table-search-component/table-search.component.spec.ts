@@ -1,9 +1,14 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { SpecialCharacters } from 'src/app/core/enums';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { TableSearchComponent } from './table-search.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('TableSearchComponent', () => {
   let component: TableSearchComponent;
@@ -12,25 +17,24 @@ describe('TableSearchComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TableSearchComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [TableSearchComponent],
       providers: [
         {
           provide: CommonUtils,
           useValue: jasmine.createSpyObj(CommonUtils, [
             'preventSpecialCharacters',
+            'formatTimeData',
           ]),
         },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TableSearchComponent);
     component = fixture.componentInstance;
-    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
-    component.columnName = 'test';
     component.control = new FormControl('12345');
+    component.columnName = '';
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     fixture.detectChanges();
   });
 
@@ -62,6 +66,7 @@ describe('TableSearchComponent', () => {
 
   describe('clearText', () => {
     it('should clear the inputted text when clicked if showCancelButton is true', () => {
+      component.control = new FormControl('12345');
       const emitSearchEmitSpy = spyOn(component.emitSearch, 'emit');
       component.clearText();
       expect(component.control.value).toBe('');

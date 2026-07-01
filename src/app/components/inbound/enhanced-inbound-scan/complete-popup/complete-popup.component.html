@@ -1,0 +1,17 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [rightButton]="{
+    text: CONST.SUBMIT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+  }"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+    text: CONST.NO,
+  }"
+  (emitLeftClick)="onClose()"
+  (emitRightClick)="submit(OPTIONS.CONFIRM)"
+>
+  <div class="container">
+    <p class="message">{{ CONST.MESSAGE }}</p>
+  </div>
+</app-modal-frame>

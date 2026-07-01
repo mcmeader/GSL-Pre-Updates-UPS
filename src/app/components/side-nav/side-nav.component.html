@@ -5,7 +5,14 @@
     <span>
       @if (authService.allowDrawerToggle()) {
         @for (value of CLOSED_VALUES; track value) {
-          @if (roleUtils.showScreen(value.route, userRole)) {
+          @if (
+            roleUtils.showScreen(
+              value.route,
+              userRole,
+              currentLocation?.location,
+              sciIndicator
+            )
+          ) {
             @switch (value.iconType) {
               @case (TYPE.DISPLAY_ONLY) {
                 <app-display-only-icon
@@ -24,12 +31,7 @@
           }
         }
       }
-      <app-nav-icon
-        [icon]="LOGOUT.icon"
-        [route]="LOGOUT.route"
-        [localize]="false"
-      >
-      </app-nav-icon>
+      <app-nav-icon [icon]="LOGOUT" route="/logout"> </app-nav-icon>
     </span>
   </div>
 
@@ -39,7 +41,14 @@
       <div slot="drawer-content" class="sidemenu2">
         <div class="opened-container">
           @for (value of OPEN_VALUES; track value) {
-            @if (roleUtils.showScreen(value.route, userRole)) {
+            @if (
+              roleUtils.showScreen(
+                value.route,
+                userRole,
+                currentLocation?.location,
+                sciIndicator
+              )
+            ) {
               <span>
                 @switch (value.iconType) {
                   @case (TYPE.ROUTE) {
@@ -68,16 +77,6 @@
               </span>
             }
           }
-          <span>
-            <app-nav-icon
-              [icon]="LOGOUT.icon"
-              [route]="LOGOUT.route"
-              [hasDisplayText]="true"
-              [displayText]="LOGOUT.displayText"
-              [localize]="false"
-            >
-            </app-nav-icon>
-          </span>
         </div>
       </div>
     </ups-drawer>

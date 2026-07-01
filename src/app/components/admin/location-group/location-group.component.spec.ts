@@ -1,11 +1,15 @@
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
 import { of } from 'rxjs';
-import {
-  GetLinkedSitesByGroup,
-  LocationGroup,
-} from 'src/app/core/models/admin';
+import { GetLinkedSitesByGroup } from 'src/app/core/models/admin/location-admin.model';
 import { LocationService } from 'src/app/core/services/admin/location/location.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { LocationGroupComponent } from './location-group.component';
@@ -15,8 +19,6 @@ import {
   EXCEL_FILE_NAME,
   LocationGroupTableData,
 } from './location-group.constants';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 describe('LocationGroupComponent', () => {
   let component: LocationGroupComponent;
@@ -24,63 +26,31 @@ describe('LocationGroupComponent', () => {
   let matDialogSpy: jasmine.SpyObj<MatDialog>;
   let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
   let locationServiceSpy: jasmine.SpyObj<LocationService>;
-  const mockLocationGroup: LocationGroup[] = [
-    {
-      id: 1,
-      code: 'Code1',
-      name: 'Name1',
-      slic: 'Slic1',
-      version: 1,
-      numberOfSites: 1,
-    },
-    {
-      id: 2,
-      code: 'Code2',
-      name: 'Name2',
-      slic: 'Slic2',
-      version: 1,
-      numberOfSites: 1,
-    },
-    {
-      id: 3,
-      code: 'Code3',
-      name: 'Name3',
-      slic: 'Slic3',
-      version: 1,
-      numberOfSites: 1,
-    },
-    {
-      id: 4,
-      code: 'Code4',
-      name: 'Name4',
-      slic: 'Slic4',
-      version: 1,
-      numberOfSites: 1,
-    },
-  ];
 
   const mockFilteredData: LocationGroupTableData[] = [
     {
       group: '1',
       description: '1',
-      noOfSites: 1,
+      // noOfSites: 1,
       checked: true,
       linkedSites: [],
       code: '1',
       name: '1',
       id: 1,
       version: 0,
+      siteCount: 1,
     },
     {
       group: '2',
       description: '2',
-      noOfSites: 2,
+      // noOfSites: 2,
       checked: true,
       linkedSites: [],
       code: '2',
       name: '2',
       id: 2,
       version: 0,
+      siteCount: 1,
     },
   ];
 
@@ -88,7 +58,7 @@ describe('LocationGroupComponent', () => {
     code: 200,
     status: 'OK',
     response: {
-      locations: [
+      linkedSitesPerGroup: [
         {
           id: 1,
           code: '1',
@@ -102,7 +72,7 @@ describe('LocationGroupComponent', () => {
   const expectedNewData: LocationGroupTableData = {
     group: '1',
     description: '1',
-    noOfSites: 1,
+    // noOfSites: 1,
     checked: true,
     linkedSites: [
       {
@@ -116,12 +86,13 @@ describe('LocationGroupComponent', () => {
     name: '1',
     id: 1,
     version: 0,
+    siteCount: 1,
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [LocationGroupComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [MatSort],
       providers: [
         {
@@ -152,6 +123,8 @@ describe('LocationGroupComponent', () => {
             'getLinkedSitesByGroup',
           ]),
         },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
       ],
     }).compileComponents();
   });
@@ -177,15 +150,7 @@ describe('LocationGroupComponent', () => {
           ],
         }),
     } as MatDialogRef<typeof component>);
-    locationServiceSpy.getLocationGroups.and.returnValue(
-      of({
-        code: 200,
-        status: 'OK',
-        response: {
-          locationGroups: mockLocationGroup,
-        },
-      }),
-    );
+    locationServiceSpy.getLocationGroups.and.returnValue(of());
     locationServiceSpy.getLinkedSitesByGroup.and.returnValue(
       of(mockLinkedSite),
     );
@@ -263,14 +228,18 @@ describe('LocationGroupComponent', () => {
         {
           [ColumnText.GROUP]: mockFilteredData[0].code,
           [ColumnText.DESCRIPTION_COL]: mockFilteredData[0].name,
-          [ColumnText.LINKED_SITES]: mockLinkedSite.response.locations[0].name,
-          [ColumnText.SLIC]: mockLinkedSite.response.locations[0].slic,
+          [ColumnText.LINKED_SITES]:
+            mockLinkedSite.response.linkedSitesPerGroup[0].name,
+          [ColumnText.SLIC]:
+            mockLinkedSite.response.linkedSitesPerGroup[0].slic,
         },
         {
           [ColumnText.GROUP]: mockFilteredData[1].code,
           [ColumnText.DESCRIPTION_COL]: mockFilteredData[1].name,
-          [ColumnText.LINKED_SITES]: mockLinkedSite.response.locations[0].name,
-          [ColumnText.SLIC]: mockLinkedSite.response.locations[0].slic,
+          [ColumnText.LINKED_SITES]:
+            mockLinkedSite.response.linkedSitesPerGroup[0].name,
+          [ColumnText.SLIC]:
+            mockLinkedSite.response.linkedSitesPerGroup[0].slic,
         },
       ];
       component.exportExcel();
@@ -301,7 +270,7 @@ describe('LocationGroupComponent', () => {
       component.getLinkedSite(mockFilteredData[0], 0);
       expect(component.selectedGroup).toEqual({
         ...mockFilteredData[0],
-        linkedSites: mockLinkedSite.response.locations,
+        linkedSites: mockLinkedSite.response.linkedSitesPerGroup,
       });
     });
     it('should call get linked site and successfully update selected group when succeeds', () => {

@@ -9,13 +9,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { STOP_TYPES } from 'src/app/components/operations/pickup-assignment/pickup/pickup.constants';
 import { Items } from 'src/app/core/models/common/items.model';
 import { TableColumn } from 'src/app/core/models/common/table-column.model';
 import {
   IMAGE_SRC,
   STATUS_OPTIONS,
   STOP_TYPE_OPTIONS,
+  STOP_TYPES,
 } from '../../../shared-constants';
 import {
   IDO_ICONS,
@@ -40,12 +40,13 @@ export class TableDropdownStatusComponent implements OnInit {
   emitStatusChange = output<string | boolean | unknown[]>();
   dropdownChange = output<string>();
 
+  destroy = inject(DestroyRef);
+
   readonly ImageOptions = STATUS_OPTIONS;
   readonly StopTypeImageOptions = STOP_TYPE_OPTIONS;
   readonly Images = IMAGE_SRC;
   readonly SELECT_ALL = STATUS_OPTIONS.ALL_SELECTED;
 
-  destroy = inject(DestroyRef);
   allOptionsSelected = true;
   displayedData = this.ImageOptions.ALL_SELECTED;
   statusOptions: Items[] = [...IDO_ICONS];

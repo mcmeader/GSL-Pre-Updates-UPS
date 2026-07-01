@@ -1,0 +1,102 @@
+<body class="reprocess-edi">
+  <div class="reprocess-edi-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    @if ((tableData || []).length > 0) {
+      <div class="reprocess-edi-table-container">
+        <app-table
+          [displayedColumns]="displayedColumns"
+          [columns]="COLUMN_CONFIG"
+          [data]="tableData"
+          [customHeader]="customHeader"
+          [customColumn]="customColumn"
+          [dropdownColumnFields]="['originSort', 'destinationSort']"
+          #childTable
+        >
+        </app-table>
+
+        <!-- Table Custom Header -->
+        <ng-template
+          #customHeader
+          let-columnConfig="columnConfig"
+          let-index="index"
+        >
+          @switch (columnConfig?.key) {
+            @case (ColumnIds.EQUIPMENT_NUMBER) {
+              <app-table-search-component
+                [columnName]="ColumnText.EQUIPMENT_NUMBER"
+                [control]="equipmentNumberData.formControl"
+                [maxLength]="10"
+                (emitSearch)="search()"
+              ></app-table-search-component>
+            }
+            @case (ColumnIds.ORIGIN_SORT) {
+              <app-table-header-dropdown
+                [columnText]="ColumnText.ORIGIN_SORT"
+                [searchResults]="sortOption"
+                [resetData]="resetSelectDropdowns"
+                [showDropdown]="dropdownOpen[0]"
+                (dropdownChange)="
+                  dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+                "
+                (checkboxesUpdated)="
+                  onStatusChangeForDropdowns($event, originSortData)
+                "
+              >
+              </app-table-header-dropdown>
+            }
+            @case (ColumnIds.DESTINATION_MNEMONIC) {
+              <app-table-search-component
+                [columnName]="ColumnText.DESTINATION_MNEMONIC"
+                [control]="destinationMnemonicData.formControl"
+                [maxLength]="10"
+                (emitSearch)="search()"
+              ></app-table-search-component>
+            }
+            @case (ColumnIds.DESTINATION_SORT) {
+              <app-table-header-dropdown
+                [columnText]="ColumnText.DESTINATION_SORT"
+                [searchResults]="sortOption"
+                [resetData]="resetSelectDropdowns"
+                [showDropdown]="dropdownOpen[1]"
+                (dropdownChange)="
+                  dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+                "
+                (checkboxesUpdated)="
+                  onStatusChangeForDropdowns($event, destinationSortData)
+                "
+              >
+              </app-table-header-dropdown>
+            }
+          }
+        </ng-template>
+
+        <!-- Table Custom Body -->
+        <ng-template
+          #customColumn
+          let-columnItem="columnItem"
+          let-columnConfig="columnConfig"
+          let-index="index"
+        >
+          @switch (columnConfig?.key) {
+            @case (ColumnIds.ORIGIN_SORT) {
+              {{ getSort(columnItem.originSort) }}
+            }
+            @case (ColumnIds.DESTINATION_SORT) {
+              {{ getSort(columnItem.destinationSort) }}
+            }
+            @case (ColumnIds.ACTION) {
+              <ion-button fill="clear" (click)="editEDI(columnItem, index)">
+                <ion-icon [src]="SRC.EDIT_BLUE" class="edit-icon"></ion-icon>
+              </ion-button>
+            }
+          }
+        </ng-template>
+      </div>
+    }
+  </div>
+  @if (childTable && childTable.dataSource) {
+    <app-table-pagination
+      [datasource]="childTable.dataSource"
+    ></app-table-pagination>
+  }
+</body>

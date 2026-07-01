@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { InputChangeEventDetail } from '@ionic/angular';
 import { BehaviorSubject } from 'rxjs';
 import { TableTimePickerComponent } from './table-time-picker.component';
@@ -12,11 +11,8 @@ describe('TableTimePickerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TableTimePickerComponent],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TableTimePickerComponent);
     component = fixture.componentInstance;
     component.resetData = new BehaviorSubject(false);
@@ -25,14 +21,6 @@ describe('TableTimePickerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit', () => {
-    it('should reset values when resetData input is triggered', () => {
-      component.ngOnInit();
-
-      component.resetData.next(true);
-    });
   });
 
   describe('modal changed', () => {

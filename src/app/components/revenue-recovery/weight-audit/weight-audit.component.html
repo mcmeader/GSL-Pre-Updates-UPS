@@ -1,0 +1,287 @@
+<body class="weight-audit">
+  <div class="weight-audit-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <ion-col size="12">
+        @if (isFormSubmitted(); as submitted) {
+          @if (submitted && form.errors?.weightError) {
+            <span class="error-message"
+              >{{ CONST.INVALID_WEIGHT }},&nbsp;{{
+                CONST.INVALID_RANGE.replace(
+                  "%min",
+                  form.errors?.weightError.min
+                ).replace("%max", form.errors?.weightError.max)
+              }}
+            </span>
+          }
+        }
+      </ion-col>
+      <ion-col size="10">
+        <app-add-new-scan
+          #addNewScan
+          [form]="form"
+          [isFormSubmitted]="isFormSubmitted()"
+          [hasFileUpload]="false"
+          [hasButton]="false"
+          [triggerAPIOnSubmit]="true"
+          [fileType]="PARSE_TYPE.WEIGHT_AUDIT"
+          (emitSubmit)="submit($event, false)"
+          (emitFileUpload)="submit($event, true)"
+        >
+          <ion-row [formGroup]="form">
+            <ion-col size="auto">
+              <app-form-input-field
+                class="input-field weight-input"
+                [label]="CONST.WEIGHT"
+                [regexType]="SpecialCharacters.NUMBER_ONLY"
+                [required]="true"
+                formControlName="weight"
+                (keyup.dot)="lbInput.focus()"
+                [maxLength]="4"
+              ></app-form-input-field>
+            </ion-col>
+            <ion-col size="auto" class="decimal-separator-col">
+              <div class="decimal-separator">.</div>
+            </ion-col>
+            <ion-col size="auto">
+              <app-form-input-field
+                #lbInput
+                class="input-field lb-input"
+                [label]="'  '"
+                [regexType]="SpecialCharacters.NUMBER_ONLY"
+                [suffix]="unitConfig['weight']"
+                formControlName="lb"
+                [maxLength]="1"
+                [hasRequiredSign]="false"
+              ></app-form-input-field>
+            </ion-col>
+            <ion-col size="auto" class="checkbox">
+              <app-form-checkbox
+                [label]="CONST.PALLET"
+                formControlName="pallet"
+              ></app-form-checkbox>
+            </ion-col>
+            <app-file-upload-button
+              (uploadClick)="addNewScanComponent.fileUpload()"
+              [disabled]="
+                !form.get('sortDate')?.value || !form.get('sortCode')?.value
+              "
+            ></app-file-upload-button>
+            <ion-col size="auto" class="submit-button">
+              <ion-button
+                [disabled]="form.invalid"
+                class="submit-btn"
+                (click)="addNewScanComponent.clickSubmit()"
+              >
+                {{ CONST.SUBMIT }}
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </app-add-new-scan>
+      </ion-col>
+      <!-- Icons -->
+      @if (dataSource.data.length > 0 && !isFileUpload) {
+        <ion-col size="2" class="top-icons ion-no-padding action-btn-column">
+          <app-filter-icon
+            [isDisabled]="!isFilterEnabled"
+            (clearFilterEvent)="clearAllFilters()"
+          >
+          </app-filter-icon>
+        </ion-col>
+      }
+    </ion-row>
+
+    <!-- Table -->
+    @if (dataSource.data.length > 0 && !isFileUpload) {
+      <div class="weight-audit-table-container">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          matSort
+          class="weight-audit-table"
+        >
+          <caption>
+            OutBound Scan GLE
+          </caption>
+
+          <!-- TRACKING_NUMBER -->
+          <ng-container matColumnDef="trackingNumber">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              id="trackingNumber-headers"
+              class="tracking-number-column-header"
+            >
+              <app-table-search-component
+                [columnName]="COLUMNTEXT.TRACKING_NUMBER"
+                [control]="trackingNumberData.formControl"
+                [maxLength]="18"
+                [textInputWidth]="339"
+                [searchIconOffset]="132"
+                (emitSearch)="search()"
+              ></app-table-search-component>
+            </th>
+
+            <td
+              mat-cell
+              *matCellDef="let inboundScan; let i = index"
+              headers="trackingNumber-headers"
+              class="tracking-number-data-column"
+            >
+              <app-table-tracking-number-cell
+                [trackingNumber]="inboundScan.trackingNumber"
+              ></app-table-tracking-number-cell>
+            </td>
+          </ng-container>
+
+          <!-- SORT_DATE -->
+          <ng-container matColumnDef="sortDate">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              id="sortDate-headers"
+              class="sort-date-header"
+            >
+              <ion-row class="th-text">{{ COLUMNTEXT.SORT_DATE }}</ion-row>
+              <div class="sort-date-picker-container date-picker-container">
+                <app-form-date-picker
+                  [icon]="SRC.CALENDAR"
+                  [placeholder]="CONST.SELECT_DATE"
+                  [formControl]="sortDate.formControl"
+                  [minDate]="tableMinSortDate"
+                  [maxDate]="tableMaxSortDate"
+                  [enabledDates]="enabledDates"
+                  (valueChange)="search()"
+                ></app-form-date-picker>
+              </div>
+            </th>
+
+            <td
+              headers="sortDate-headers"
+              class="selectable cursor-pointer sortDate-data-column"
+              mat-cell
+              *matCellDef="let inboundScan; let i = index"
+            >
+              {{ inboundScan.sortDate }}
+            </td>
+          </ng-container>
+
+          <!-- SORT_CODE -->
+          <ng-container matColumnDef="sortCode">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              id="sortCode-headers"
+              class="sortCode-header-container"
+            >
+              <app-table-header-dropdown
+                [columnText]="COLUMNTEXT.SORT_CODE"
+                [itemId]="sortCode.itemId"
+                [searchResults]="sortCodeOption"
+                [resetData]="resetSelectDropdowns"
+                [showDropdown]="dropdownOpen[0]"
+                (dropdownChange)="
+                  dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+                "
+                (checkboxesUpdated)="
+                  onStatusChangeForDropdowns($event, sortCode)
+                "
+                [popoverStyle]="{ maxWidth: 100, offsetX: -65 }"
+              >
+              </app-table-header-dropdown>
+            </th>
+
+            <td
+              headers="sortCode-headers"
+              class="selectable cursor-pointer sortCode-data-column"
+              mat-cell
+              *matCellDef="let inboundScan; let i = index"
+            >
+              {{ inboundScan.sortCode }}
+            </td>
+          </ng-container>
+
+          <!-- WEIGHT -->
+          <ng-container matColumnDef="weight">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              id="sortCode-headers"
+              class="sortCode-header-container"
+            >
+              <div class="th-text">
+                {{
+                  COLUMNTEXT.WEIGHT_LB.replace("%unit", unitConfig["weight"])
+                }}
+              </div>
+              <div class="empty-item"></div>
+            </th>
+
+            <td
+              headers="sortCode-headers"
+              class="selectable cursor-pointer sortCode-data-column"
+              mat-cell
+              *matCellDef="let inboundScan; let i = index"
+            >
+              {{ inboundScan.weight }}
+            </td>
+          </ng-container>
+
+          <!-- UOW TYPE -->
+          <ng-container matColumnDef="uowtype">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              id="sortCode-headers"
+              class="sortCode-header-container"
+            >
+              <div class="th-text">
+                {{ COLUMNTEXT.UOW_TYPE }}
+              </div>
+              <div class="empty-item"></div>
+            </th>
+
+            <td
+              headers="sortCode-headers"
+              class="selectable cursor-pointer sortCode-data-column"
+              mat-cell
+              *matCellDef="let inboundScan; let i = index"
+            >
+              {{ inboundScan.uowType }}
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+          ></tr>
+
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+          ></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td
+              class="mat-cell no-border no-results"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <app-no-results-found></app-no-results-found>
+            </td>
+          </tr>
+        </table>
+      </div>
+    }
+
+    @if (
+      isFileUpload &&
+      (commonUtils.fileUploadResponse().accepted > 0 ||
+        commonUtils.fileUploadResponse().rejected.length > 0 ||
+        commonUtils.fileUploadResponse().itemsNonProcessed.length > 0)
+    ) {
+      <app-file-upload-results
+        [response]="commonUtils.fileUploadResponse()"
+      ></app-file-upload-results>
+    }
+  </div>
+</body>

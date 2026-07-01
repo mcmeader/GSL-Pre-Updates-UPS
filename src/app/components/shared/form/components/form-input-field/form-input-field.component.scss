@@ -1,0 +1,35 @@
+.text-label {
+  font-size: 12px;
+  font-weight: 400;
+  & .required-field {
+    color: #cc0000;
+    font-size: 12px;
+    position: relative;
+    bottom: 2px;
+  }
+}
+.custom-item {
+  --padding-start: 8px;
+  --inner-padding-end: 0;
+  --padding-end: 12px;
+  --min-height: 38px;
+  --border-width: 1px;
+  --border-color: #ccc;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  &.validation-error {
+    --border-color: #cc0000;
+  }
+  .input {
+    border: none;
+    min-height: 38px;
+  }
+  .suffix {
+    margin-inline-start: 5px;
+  }
+}
+.validation-message {
+  color: #cc0000;
+  font-size: 12px;
+}

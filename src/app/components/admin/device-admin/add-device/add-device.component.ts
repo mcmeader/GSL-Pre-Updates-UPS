@@ -6,9 +6,12 @@ import { DropdownPosition } from 'src/app/components/shared/form/components/form
 import { BUTTON_TYPES } from 'src/app/components/shared/modal/components/modal-frame/modal-frame.constants';
 import { VALIDATION_MESSAGE } from 'src/app/components/shared/shared-constants';
 import { SpecialCharacters } from 'src/app/core/enums';
-import { AddDeviceAdmin, DeviceAdmin } from 'src/app/core/models/admin';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { CONSTS, DEVICE_IDS, ENABLED_OPTIONS } from './add-device.constants';
+import {
+  AddDeviceAdmin,
+  DeviceAdmin,
+} from 'src/app/core/models/admin/device-admin.model';
 
 @Component({
   selector: 'app-add-device',
@@ -34,7 +37,6 @@ export class AddDeviceComponent implements OnInit {
 
   ngOnInit() {
     this.initiateForm(this.inputData?.editData);
-    this.subscribeToFields();
   }
 
   initiateForm(returnData?: DeviceAdmin): void {
@@ -55,13 +57,14 @@ export class AddDeviceComponent implements OnInit {
       this.initialForm.getRawValue() as DeviceAdmin,
     );
     this.deviceForm.updateValueAndValidity();
-
-    // Re-subscribe to employeeId after resetting
-    this.subscribeToFields();
   }
 
   clickExit() {
-    this.commonUtils.openExitModal(this.deviceForm.dirty);
+    this.commonUtils.openExitModal(
+      AddDeviceComponent,
+      null,
+      this.deviceForm.dirty,
+    );
   }
 
   trim(id: string) {
@@ -69,46 +72,12 @@ export class AddDeviceComponent implements OnInit {
     control?.setValue(control.value.trim());
   }
 
-  subscribeToFields() {
-    const employeeIdControl = this.deviceForm.get(DEVICE_IDS.EMPLOYEE_ID);
-    const driverIdControl = this.deviceForm.get(DEVICE_IDS.DRIVER_ID);
-
-    employeeIdControl?.valueChanges
-      .pipe(distinctUntilChanged((prev, curr) => prev?.trim() === curr?.trim()))
-      .subscribe((currentValue: string) => {
-        const trimmed = currentValue?.trim();
-
-        if (!trimmed) {
-          // Only clear Driver ID if the user hasn't typed anything into it
-          if (!driverIdControl?.value?.trim()) {
-            driverIdControl?.reset('', { emitEvent: false });
-            driverIdControl?.updateValueAndValidity({ emitEvent: false });
-          }
-          return;
-        }
-
-        // Only auto-fill if Driver ID is currently empty
-        const last10 = trimmed.slice(-10);
-        if (driverIdControl?.value !== last10) {
-          driverIdControl?.setValue(last10, { emitEvent: false });
-          driverIdControl?.updateValueAndValidity({ emitEvent: false });
-        }
-      });
-  }
-
   private getInitialForm(returnData?: DeviceAdmin) {
     return this.fb.group({
-      [DEVICE_IDS.EMPLOYEE_ID]: [
-        returnData?.employeeId?.toUpperCase() ?? '',
-        Validators.compose([Validators.required]),
-      ],
-      [DEVICE_IDS.DRIVER_ID]: [
-        returnData?.driverId?.toUpperCase() ?? '',
-        Validators.compose([Validators.required]),
-      ],
+      [DEVICE_IDS.EMPLOYEE_ID]: [returnData?.employeeId?.toUpperCase() ?? ''],
       [DEVICE_IDS.EMAIL]: [
         returnData?.email?.toUpperCase() ?? '',
-        Validators.compose([Validators.required, Validators.email]),
+        Validators.compose([Validators.required]),
       ],
       [DEVICE_IDS.LAST_NAME]: [
         returnData?.lastName?.toUpperCase() ?? '',
@@ -128,9 +97,6 @@ export class AddDeviceComponent implements OnInit {
       [DEVICE_IDS.LAST_LOGGED_IN]: [returnData?.lastLoggedIn],
       [DEVICE_IDS.INSERT_TIME]: [returnData?.insertTime],
       [DEVICE_IDS.ADDED_BY]: [returnData?.addedBy?.toUpperCase()],
-      [DEVICE_IDS.OS]: [returnData?.os],
-      [DEVICE_IDS.BUILD_VERSION]: [returnData?.buildVersion],
-      [DEVICE_IDS.MODEL]: [returnData?.model],
     });
   }
 }

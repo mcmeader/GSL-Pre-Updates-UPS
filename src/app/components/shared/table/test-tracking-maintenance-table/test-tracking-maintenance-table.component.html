@@ -1,0 +1,252 @@
+<body class="test-tracking-maintenance">
+  <div class="test-tracking-maintenance-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+
+    <ion-row>
+      <ion-col size="6">
+        <ion-card class="card">
+          <div class="card-container">
+            <h3 class="title">{{ CONST.SUB_HEADER }}</h3>
+            <app-new-item-icon (addItem)="addTestPackage()"></app-new-item-icon>
+          </div>
+        </ion-card>
+        <!-- Table -->
+        <div class="test-tracking-maintenance-table-container">
+          <form [formGroup]="tableForm" autocomplete="off">
+            <!-- <ng-container formArrayName="tableDataSource"> -->
+            <table
+              mat-table
+              [dataSource]="dataSource"
+              [trackBy]="trackByControl"
+              id="excel-table"
+              class="test-tracking-maintenance-table"
+              formArrayName="tableDataSource"
+            >
+              <caption>
+                Test Tracking Maintenance
+              </caption>
+
+              <!-- Test Package -->
+              <ng-container [matColumnDef]="ColumnIds.TEST_PACKAGE">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  id="testPackage-headers"
+                  class="test-package-column-header"
+                >
+                  <ion-row class="th-text">
+                    {{ COLUMNTEXT.TEST_PACKAGE }}</ion-row
+                  >
+                </th>
+                <td
+                  headers="tracking-number-header"
+                  class="selectable cursor-pointer"
+                  mat-cell
+                  *matCellDef="let trackingMaintenance; let i = index"
+                >
+                  {{ trackingMaintenance.get(ColumnIds.TEST_PACKAGE).value }}
+                </td>
+              </ng-container>
+
+              <!-- LENGTH -->
+              <ng-container [matColumnDef]="ColumnIds.LENGTH">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  id="length-headers"
+                  class="length-column-header"
+                >
+                  <ion-row class="th-text"> {{ COLUMNTEXT.LENGTH }}</ion-row>
+                </th>
+                <td
+                  headers="tracking-number-header"
+                  class="selectable cursor-pointer"
+                  mat-cell
+                  [formGroup]="trackingMaintenance"
+                  *matCellDef="let trackingMaintenance; let i = index"
+                >
+                  @if (editableRecordIndex === i) {
+                    <app-form-input-field
+                      [formControlName]="ColumnIds.LENGTH"
+                      (keypress)="
+                        commonUtils.preventSpecialCharacters(
+                          $event,
+                          SpecialCharacters.SPECIAL_WITH_PERIOD
+                        )
+                      "
+                      [suffix]="CONST.INCH_UNIT"
+                      [required]="true"
+                      [hasRequiredSign]="false"
+                      [maxLength]="5"
+                      (keypress)="preventMaxLimitValue($event)"
+                    ></app-form-input-field>
+                  } @else {
+                    {{ trackingMaintenance.get(ColumnIds.LENGTH).value }}
+                  }
+                </td>
+              </ng-container>
+
+              <!-- WIDTH -->
+              <ng-container [matColumnDef]="ColumnIds.WIDTH">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  id="width-headers"
+                  class="width-column-header"
+                >
+                  <ion-row class="th-text"> {{ COLUMNTEXT.WIDTH }}</ion-row>
+                </th>
+                <td
+                  headers="tracking-number-header"
+                  class="selectable cursor-pointer"
+                  mat-cell
+                  *matCellDef="let trackingMaintenance; let i = index"
+                  [formGroup]="trackingMaintenance"
+                >
+                  @if (editableRecordIndex === i) {
+                    <app-form-input-field
+                      [formControlName]="ColumnIds.WIDTH"
+                      (keypress)="
+                        commonUtils.preventSpecialCharacters(
+                          $event,
+                          SpecialCharacters.SPECIAL_WITH_PERIOD
+                        )
+                      "
+                      [suffix]="CONST.INCH_UNIT"
+                      [required]="true"
+                      [hasRequiredSign]="false"
+                      [maxLength]="5"
+                      (keypress)="preventMaxLimitValue($event)"
+                    ></app-form-input-field>
+                  } @else {
+                    {{ trackingMaintenance.get(ColumnIds.WIDTH).value }}
+                  }
+                </td>
+              </ng-container>
+
+              <!-- HEIGHT -->
+              <ng-container [matColumnDef]="ColumnIds.HEIGHT">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  id="height-headers"
+                  class="height-column-header"
+                >
+                  <ion-row class="th-text"> {{ COLUMNTEXT.HEIGHT }}</ion-row>
+                </th>
+                <td
+                  headers="tracking-number-header"
+                  class="selectable cursor-pointer"
+                  mat-cell
+                  *matCellDef="let trackingMaintenance; let i = index"
+                  [formGroup]="trackingMaintenance"
+                >
+                  @if (editableRecordIndex === i) {
+                    <app-form-input-field
+                      [formControlName]="ColumnIds.HEIGHT"
+                      (keypress)="
+                        commonUtils.preventSpecialCharacters(
+                          $event,
+                          SpecialCharacters.SPECIAL_WITH_PERIOD
+                        )
+                      "
+                      [suffix]="CONST.INCH_UNIT"
+                      [required]="true"
+                      [hasRequiredSign]="false"
+                      [maxLength]="5"
+                      (keypress)="preventMaxLimitValue($event)"
+                    ></app-form-input-field>
+                  } @else {
+                    {{ trackingMaintenance.get(ColumnIds.HEIGHT).value }}
+                  }
+                </td>
+              </ng-container>
+
+              <!-- WEIGHT -->
+              <ng-container [matColumnDef]="ColumnIds.WEIGHT">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  id="weight-headers"
+                  class="weight-column-header"
+                >
+                  <ion-row class="th-text"> {{ COLUMNTEXT.WEIGHT }}</ion-row>
+                </th>
+                <td
+                  headers="tracking-number-header"
+                  class="selectable cursor-pointer"
+                  mat-cell
+                  *matCellDef="let trackingMaintenance; let i = index"
+                  [formGroup]="trackingMaintenance"
+                >
+                  @if (editableRecordIndex === i) {
+                    <app-form-input-field
+                      [formControlName]="ColumnIds.WEIGHT"
+                      (keypress)="
+                        commonUtils.preventSpecialCharacters(
+                          $event,
+                          SpecialCharacters.SPECIAL_WITH_PERIOD
+                        )
+                      "
+                      [suffix]="CONST.LB_UNIT"
+                      [required]="true"
+                      [hasRequiredSign]="false"
+                      [maxLength]="7"
+                      (keypress)="preventMaxLimitValue($event)"
+                    ></app-form-input-field>
+                  } @else {
+                    {{ trackingMaintenance.get(ColumnIds.WEIGHT).value }}
+                  }
+                </td>
+              </ng-container>
+
+              <!-- Actions -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="action-headers">
+                  <ion-row class="th-text">
+                    {{ COLUMNTEXT.ACTIONS }}
+                  </ion-row>
+                </th>
+                <td
+                  mat-cell
+                  *matCellDef="let trackingMaintenance; let i = index"
+                  headers="action-headers"
+                >
+                  <app-editable-action-cell
+                    [isEditVisible]="editableRecordIndex === i"
+                    [isFormInvalid]="tableForm.invalid"
+                    (saveClick)="saveChanges()"
+                    (cancelClick)="cancelEdit(i)"
+                    (editClick)="onEdit(i)"
+                    (deleteClick)="removeTestPackage(trackingMaintenance, i)"
+                  ></app-editable-action-cell>
+                </td>
+              </ng-container>
+
+              <tr
+                mat-header-row
+                *matHeaderRowDef="displayedColumns; sticky: true"
+              ></tr>
+
+              <tr
+                mat-row
+                *matRowDef="let row; columns: displayedColumns; let i = index"
+              ></tr>
+
+              <tr class="mat-row no-data-row" *matNoDataRow>
+                <td
+                  class="mat-cell no-border message"
+                  [attr.colspan]="displayedColumns.length"
+                >
+                  <app-no-results-found></app-no-results-found>
+                </td>
+              </tr>
+            </table>
+            <!-- </ng-container> -->
+          </form>
+        </div>
+        <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+      </ion-col>
+    </ion-row>
+  </div>
+</body>

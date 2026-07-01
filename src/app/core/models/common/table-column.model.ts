@@ -7,3 +7,5 @@ export interface TableColumn {
   formControl: FormControl;
   checkAllIds?: boolean;
 }
+
+export type SortType = 'asc' | 'desc';

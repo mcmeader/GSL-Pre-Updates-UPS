@@ -1,0 +1,147 @@
+.reprocess-cvis {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+  background-color: #ffffff;
+  &-container {
+    padding: 0 40px;
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 38px;
+      letter-spacing: 0em;
+      margin-top: 40px;
+      margin-bottom: 55px;
+    }
+    .custom-col {
+      display: flex;
+      align-items: center;
+    }
+    .percent-full {
+      app-form-input-field {
+        ::ng-deep {
+          .text-label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            .required-field {
+              font-size: inherit;
+              bottom: 0;
+            }
+          }
+          .custom-item {
+            width: 90px;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+    .btn-container {
+      margin-left: 16px;
+      margin-top: 21px;
+
+      .submit-btn {
+        --background: #2196f3;
+        margin: 0;
+        --box-shadow: none;
+        text-transform: capitalize;
+        &[disabled] {
+          --background: #aaaaaa;
+          opacity: 1;
+        }
+      }
+    }
+    ::ng-deep {
+      app-table-search-component {
+        .search-wrapper {
+          width: 165px;
+        }
+      }
+      .reprocess-cvis-table-container {
+        app-table {
+          td:not(.mat-column-action) {
+            padding: 0 32px;
+          }
+          .th-text {
+            display: flex;
+            align-items: center;
+            justify-content: left;
+            padding-left: 16px;
+            background-color: #e4e4e4;
+            border-bottom: 1px solid #9b9b9b;
+            border-right: 1px solid #9b9b9b;
+            border-top: 1px solid #9b9b9b;
+            white-space: nowrap;
+            font-size: 12px;
+            font-family: Roboto, "Helvetica Neue", sans-serif;
+            height: 30px;
+            font-weight: 500;
+          }
+          .mb-8 {
+            margin-bottom: 8px;
+          }
+        }
+
+        .date-picker-container {
+          width: 140px;
+          margin: 0 0 16px 16px;
+          .date-label {
+            font-size: 14px;
+            margin-bottom: 0;
+            .required-field {
+              color: #cc0000;
+            }
+          }
+          ::ng-deep {
+            app-form-date-picker {
+              .date-picker-wrapper {
+                margin-bottom: 0;
+                margin-top: 0;
+              }
+              --mdc-outlined-text-field-container-shape: 2px;
+              --mdc-icon-button-state-layer-size: 40px;
+              mat-form-field {
+                margin-top: 6px;
+                width: 100%;
+              }
+              .mat-mdc-icon-button.mat-mdc-button-base {
+                padding: 6px 12px 12px 12px;
+              }
+              .mat-mdc-text-field-wrapper {
+                border-radius: 2px;
+                height: 40px;
+                font-size: 14px;
+                padding-right: 0;
+                input {
+                  font-size: 14px;
+                }
+              }
+            }
+            .mat-datepicker-input {
+              height: 40px !important;
+            }
+          }
+        }
+        .radio-group {
+          display: flex;
+          justify-content: space-between;
+          .item {
+            --background: transparent;
+            --padding-start: 0;
+            --min-height: 20px;
+            --background-focused: transparent;
+            --background-hover: transparent;
+            .btn-label {
+              font-size: 14px;
+              line-height: 16px;
+              margin: 0;
+            }
+          }
+          .radio-btn {
+            margin: 0 10px 0 0;
+            --color-checked: #2196f3;
+          }
+        }
+      }
+    }
+  }
+}

@@ -16,11 +16,7 @@ export class FromToDateComponent implements OnInit {
   @Input() fromControl!: string;
   @Input() toControl!: string;
   @Input() formGroupValue!: FormGroup;
-  @Input() minSelectableDays = 30;
-  @Input() customMinFromDate!: Date | null;
-  @Input() customMaxFromDate!: Date | null;
-  @Input() customMaxToDate!: Date | null;
-  @Input() customMinToDate!: Date | null;
+
   CONSTS = { ...CONSTS, ...VALIDATION_MESSAGE };
   SRC = IMAGE_SRC;
 
@@ -34,7 +30,7 @@ export class FromToDateComponent implements OnInit {
     this.minDate = new Date(
       this.currDate.getFullYear(),
       this.currDate.getMonth(),
-      this.currDate.getDate() - this.minSelectableDays,
+      this.currDate.getDate() - 30,
     );
     this.maxDate = new Date(
       this.currDate.getFullYear(),

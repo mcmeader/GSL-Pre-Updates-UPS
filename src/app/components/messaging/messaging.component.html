@@ -1,0 +1,234 @@
+<div class="messaging">
+  <ion-row class="messaging-container">
+    <ion-col size="auto" class="ion-no-padding">
+      <div class="inbox-sidebar">
+        <div class="inbox-sidebar-header">
+          <ion-row>
+            <ion-col size="4" class="ion-no-padding">
+              <h3 class="heading">{{ CONST.INBOX }}</h3>
+            </ion-col>
+            <ion-col size="8" class="col-end ion-no-padding">
+              <ion-button class="fill-icon-btn" (click)="newMessage()">
+                <ion-icon [src]="IMAGES.EDIT_WHITE" class="btn-icon"></ion-icon>
+                <span class="btn-text">{{ CONST.NEW }}</span>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+          <div class="custom-searchbar">
+            <ion-input
+              [placeholder]="CONST.SEARCH_INBOX"
+              class="input-box"
+            ></ion-input>
+            <ion-icon [src]="IMAGES.SEARCH" class="btn-icon"></ion-icon>
+          </div>
+          <div class="filter-btn-container">
+            <ion-button fill="default" class="outline-icon-btn">
+              <ion-icon src="assets/filter.svg" class="btn-icon"></ion-icon>
+              <span class="btn-text">{{ CONST.FILTER }}</span>
+            </ion-button>
+            <ion-button
+              fill="default"
+              class="outline-icon-btn sort-btn"
+              (click)="showSortByOption = true"
+              onkeypress="showSortByOption = true"
+              id="sort-by-option"
+            >
+              <ion-icon src="assets/sort!.svg" class="btn-icon"></ion-icon>
+              <span class="btn-text">{{ CONST.SORT_BY }}</span>
+            </ion-button>
+            <ion-popover
+              trigger="sort-by-option"
+              triggerAction="click"
+              [isOpen]="showSortByOption"
+              (didDismiss)="showSortByOption = false"
+              cssClass="sort-by-popover"
+            >
+              <ng-template>
+                <ion-content>
+                  <ion-item-group>
+                    @for (sortOption of sortByOptions; track sortOption) {
+                      <ion-item lines="none">
+                        <ion-label class="label">{{
+                          sortOption.label
+                        }}</ion-label>
+                      </ion-item>
+                    }
+                  </ion-item-group>
+                </ion-content>
+              </ng-template>
+            </ion-popover>
+          </div>
+        </div>
+        <div class="message-list">
+          @for (message of messageList; track message; let i = $index) {
+            <div
+              class="message-item"
+              (click)="changeMessage(message, i)"
+              [ngClass]="{
+                'message-item-active': selectedMessage?.index === i,
+              }"
+            >
+              <div class="subject-row">
+                <div class="left-content">
+                  <h4 class="sub-heading">{{ message.version }}</h4>
+                  <div class="route-chip">
+                    <p class="text">{{ message.route }}</p>
+                  </div>
+                  @if (message.isWarning) {
+                    <ion-icon
+                      [src]="IMAGES.YIELD"
+                      class="warning-icon"
+                    ></ion-icon>
+                  }
+                </div>
+                <p class="time">{{ message.time }}</p>
+              </div>
+              <h3 class="subject-text">{{ message.subject }}</h3>
+              <div class="message-preview">
+                <p class="message-text">
+                  {{ message.message }}
+                </p>
+                <div class="action-btns">
+                  <ion-button fill="default" class="action-btn">
+                    <ion-icon [src]="IMAGES.DELETE_BLUE"></ion-icon>
+                  </ion-button>
+                  <ion-button fill="default" class="action-btn">
+                    <ion-icon
+                      src="assets/{{
+                        message.flagType === 'fill' ? 'flag-fill' : 'flag-blue'
+                      }}.svg"
+                    ></ion-icon>
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </ion-col>
+    <ion-col size="auto" class="ion-no-padding">
+      <div class="messaging-body">
+        <div class="inbox-header">
+          @if (isNew) {
+            <ion-row class="ion-align-items-baseline">
+              <ion-col size="3" class="custom-col">
+                <h4 class="text">{{ CONST.TO }}:</h4>
+                <div
+                  class="scan-type-dropdown-container recipient-dropdown-container"
+                >
+                  <app-form-select
+                    [label]="''"
+                    [options]="recepientList"
+                    [placeholder]="CONST.RECIPIENT"
+                    [customClass]="'scan-type-dropdown'"
+                    [isSearchable]="true"
+                  >
+                  </app-form-select>
+                </div>
+              </ion-col>
+              <ion-col size="9" class="ion-text-end">
+                <ion-icon
+                  src="assets/flag-blue.svg"
+                  class="flag-icon"
+                ></ion-icon>
+              </ion-col>
+            </ion-row>
+            <ion-row class="ion-align-items-baseline">
+              <ion-col size="12" class="custom-col">
+                <h4 class="text">{{ CONST.SUBJECT }}:</h4>
+                <div class="subject-custom-input">
+                  <ion-input
+                    class="form-control"
+                    type="text"
+                    [placeholder]="CONST.ENTER_SUBJECT"
+                    id="subject"
+                    name="subject"
+                    [(ngModel)]="subject"
+                    maxlength="35"
+                  ></ion-input>
+                  <p class="text-counter">{{ subject?.length || 0 }}/35</p>
+                </div>
+              </ion-col>
+            </ion-row>
+          }
+          @if (selectedMessage) {
+            <div class="selected-msg">
+              <div class="left-content">
+                <h4 class="sub-heading">{{ selectedMessage.version }}</h4>
+                <div class="route-chip">
+                  <p class="text">{{ selectedMessage.route }}</p>
+                </div>
+                @if (selectedMessage.isWarning) {
+                  <ion-icon
+                    [src]="IMAGES.YIELD"
+                    class="warning-icon"
+                  ></ion-icon>
+                }
+                <div class="flag-icon-container">
+                  <ion-icon
+                    src="assets/{{
+                      selectedMessage.flagType === 'fill'
+                        ? 'flag-fill'
+                        : 'flag-blue'
+                    }}.svg"
+                    class="flag-icon"
+                  ></ion-icon>
+                </div>
+              </div>
+              <h3 class="subject-text">{{ selectedMessage.subject }}</h3>
+            </div>
+          }
+        </div>
+        <div
+          class="inbox-body"
+          [ngClass]="{ 'selected-msg-inbox-body': selectedMessage }"
+        >
+          @if (selectedMessage) {
+            <div class="sender-row">
+              <p class="name">X234FH</p>
+              <p class="date-time">Friday 12:45pm</p>
+            </div>
+            <p class="message-desc">
+              {{ selectedMessage.message }}
+            </p>
+          }
+          @if (createNewMessage) {
+            <div class="sender-row">
+              <p class="name">X234FH</p>
+              <p class="date-time">
+                {{ createNewMessage.time | date: "EEEE h:mm a" }}
+              </p>
+            </div>
+            <p class="message-desc">
+              {{ createNewMessage.message }}
+            </p>
+          }
+        </div>
+        <div class="inbox-footer">
+          <div class="message-box">
+            <ion-textarea
+              [placeholder]="CONST.TYPE_MESSAGE"
+              class="text-area"
+              [(ngModel)]="messageText"
+            ></ion-textarea>
+            <ion-item lines="none" class="custom-item">
+              <ion-checkbox
+                [(ngModel)]="isResponseRequired"
+                class="checkbox"
+              ></ion-checkbox>
+              <ion-label class="checkbox-label">{{ CONST.RESPONSE }}</ion-label>
+              <ion-button
+                class="send-btn"
+                [disabled]="messageText.length === 0"
+                (click)="sendMessage()"
+              >
+                <ion-icon src="assets/send!.svg" class="btn-icon"></ion-icon>
+              </ion-button>
+            </ion-item>
+          </div>
+          <p class="message-text-counter">{{ messageText.length }}/500</p>
+        </div>
+      </div>
+    </ion-col>
+  </ion-row>
+</div>

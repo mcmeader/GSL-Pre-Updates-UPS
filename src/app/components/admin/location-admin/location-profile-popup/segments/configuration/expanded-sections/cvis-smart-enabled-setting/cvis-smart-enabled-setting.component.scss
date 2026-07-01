@@ -1,0 +1,36 @@
+.radio-group {
+  padding-top: 1rem;
+  margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
+  margin-inline-start: 0.5rem;
+
+  .radio-btn {
+    --color-checked: #2196f3;
+    --background: transparent;
+    --padding-start: 0;
+    --min-height: 20px;
+    --background-focused: transparent;
+    --background-hover: transparent;
+    width: 100%;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  ::ng-deep {
+    .radio-group-wrapper {
+      display: inline-flex;
+      gap: 12px;
+    }
+  }
+}
+
+.dropdown-container {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+
+  .dropdown {
+    width: 10vw;
+    margin-right: 2rem;
+  }
+}

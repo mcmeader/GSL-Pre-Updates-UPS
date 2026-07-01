@@ -1,13 +1,17 @@
 .th-text {
   display: flex;
+  align-items: center;
   justify-content: left;
   padding-left: 1rem;
+  background-color: #e4e4e4;
+  border: 1px solid #9b9b9b;
+  border-left: none;
+  white-space: nowrap;
+  font-size: 12px;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0em;
-  text-align: center;
+  height: 1.875rem;
+  flex-wrap: wrap;
+  font-weight: 500;
 
   &.alt-background {
     font-style: normal !important;
@@ -24,15 +28,19 @@
 }
 
 .search-wrapper {
+  height: 70px;
+  margin-left: 16px;
+  margin-right: auto;
+  align-items: center;
   display: flex;
-  justify-content: center;
-  padding-right: 0.5rem;
+  font-size: 14px;
 
   & .search-header-labels {
+    display: flex;
+    align-items: center;
     margin-top: 3px;
     height: 56px;
     font-family: Roboto, "Helvetica Neue", sans-serif;
-    position: relative;
     .input {
       border-radius: 3px;
       height: 2.5rem;
@@ -51,7 +59,7 @@
       cursor: pointer;
       position: absolute;
       width: 2rem;
-      top: 63px;
+      left: 9.5rem;
       margin-left: 1rem;
       font-size: 20px;
       z-index: 2;

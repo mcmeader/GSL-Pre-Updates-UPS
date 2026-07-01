@@ -17,8 +17,9 @@
             [regexType]="CHARS.ALPHABET_NUMBER_NO_SPACE"
             [required]="true"
             [control]="IDS.EMPLOYEE_ID"
-            [placeholderText]="CONST.PLACEHOLDER.EMPLOYEE_ID"
             [autoCapitalizeCharacters]="true"
+            [placeholderText]="CONST.PLACEHOLDER.EMPLOYEE_ID"
+            (ionBlur)="trim(IDS.EMPLOYEE_ID)"
             (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
           ></app-form-text-field>
         </ion-col>
@@ -101,24 +102,38 @@
             [options]="roleOptions"
             [formControlName]="IDS.USER_ROLE"
             [required]="!userProfileForm.get(IDS.USER_ROLE)?.disabled"
-            [isDisabled]="isUserRoleDisabled"
             [hasAltHeight]="true"
+            [isDisabled]="!isUserRoleActive"
+            [dropdownPosition]="DropdownPosition.TOP"
+            [isSearchable]="false"
           ></app-form-select>
         </ion-col>
       </ion-row>
 
       <!-- Third Row -->
       <ion-row class="wrapper">
+        <!-- Handheld Supervisor -->
+        <ion-col size="3">
+          <app-form-select
+            [label]="CONST.LABELS.HH_SUPERVISOR"
+            [options]="USER_OPTIONS"
+            [formControlName]="IDS.HH_SUPERVISOR"
+            [isDisabled]="!canEditHandheldSupervisor"
+            [isSearchable]="false"
+            [required]="false"
+          ></app-form-select>
+        </ion-col>
+
         <!-- Group-->
         <ion-col size="3">
           <app-form-select
             [label]="CONST.LABELS.GROUP"
             [options]="locationGroups"
             [formControlName]="IDS.GROUP"
+            [isDisabled]="!canEditLocationGroup"
             [required]="true"
             [hasAltHeight]="true"
             [dropdownPosition]="DropdownPosition.TOP"
-            [isDisabled]="canEditGroup"
             (update)="updateLinkedSites()"
           ></app-form-select>
         </ion-col>
@@ -130,19 +145,7 @@
             [options]="linkedSites"
             [formControlName]="IDS.LOCATION"
             [required]="true"
-            [hasAltHeight]="true"
-            [isDisabled]="canEditLocation"
-            [dropdownPosition]="DropdownPosition.TOP"
-          ></app-form-select>
-        </ion-col>
-
-        <!-- Language -->
-        <ion-col size="3">
-          <app-form-select
-            [label]="CONST.LABELS.LANGUAGE"
-            [options]="LANGS"
-            [formControlName]="IDS.LANGUAGE"
-            [required]="true"
+            [isDisabled]="!canEditLocation"
             [hasAltHeight]="true"
             [dropdownPosition]="DropdownPosition.TOP"
           ></app-form-select>
@@ -154,9 +157,11 @@
             [label]="CONST.LABELS.ACTIVE"
             [options]="USER_OPTIONS"
             [formControlName]="IDS.ACTIVE"
+            [isDisabled]="!canEditUserActive"
             [required]="true"
             [hasAltHeight]="true"
             [hasSmallSelect]="true"
+            [isSearchable]="false"
           ></app-form-select>
         </ion-col>
       </ion-row>
@@ -224,6 +229,42 @@
 
       <!-- Row 3-->
       <ion-row class="wrapper">
+        <!-- HH_Supervisor -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.HH_SUPERVISOR }}</div>
+          <div class="profile-values">
+            @switch (userProfileForm.get(IDS.HH_SUPERVISOR)?.value) {
+              @case (IMAGE_OPTIONS.ACTIVE) {
+                <div class="option">
+                  <img
+                    class="select-icons active-icon"
+                    [src]="IMAGES.ACTIVE"
+                    alt="active"
+                  />
+                </div>
+              }
+              @case (IMAGE_OPTIONS.DEACTIVATED) {
+                <div class="option">
+                  <img
+                    class="select-icons deactivated-icon"
+                    [src]="IMAGES.CANCEL"
+                    alt="cancel"
+                  />
+                </div>
+              }
+              @default {
+                <div class="option">
+                  <img
+                    class="select-icons deactivated-icon"
+                    [src]="IMAGES.CANCEL"
+                    alt="cancel"
+                  />
+                </div>
+              }
+            }
+          </div>
+        </ion-col>
+
         <!-- Group -->
         <ion-col size="3">
           <div class="profile-headers">{{ CONST.LABELS.GROUP }}</div>
@@ -237,14 +278,6 @@
           <div class="profile-headers">{{ CONST.LABELS.LOCATION }}</div>
           <div class="profile-values">
             {{ userProfileForm.get(IDS.LOCATION)?.value }}
-          </div>
-        </ion-col>
-
-        <!-- Language -->
-        <ion-col size="3">
-          <div class="profile-headers">{{ CONST.LABELS.LANGUAGE }}</div>
-          <div class="profile-values">
-            {{ viewLanguage }}
           </div>
         </ion-col>
 

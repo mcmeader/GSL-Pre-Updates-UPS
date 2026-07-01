@@ -1,4 +1,6 @@
 .form-group {
+  display: flex;
+  flex-direction: column;
   width: max-content;
 
   & label {
@@ -36,12 +38,56 @@
   }
 }
 
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.custom-tooltip {
+  visibility: hidden;
+  background-color: #888888;
+  color: #fff;
+  text-align: center;
+  padding: 4px;
+  border-radius: 4px;
+  position: absolute;
+  z-index: 1000;
+  top: -3px;
+  left: 100%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.tooltip-wrapper:hover .custom-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.label-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 0.25rem;
+
+  .icon {
+    height: 20px;
+    width: 20px;
+    margin-left: 1rem;
+  }
+}
+
 ::ng-deep {
   .ng-dropdown-panel {
     min-width: max-content !important;
+    min-height: 40px !important;
 
     .ng-dropdown-panel-items {
       min-width: max-content !important;
+      min-height: 40px !important;
     }
   }
 
@@ -159,44 +205,6 @@
       .ng-select-container {
         min-width: 7.5rem !important;
         max-width: max-content !important;
-      }
-    }
-  }
-}
-
-@media (max-width: 932px) {
-  .form-group.report-select {
-    width: 100%;
-  }
-
-  ::ng-deep {
-    .report-select {
-      width: 100% !important;
-
-      .custom-select {
-        width: 100% !important;
-        min-width: 0 !important;
-      }
-
-      .ng-select-container {
-        width: 100% !important;
-      }
-    }
-  }
-
-  .scan-type-dropdown.report-select {
-    width: 100%;
-
-    ::ng-deep {
-      .custom-select {
-        width: 100% !important;
-        min-width: 0 !important;
-
-        .ng-select-container {
-          width: 100% !important;
-          min-width: 0 !important;
-          max-width: 100% !important;
-        }
       }
     }
   }

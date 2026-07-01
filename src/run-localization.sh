@@ -1,16 +1,15 @@
 #!/bin/bash
-rm -r src/backup-translations
-rm -r src/locale-excel
-cp -r src/locale src/backup-translations
-rm -r src/locale
 ng extract-i18n --format=json
+rm -r src/old-locale
+rm -r src/backup-translations
+mv src/locale src/old-locale
+cp -r src/old-locale src/backup-translations
 mkdir src/locale
 mv messages.json src/locale
-cp src/locale/messages.json src/locale/messages.zh.json
+cp src/locale/messages.json src/locale/messages.ch.json
 cp src/locale/messages.json src/locale/messages.fr.json
-cp src/locale/messages.json src/locale/messages.de.json
-cp src/locale/messages.json src/locale/messages.es.json
-cp src/locale/messages.json src/locale/messages.tr.json
-mkdir src/locale-excel
-node src/localization-scripts/compiled-scripts/format-localization-files.js
-npx prettier --write src/locale
+cp src/locale/messages.json src/locale/messages.ge.json
+cp src/locale/messages.json src/locale/messages.sp.json
+cp src/locale/messages.json src/locale/messages.tu.json
+node src/localization-formatter.mjs
+rm -r src/old-locale

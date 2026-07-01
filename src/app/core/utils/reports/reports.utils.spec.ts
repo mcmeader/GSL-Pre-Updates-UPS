@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
 import { CommonUtils } from '../common/common.utils';
 import { ReportsUtils } from './reports.utils';
@@ -17,9 +16,6 @@ describe('ReportsUtils', () => {
             'exportExcel',
             'generatePdfFromHtml',
             'updateBannerType',
-            'updateLoadingModal',
-            'downloadCSV',
-            'lockUpdateLoadingModal',
           ]),
         },
       ],
@@ -31,13 +27,11 @@ describe('ReportsUtils', () => {
   it('should be created', () => {
     expect(reportUtils).toBeTruthy();
   });
-
   it('should export pdf report', () => {
     const mockHtml = `<p> Demo PDF </p>`;
     reportUtils.exportPdfReport(mockHtml, 'Test', 'Test');
     expect(commonUtilsSpy.generatePdfFromHtml).toHaveBeenCalled();
   });
-
   it('should export CSV report', () => {
     const customHeader = [
       ['', '', '', '', `${'Test report'}`, '', '', '', '', ''],
@@ -49,7 +43,7 @@ describe('ReportsUtils', () => {
       },
     ];
     const customFooter = [[], ['Printed Date']];
-    reportUtils.exportCSVReport(reportData, 'Test', customHeader, customFooter);
+    reportUtils.exportCSVReport(reportData, 'test', customFooter);
     expect(commonUtilsSpy.updateBannerType).toHaveBeenCalledWith(
       BANNER_TYPE.DOWNLOAD_SUCCESSFUL,
     );

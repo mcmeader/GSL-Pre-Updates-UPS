@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -20,7 +19,6 @@ describe('AddGroupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddGroupComponent],
-      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: MatDialogRef,
@@ -46,7 +44,6 @@ describe('AddGroupComponent', () => {
       ],
     }).compileComponents();
   });
-
   beforeEach(() => {
     fixture = TestBed.createComponent(AddGroupComponent);
     component = fixture.componentInstance;

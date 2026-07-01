@@ -1,6 +1,6 @@
 export interface GetAllAdls {
   response: {
-    adlOverview: AdlDetails[];
+    adlOverview: AdlAdmin[];
   };
 }
 
@@ -56,6 +56,11 @@ export interface AdlIndicators {
   indicator15: string;
 }
 
+export interface AdlAdmin {
+  loop: string;
+  adls: UapLocation[];
+}
+
 export interface Adl {
   id: string;
   name: string;
@@ -68,14 +73,11 @@ export interface GetAllUAPs {
 }
 
 export interface UapLocation {
-  code: string; // this prop is not needed by UapLocation, however because two column form couples typing for this with
-  // LocationGroup during data-sorting... it is needed so that 'code' can be referenced by the same sorting function
-  // and can be used the same way as the property 'name' which is shared by both.
   uapPublicId: string;
   name: string;
   insertTime?: Date;
   updateTime?: Date;
-  uapStatus: string | null;
+  uapStatus?: string;
   streetNumber?: string;
   streetPrefix?: string;
   streetName?: string;

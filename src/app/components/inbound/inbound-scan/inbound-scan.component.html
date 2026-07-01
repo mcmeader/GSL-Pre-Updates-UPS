@@ -1,0 +1,95 @@
+<body class="inbound-scan">
+  <div class="inbound-scan-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <ion-col size="10">
+        <app-add-new-scan
+          [form]="form"
+          [hasFileUploadButton]="true"
+          [isPTN]="true"
+          [fileType]="PARSE_TYPE.TRACKINGNUMBER_ONLY"
+          (emitSubmit)="addInboundScan($event)"
+          (emitFileUpload)="addInboundScan($event)"
+        ></app-add-new-scan>
+      </ion-col>
+    </ion-row>
+    <div
+      class="inbound-scan-table-container"
+      [ngStyle]="{ opacity: !tableData().length ? 0 : 1 }"
+    >
+      <app-table
+        [maxHeight]="33"
+        [displayedColumns]="displayedColumns"
+        [columns]="COLUMN_CONFIG"
+        [data]="tableData()"
+        [customHeader]="customHeader"
+        [customColumn]="customColumn"
+        [dropdownColumnFields]="['sortCode']"
+        [dateColumnField]="'sortDate'"
+        [groupDataRows]="groupDataRows"
+        [groupFieldName]="'trackingNumber'"
+        #childTable
+      >
+      </app-table>
+      <!-- Table Custom Header -->
+      <ng-template
+        #customHeader
+        let-columnConfig="columnConfig"
+        let-index="index"
+      >
+        @switch (columnConfig?.key) {
+          @case (ColumnIds.TRACKING_NUMBER) {
+            <app-table-search-component
+              [columnName]="ColumnText.TRACKING_NUMBER"
+              [control]="trackingNumberData.formControl"
+              [maxLength]="18"
+              (emitSearch)="search()"
+            ></app-table-search-component>
+          }
+          @case (ColumnIds.SORT_DATE) {
+            <ion-row class="th-text mb-8">{{ ColumnText.SORT_DATE }} </ion-row>
+            <div class="date-picker-container">
+              <app-form-date-picker
+                [icon]="SRC.CALENDAR"
+                [formControl]="sortDate.formControl"
+                (valueChange)="search()"
+              ></app-form-date-picker>
+            </div>
+          }
+          @case (ColumnIds.SORT_CODE) {
+            <app-table-header-dropdown
+              [columnText]="ColumnText.SORT_CODE"
+              [searchResults]="sortCodeOption"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[0]"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+              "
+              (checkboxesUpdated)="onStatusChangeForDropdowns($event, sortCode)"
+              [popoverStyle]="{ maxWidth: 100, offsetX: -65 }"
+            >
+            </app-table-header-dropdown>
+          }
+        }
+      </ng-template>
+      <!-- Table Custom Body -->
+      <ng-template
+        #customColumn
+        let-columnItem="columnItem"
+        let-columnConfig="columnConfig"
+        let-index="index"
+      >
+        @switch (columnConfig?.key) {
+          @case (ColumnIds.TRACKING_NUMBER) {
+            <app-table-tracking-number-cell
+              [trackingNumber]="columnItem.trackingNumber"
+            ></app-table-tracking-number-cell>
+          }
+          @case (ColumnIds.SORT_DATE) {
+            <span>{{ columnItem.sortDate | date: "MMMM dd, yyyy" }}</span>
+          }
+        }
+      </ng-template>
+    </div>
+  </div>
+</body>

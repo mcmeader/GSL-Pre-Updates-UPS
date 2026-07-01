@@ -32,34 +32,26 @@
           <ion-item
             class="custom-input-item"
             [ngClass]="{ 'focus-border': activeTextBox === 'code' }"
-            lines="none"
+            [lines]="'none'"
           >
             <ion-input
               #input
               class="input-control"
               [(ngModel)]="location.code"
-              maxlength="10"
               (ionFocus)="activeTextBox = 'code'"
               (ionBlur)="activeTextBox = ''"
-              (ngModelChange)="onCodeChange($event)"
               (keypress)="preventSpecialCharacters($event)"
-              [clearInput]="false"
+              (ngModelChange)="onCodeChange($event)"
             ></ion-input>
-            @if (location?.code) {
-              <ion-button
-                slot="end"
-                fill="clear"
-                class="clear-btn"
-                (click)="clearText('code', i); $event.stopPropagation()"
-                (keydown.enter)="clearText('code', i)"
-                aria-label="Clear code"
-              >
-                <img
-                  class="clear-search-text-icons"
-                  alt=""
-                  [src]="IMAGES.CLEAR"
-                />
-              </ion-button>
+            @if (activeTextBox === "code") {
+              <img
+                #img
+                class="clear-search-text-icons"
+                alt="cancel"
+                [src]="IMAGES.CLEAR"
+                onkeypress="clearText('code', i)"
+                (click)="clearText('code', i)"
+              />
             }
           </ion-item>
         </td>
@@ -90,7 +82,6 @@
               (ionBlur)="activeTextBox = ''"
               (keypress)="preventSpecialCharacters($event)"
               (ngModelChange)="onNameChange($event)"
-              [clearInput]="false"
               (keypress)="
                 commonUtils.preventSpecialCharacters(
                   $event,
@@ -98,30 +89,23 @@
                 )
               "
             ></ion-input>
-            @if (location?.name) {
-              <ion-button
-                slot="end"
-                fill="clear"
-                class="clear-btn"
-                (click)="clearText('name', i); $event.stopPropagation()"
-                (keydown.enter)="clearText('name', i)"
-                aria-label="Clear description"
-              >
-                <img
-                  class="clear-search-text-icons"
-                  alt=""
-                  [src]="IMAGES.CLEAR"
-                />
-              </ion-button>
+            @if (activeTextBox === "name") {
+              <img
+                #img
+                class="clear-search-text-icons"
+                alt="cancel"
+                [src]="IMAGES.CLEAR"
+                (click)="clearText('name', i)"
+              />
             }
           </ion-item>
         </td>
       </ng-container>
 
       <!-- Number of Sites. -->
-      <ng-container matColumnDef="numberOfSites">
+      <ng-container matColumnDef="siteCount">
         <th mat-header-cell *matHeaderCellDef id="noOfSites-headers">
-          <ion-row class="th-text"> {{ COLUMNTEXT.NUMBER_OF_SITES }}</ion-row>
+          <ion-row class="th-text"> {{ COLUMNTEXT.SITE_COUNT }}</ion-row>
         </th>
 
         <td
@@ -130,7 +114,7 @@
           headers="noOfSites-headers"
           class="padding-left"
         >
-          {{ location?.numberOfSites }}
+          {{ location?.siteCount }}
         </td>
       </ng-container>
 
@@ -145,40 +129,38 @@
           headers="action-headers"
           class="action-btn-container"
         >
-          <!-- SAVE -->
           <ion-button
             class="btn"
             fill="clear"
             expand="full"
-            [disabled]="!isTextChanged || isUndoing"
+            [disabled]="!isTextChanged"
             (click)="save(location)"
           >
             <ion-icon
               class="icon"
               slot="icon-only"
               [src]="
-                !isTextChanged || isUndoing
-                  ? IMAGES.CHECK_CIRCLE_OUTLINE_GREY
-                  : IMAGES.CHECK_CIRCLE_OUTLINE
+                isTextChanged
+                  ? IMAGES.CHECK_CIRCLE_OUTLINE
+                  : IMAGES.CHECK_CIRCLE_OUTLINE_GREY
               "
             ></ion-icon>
           </ion-button>
 
-          <!-- UNDO -->
           <ion-button
             class="btn"
             fill="clear"
             expand="full"
-            [disabled]="!isTextChanged || isUndoing"
-            (click)="undo()"
+            [disabled]="!isTextChanged"
+            (click)="refresh()"
           >
             <ion-icon
               class="icon"
               slot="icon-only"
               [src]="
-                !isTextChanged || isUndoing
-                  ? IMAGES.REFRESH_OUTLINE_GREY
-                  : IMAGES.REFRESH_OUTLINE
+                isTextChanged
+                  ? IMAGES.REFRESH_OUTLINE
+                  : IMAGES.REFRESH_OUTLINE_GREY
               "
             ></ion-icon>
           </ion-button>
@@ -236,7 +218,7 @@
             [control]="sitesData.formControl"
             [maxLength]="20"
             [placeholder]="CONSTANTS.SEARCH_SITES_PLACEHOLDER"
-            [allowedSpecialChars]="SpecialCharacters.ALPHABET_NUMBER_NO_SPACE"
+            [allowedSpecialChars]="SpecialCharacters.NO_SPACE"
             (emitSearch)="search()"
           ></app-table-search-component>
         </th>

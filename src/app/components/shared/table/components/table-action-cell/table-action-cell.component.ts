@@ -1,11 +1,13 @@
+import { NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IonIcon } from '@ionic/angular/standalone';
 import { IMAGE_SRC } from '../../../shared-constants';
 
 @Component({
   selector: 'app-table-action-cell',
+  imports: [IonIcon, NgClass],
   templateUrl: './table-action-cell.component.html',
   styleUrls: ['./table-action-cell.component.scss'],
-  standalone: false,
 })
 export class TableActionCellComponent {
   @Input() data!: unknown;

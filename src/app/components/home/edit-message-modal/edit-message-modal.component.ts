@@ -22,16 +22,16 @@ import { finalize } from 'rxjs';
 import {
   HomeMessage,
   MESSAGE_TYPE,
-  MessageForm,
-  MessageModalInput,
 } from 'src/app/core/models/home/message.model';
 import { HomeMessageService } from 'src/app/core/services/home/home-message.service';
+import { DatePickerComponent } from '../../shared/form/components/date-picker/date-picker.component';
+import { FormSelectComponent } from '../../shared/form/components/form-select/form-select.component';
+import { FormTimePickerComponent } from '../../shared/form/components/form-time-picker/form-time-picker.component';
+import { ModalFrameComponent } from '../../shared/modal/components/modal-frame/modal-frame.component';
 import { BUTTON_TYPES } from '../../shared/modal/components/modal-frame/modal-frame.constants';
 import { SharedModule } from '../../shared/shared.module';
-import {
-  DISPLAY_OPTIONS,
-  EDIT_MESSAGE_CONSTS,
-} from './edit-message-modal.constants';
+import { CONSTS, DISPLAY_OPTIONS } from './edit-message-modal.constants';
+import { MessageForm, MessageModalInput } from './edit-message-modal.model';
 
 @Component({
   selector: 'app-edit-message-modal',
@@ -41,7 +41,11 @@ import {
     FormsModule,
     IonRow,
     IonCol,
+    FormSelectComponent,
+    ModalFrameComponent,
     ReactiveFormsModule,
+    FormTimePickerComponent,
+    DatePickerComponent,
     SharedModule,
   ],
   templateUrl: './edit-message-modal.component.html',
@@ -54,7 +58,7 @@ export class EditMessageModalComponent implements OnInit, OnDestroy {
   private homeService = inject(HomeMessageService);
 
   readonly DISPLAY_OPTIONS = DISPLAY_OPTIONS;
-  readonly CONSTS = EDIT_MESSAGE_CONSTS;
+  readonly CONSTS = CONSTS;
   readonly BUTTON_TYPES = BUTTON_TYPES;
 
   headerEditor!: Editor;
@@ -103,11 +107,9 @@ export class EditMessageModalComponent implements OnInit, OnDestroy {
       endDate: new FormControl(end ?? new Date(), { nonNullable: true }),
       startTime: new FormControl(`${start.getHours()}:${start.getMinutes()}`, {
         nonNullable: true,
-        validators: [Validators.minLength(5)],
       }),
       endTime: new FormControl(`${end.getHours()}:${end.getMinutes()}`, {
         nonNullable: true,
-        validators: [Validators.minLength(5)],
       }),
     });
   }

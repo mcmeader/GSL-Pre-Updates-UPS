@@ -1,56 +1,47 @@
 export interface LocationErrorReports {
   response: {
-    locationError: LocationError[];
+    errorReports: LocationError[];
   };
 }
 
 export interface LocationError {
-  timeStamp: Date;
+  timestamp: string;
   location: string;
-  loop: string;
   errorMessage: string;
   deviceName: string;
   trackNo: string;
-  scanCode: string;
+  sealNum: string;
+  uldNum: string;
+  loadId: string;
+  mvmtNum: string;
+  sortdate: string;
+  parentSealNumber: string;
+  parentUldNumber: string;
+  parentLoadId: string;
+  parentMvmtNum: string;
+  parentSortDate: string;
 }
 
 export interface GroupErrorReports {
   response: {
-    groupError: GroupError[];
+    errorReports: GroupError[];
   };
 }
 
-export interface GroupErrorReportRequest {
-  locationCode: string;
-  groupCode: string;
-  fromDate: string;
-  toDate: string;
-}
-
-export interface LocationErrorReportRequest {
-  locationCode: string;
-  fromDate: string;
-  toDate: string;
-}
-
-export interface GroupErrorReportResponse {
+export interface GroupError {
   timestamp: string;
   location: string;
-  loop: string;
   errorMessage: string;
   deviceName: string;
   trackNo: string;
-  scanCode: string;
-}
-
-export interface GroupError {
-  trackNo: string;
-  scanCode: string;
-  groupId: string | null;
-  timestamp: Date | null;
-  logTimeStampDate: Date | null;
-  location: string;
-  loop: string;
-  errorMessage: string;
-  deviceName: string;
+  sealNum: string;
+  uldNum: string;
+  loadId: string;
+  mvmtNum: string;
+  sortdate: string;
+  parentSealNumber: string;
+  parentUldNumber: string;
+  parentLoadId: string;
+  parentMvmtNum: string;
+  parentSortDate: string;
 }

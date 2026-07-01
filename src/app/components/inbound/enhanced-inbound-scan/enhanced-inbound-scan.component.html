@@ -1,0 +1,59 @@
+<body class="enhanced-inbound-scan">
+  <div class="enhanced-inbound-scan-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <ion-col size="10">
+        <app-add-new-scan
+          [form]="form"
+          [hasFileUpload]="false"
+          [hasSingleTrackingNumber]="true"
+          [fileType]="PARSE_TYPE.TRACKINGNUMBER_ONLY"
+          (emitSubmit)="submit($event)"
+        ></app-add-new-scan>
+      </ion-col>
+
+      @if (hasSubmitted) {
+        <div class="enhanced-inbound-scan-table-container">
+          <app-table
+            [displayedColumns]="displayedColumns"
+            [columns]="COLUMN_CONFIG"
+            [data]="tableData"
+            [customColumn]="customColumn"
+            [groupDataRows]="groupDataRows"
+            [groupFieldName]="'trackingNumber'"
+            #childTable
+          >
+          </app-table>
+
+          <!-- Table Custom Body -->
+          <ng-template
+            #customColumn
+            let-columnItem="columnItem"
+            let-columnConfig="columnConfig"
+            let-index="index"
+          >
+            @if (columnConfig?.key === ColumnIds.ACTION) {
+              <ion-button
+                fill="clear"
+                class="completed-btn"
+                [disabled]="
+                  !!columnItem?.completed ||
+                  (!columnItem?.showButton &&
+                    !columnItem?.trackingNumUpdateReq &&
+                    !columnItem?.flexTestRequired)
+                "
+                (click)="handlePopup(columnItem)"
+              >
+                {{ CONST.COMPLETED }}
+                <ion-icon
+                  [src]="SRC.CHEVRON_RIGHT_ALT"
+                  class="btn-icon"
+                ></ion-icon>
+              </ion-button>
+            }
+          </ng-template>
+        </div>
+      }
+    </ion-row>
+  </div>
+</body>

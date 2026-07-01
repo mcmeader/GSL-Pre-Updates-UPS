@@ -10,16 +10,6 @@
       />
     }
   </ion-row>
-  @if (showErrorBanner()) {
-    <ion-row class="error-row">
-      <ion-col size="12">
-        <app-modal-error-banner
-          [bannerType]="errorBannerType"
-          (emitExit)="showErrorBanner.set(false)"
-        ></app-modal-error-banner>
-      </ion-col>
-    </ion-row>
-  }
   <ng-content></ng-content>
   @if (showFooter) {
     <ion-row class="footer-row">
@@ -62,9 +52,9 @@
         <ion-col size="6"></ion-col>
       }
       @if (rightButton.type !== BUTTON_TYPE.NONE) {
+        <ion-col size="auto">
           @switch (rightButton.type) {
             @case (BUTTON_TYPE.ICON_TEXT_BUTTON) {
-              <ion-col size="auto">
               <ion-button
                 class="submit-button"
                 [ngClass]="{ 'is-disabled': rightButton.disable }"
@@ -78,25 +68,20 @@
                 ></ion-icon>
                 <span slot="end" class="btn-text">{{ rightButton.text }}</span>
               </ion-button>
-              </ion-col>
             }
             @case (BUTTON_TYPE.TEXT_BUTTON) {
-              <ion-col size="auto">
               <ion-button
                 class="submit-button"
                 [ngClass]="{ 'is-disabled': rightButton.disable }"
                 [disabled]="rightButton.disable"
                 (click)="clickRight()"
               >
-                <span slot="start" class="btn-text">{{
-                  rightButton.text
-                }}</span>
+                <span slot="start" class="btn-text">
+                  {{ rightButton.text }}
+                </span>
               </ion-button>
-              </ion-col>
             }
             @case (BUTTON_TYPE.ICON_BUTTON) {
-              
-        <ion-col size="auto">
               <ion-button
                 class="submit-button"
                 [ngClass]="{ 'is-disabled': rightButton.disable }"
@@ -109,11 +94,8 @@
                   [src]="IMAGES.CHECK_OUTLINE"
                 ></ion-icon>
               </ion-button>
-              
-        </ion-col>
             }
             @case (BUTTON_TYPE.REPORT_BUTTON) {
-              <ion-col size="12" class="report-button-col">
               <ion-button
                 class="submit-button submit-reports"
                 [ngClass]="{ 'is-disabled': rightButton.disable }"
@@ -127,9 +109,9 @@
                 ></ion-icon>
                 {{ CONSTS.REPORTS_BUTTON_TEXT }}
               </ion-button>
-              </ion-col>
             }
           }
+        </ion-col>
       } @else {
         <ion-col size="6"></ion-col>
       }

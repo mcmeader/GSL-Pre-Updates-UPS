@@ -24,8 +24,8 @@
 
     <!-- Header and Body Text -->
     <ion-col [size]="canSeeButtons() ? 10 : 11">
-      <div class="header-text"></div>
-      <div class="body-text"></div>
+      <div class="header-text" [innerHtml]="this.messageInput().header"></div>
+      <div class="body-text" [innerHtml]="this.messageInput().body"></div>
     </ion-col>
 
     @if (canSeeButtons()) {

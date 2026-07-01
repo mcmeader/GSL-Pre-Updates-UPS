@@ -3,21 +3,52 @@
   max-width: -moz-available;
 
   .location-admin-table-container {
-    margin: 1.5rem 2.5rem;
-    border: 1px solid #979797;
-    border-top: none;
-    height: 64vh;
+    margin: 1.5rem 2.5rem 1rem;
+    border-left: 1px solid #979797;
+    border-right: 1px solid #979797;
+    border-bottom: 1px solid #979797;
+    height: 60vh;
     overflow: auto;
 
     .location-admin-table {
+      max-height: calc(90vh - 130px);
+
       .left-data-column {
         text-align: left !important;
-        padding-left: 0.75rem !important;
+        padding-left: 12px !important;
       }
 
       .right-data-column {
         text-align: right !important;
-        padding-right: 0.75rem !important;
+        padding-right: 12px !important;
+      }
+
+      #header {
+        width: 120px;
+      }
+
+      #small-header {
+        width: 95px;
+      }
+
+      .location-code-headers {
+        width: 154px;
+      }
+
+      .location-name-headers {
+        width: 256px;
+      }
+
+      .timezone-headers {
+        width: 247px;
+      }
+
+      .location-group-headers {
+        width: 272px;
+      }
+
+      .actions-headers {
+        width: 139px;
       }
 
       .th-text {
@@ -25,8 +56,9 @@
         align-items: center;
         justify-content: center;
         background-color: #e4e4e4;
-        border: 1px solid #9b9b9b;
-        border-left: none;
+        border-bottom: 1px solid #9b9b9b;
+        border-right: 1px solid #9b9b9b;
+        border-top: 1px solid #9b9b9b;
         font-size: 12px;
         font-family: Roboto, "Helvetica Neue", sans-serif;
         height: 30px;
@@ -37,7 +69,7 @@
         justify-content: left;
         align-items: center;
         min-height: 70px;
-        padding-left: 1rem;
+        padding-left: 16px;
       }
 
       .mat-mdc-row {
@@ -75,10 +107,22 @@
           margin: 16px auto 16px 22px;
         }
       }
+      td.timezone-column-data {
+        text-align: left !important;
+        padding-left: 34px !important;
+      }
 
       .no-data-row {
         width: 100%;
-        height: 57vh;
+      }
+      ::ng-deep {
+        .dropdown-container {
+          justify-content: left;
+          padding-left: 16px;
+        }
+        .no-results {
+          margin: 24px;
+        }
       }
     }
   }
@@ -86,7 +130,7 @@
 
 .admin-search-screen {
   //Overwrite the max table height so it fit on admin search screen
-  height: 61vh !important;
+  height: 67vh !important;
 }
 
 :host {
@@ -140,5 +184,5 @@
 
 .groups {
   max-width: 10vw;
-  word-break: break-all;
+  word-break: break-word;
 }

@@ -1,6 +1,8 @@
 .item {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
 
   .checkbox {
     width: 25px;

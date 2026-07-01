@@ -34,10 +34,10 @@ npm install karma@latest
 git add .
 git commit -m "update pt 6"
 
-# echo "updating ng-select"
-# npm install @ng-select/ng-select@latest
-# git add .
-# git commit -m "update pt 7"
+echo "updating ng-select"
+npm install @ng-select/ng-select@latest
+git add .
+git commit -m "update pt 7"
 
 echo "updating msal angular"
 npm install @azure/msal-angular@latest

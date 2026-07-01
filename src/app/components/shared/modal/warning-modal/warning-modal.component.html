@@ -3,11 +3,9 @@
   [hasHeaderCloseButton]="false"
   (emitExit)="onClose(buttonClick.ACCEPT)"
 >
-  <ion-grid class="warning-modal-container" [ngClass]="modalInput.extraClass">
+  <ion-grid class="warning-modal-container">
     <ion-row>
-      <ion-col class="body">
-        {{ modalInput.body }}
-      </ion-col>
+      <ion-col class="body" [innerHTML]="modalInput.body"> </ion-col>
     </ion-row>
     @if (modalInput.extraText) {
       <ion-row>
@@ -20,7 +18,10 @@
     <ion-row>
       <ion-col
         class="buttons"
-        [ngClass]="{ 'ion-justify-content-end': !hasRejectButton }"
+        [ngClass]="{
+          'ion-justify-content-end': !hasRejectButton,
+          'ion-justify-content-center': modalInput.hasOkButton,
+        }"
       >
         @if (hasRejectButton) {
           <ion-button

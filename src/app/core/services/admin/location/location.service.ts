@@ -1,9 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, filter, finalize, map, take } from 'rxjs/operators';
+import {
+  BehaviorSubject,
+  catchError,
+  filter,
+  finalize,
+  map,
+  Observable,
+  of,
+  take,
+} from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import { environment } from 'src/environments/environment';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { environment } from 'src/app/environments/environment';
 import {
   AddLocationGroupPayload,
   AddLocationGroupResponse,
@@ -19,8 +28,7 @@ import {
   PostLocationProfileResponse,
   UpdateLocationGroupPayload,
   UpdateLocationGroupResponse,
-} from '../../../models/admin';
-import { CommonUtils } from '../../../utils/common/common.utils';
+} from '../../../models/admin/location-admin.model';
 import { ErrorhandleService } from '../../error-handling/error-handle/errorhandle.service';
 
 @Injectable({
@@ -35,15 +43,10 @@ export class LocationService {
     private errorHandler: ErrorhandleService,
   ) {}
 
-  /*private subject for tracking current location
-   * used by the location drop-downs on the top-nav
-   *
-   * this will initially be set by app.component as the currently
-   * logged-in users location and group */
+  // private subject for tracking current location
   private currentLocationSubj$: BehaviorSubject<CurrentLocation> =
     new BehaviorSubject({
       groupCode: '',
-      location: null,
     } as CurrentLocation);
 
   getCurrentLocation$(): Observable<CurrentLocation> {
@@ -54,12 +57,7 @@ export class LocationService {
     this.currentLocationSubj$.next(newValue);
   }
 
-  /*private subject for tracking location profile changes
-   * used by the location profile pop-up to manage the state of
-   * the current profile being edited
-   *
-   * this will initially be set by app.component as an empty LocationProfile
-   */
+  // private subject for tracking location profile changes
   private currentProfileState$: BehaviorSubject<LocationProfile> =
     new BehaviorSubject({} as LocationProfile);
 
@@ -71,15 +69,35 @@ export class LocationService {
     this.currentProfileState$.next(newValue);
   }
 
+  // private subject for providing location groups
+  private locationGroups$: BehaviorSubject<LocationGroup[]> =
+    new BehaviorSubject([] as LocationGroup[]);
+
+  getLocationGroups$(): Observable<LocationGroup[]> {
+    return this.locationGroups$.asObservable();
+  }
+
+  setLocationGroups$(newValue: LocationGroup[]) {
+    this.locationGroups$.next(newValue);
+  }
+
+  // private subject for providing edited location value
+  private editedLocation$ = new BehaviorSubject<LocationProfile | null>(null);
+
+  getEditedLocation$(): Observable<LocationProfile | null> {
+    return this.editedLocation$.asObservable();
+  }
+
+  setEditedLocation$(newValue: LocationProfile) {
+    this.editedLocation$.next(newValue);
+  }
   /**
    *Get a list of all the available location groups
    *
    * @return {*}  {Observable<GetLocationGroups>}
    * @memberof LocationService
    */
-  getLocationGroups(
-    errorBanner = BANNER_TYPE.LOCATION_GROUPS_ERROR,
-  ): Observable<GetLocationGroups> {
+  getLocationGroups(): Observable<GetLocationGroups> {
     this.commonUtils.updateLoadingModal(true);
     return this.http.get<GetLocationGroups>(this.baseUrl.concat('')).pipe(
       take(1),
@@ -88,7 +106,7 @@ export class LocationService {
           error,
           error.status,
           'Location Service: Get LocationGroups',
-          errorBanner,
+          BANNER_TYPE.LOCATION_GROUPS_ERROR,
         ),
       ),
       finalize(() => {
@@ -116,11 +134,11 @@ export class LocationService {
         ),
       ),
       map((val) => {
-        const regex = /[a-zA-Z]/;
-        const filteredCountries = val?.response?.country?.filter((val) => {
-          return regex.test(val.isoCode) && val.isoCode.length === 2;
-        });
-        return { ...val, response: { country: filteredCountries } };
+        const regex = /^[a-zA-Z]+$/;
+        const newResponse = val.response.country.filter(
+          (val) => val.isoCode.length > 1 && regex.test(val.isoCode),
+        );
+        return { ...val, response: { country: newResponse } };
       }),
       finalize(() => {
         this.commonUtils.updateLoadingModal(false);
@@ -160,19 +178,18 @@ export class LocationService {
    * @memberof LocationService
    */
   getLocationsByGroup(
-    groupCode: string | null,
+    groupCode: number | null,
     isAdminSearch: boolean,
   ): Observable<GetLocationsByGroup> {
     this.commonUtils.updateLoadingModal(true);
     let obs$;
-
     if (groupCode === null && isAdminSearch) {
       obs$ = this.http.get<GetLocationsByGroup>(this.baseUrl.concat(''), {
         params: { isAdminSearch: isAdminSearch },
       });
     } else if (groupCode !== null && !isAdminSearch) {
       obs$ = this.http.get<GetLocationsByGroup>(this.baseUrl.concat(''), {
-        params: { locationGroup: groupCode },
+        params: { groupId: groupCode, isAdminSearch: false },
       });
     } else {
       obs$ = of();
@@ -197,30 +214,36 @@ export class LocationService {
   /**
    *Get a specific location based on the passed in location code
    *
-   * @param {string} locationCode
+   * @param {string} _locationCode
    * @return {*}  {Observable<GetLocationProfile>}
    * @memberof LocationService
    */
-  getLocationProfile(locationCode: string): Observable<GetLocationProfile> {
+  getLocationProfile(
+    locationCode: string | null,
+  ): Observable<GetLocationProfile> {
     this.commonUtils.updateLoadingModal(true);
-    return this.http
-      .get<GetLocationProfile>(this.baseUrl.concat(''), {
+    let observable$;
+    if (locationCode !== null) {
+      observable$ = this.http.get<GetLocationProfile>(this.baseUrl.concat(''), {
         params: { locationCode: locationCode },
-      })
-      .pipe(
-        take(1),
-        catchError((error) =>
-          this.errorHandler.handleError<GetLocationProfile>(
-            error,
-            error.status,
-            'Location Service: Get Location Profile',
-            BANNER_TYPE.LOCATION_PROFILE_ERROR,
-          ),
+      });
+    } else {
+      observable$ = this.http.get<GetLocationProfile>(this.baseUrl.concat(''));
+    }
+    return observable$.pipe(
+      take(1),
+      catchError((error) =>
+        this.errorHandler.handleError<GetLocationProfile>(
+          error,
+          error.status,
+          'Location Service: Get Location Profile',
+          BANNER_TYPE.LOCATION_PROFILE_ERROR,
         ),
-        finalize(() => {
-          this.commonUtils.updateLoadingModal(false);
-        }),
-      );
+      ),
+      finalize(() => {
+        this.commonUtils.updateLoadingModal(false);
+      }),
+    );
   }
 
   /**
@@ -238,7 +261,7 @@ export class LocationService {
     this.commonUtils.updateLoadingModal(true);
     return this.http
       .get<GetLinkedSitesByGroup>(this.baseUrl.concat(''), {
-        params: { locationGroup: locationGroup },
+        params: { groupCode: locationGroup },
       })
       .pipe(
         take(1),
@@ -268,20 +291,18 @@ export class LocationService {
    */
   addLocation(
     location: LocationProfile,
-    code: string,
   ): Observable<PostLocationProfileResponse> {
     this.commonUtils.updateLoadingModal(true);
     return this.http
-      .post<PostLocationProfileResponse>(this.baseUrl.concat(''), location, {
-        params: { locationCode: code },
-      })
+      .post<PostLocationProfileResponse>(this.baseUrl.concat(''), location)
       .pipe(
         take(1),
         catchError((error) =>
           this.errorHandler.handleError<PostLocationProfileResponse>(
             error,
-            error?.error?.code,
+            error.error.code,
             'Location Service: Add Location',
+            BANNER_TYPE.API_400_ERROR,
           ),
         ),
         finalize(() => {
@@ -304,7 +325,7 @@ export class LocationService {
   ): Observable<PostLocationProfileResponse> {
     this.commonUtils.updateLoadingModal(true);
     return this.http
-      .put<PostLocationProfileResponse>(this.baseUrl.concat(''), location, {
+      .post<PostLocationProfileResponse>(this.baseUrl.concat(''), location, {
         params: { locationCode: code },
       })
       .pipe(
@@ -350,6 +371,7 @@ export class LocationService {
             error,
             error.status,
             'Location Service: Update Location Group',
+            BANNER_TYPE.API_400_ERROR,
           ),
         ),
         finalize(() => {
@@ -377,6 +399,7 @@ export class LocationService {
             error,
             error.status,
             'Location Service: Add Location Group',
+            BANNER_TYPE.API_400_ERROR,
           ),
         ),
         finalize(() => {
@@ -406,6 +429,7 @@ export class LocationService {
             error,
             error.status,
             'Location Service: Delete Location Group',
+            BANNER_TYPE.API_400_ERROR,
           ),
         ),
         finalize(() => {

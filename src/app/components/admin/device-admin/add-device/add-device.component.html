@@ -20,24 +20,6 @@
           ></app-form-text-field>
         </ion-col>
 
-        <!-- Driver ID -->
-        <ion-col size="3">
-          <app-form-text-field
-            [labelText]="CONSTS.LABEL.DRIVER_ID"
-            [maxLength]="10"
-            [minLength]="7"
-            [form]="deviceForm"
-            [regexType]="REGEX.ALPHABET_NUMBER_NO_SPACE"
-            [control]="IDS.DRIVER_ID"
-            [placeholderText]="CONSTS.PLACEHOLDER.DRIVER_ID"
-            [hasTooltip]="true"
-            [tooltipText]="CONSTS.DRIVER_ID_TOOLTIP_TEXT"
-            [autoCapitalizeCharacters]="true"
-            (ionBlur)="trim(IDS.DRIVER_ID)"
-            (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
-          ></app-form-text-field>
-        </ion-col>
-
         <!-- Email -->
         <ion-col size="5">
           <app-form-text-field
@@ -52,9 +34,7 @@
             (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
           ></app-form-text-field>
         </ion-col>
-      </ion-row>
 
-      <ion-row>
         <!-- Last Name-->
         <ion-col size="3">
           <app-form-text-field
@@ -71,7 +51,9 @@
             "
           ></app-form-text-field>
         </ion-col>
+      </ion-row>
 
+      <ion-row>
         <!-- First Name-->
         <ion-col size="3">
           <app-form-text-field

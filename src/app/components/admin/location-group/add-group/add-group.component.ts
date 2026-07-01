@@ -1,9 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
-import { take } from 'rxjs';
+import { take, tap } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
 import { BUTTON_TYPES } from 'src/app/components/shared/modal/components/modal-frame/modal-frame.constants';
+import { SpecialCharacters } from 'src/app/core/enums';
 import { LocationService } from 'src/app/core/services/admin/location/location.service';
 import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { DISPLAY_TEXT } from '../add-group/add-group.constants';
@@ -15,15 +16,18 @@ import { DISPLAY_TEXT } from '../add-group/add-group.constants';
   standalone: false,
 })
 export class AddGroupComponent implements OnInit {
-  private dialogRef = inject(MatDialogRef<AddGroupComponent>);
-  private fb = inject(FormBuilder);
-  private locationService = inject(LocationService);
-  private commonUtils = inject(CommonUtils);
-
   readonly CONSTANTS = DISPLAY_TEXT;
   readonly BUTTON_TYPES = BUTTON_TYPES;
+  readonly REGEX = SpecialCharacters.ALPHABET_NUMBER;
 
   groupForm!: FormGroup;
+
+  constructor(
+    private dialogRef: MatDialogRef<AddGroupComponent>,
+    private fb: FormBuilder,
+    private locationService: LocationService,
+    private commonUtils: CommonUtils,
+  ) {}
 
   ngOnInit(): void {
     this.groupForm = this.fb.group({
@@ -38,6 +42,10 @@ export class AddGroupComponent implements OnInit {
     });
   }
 
+  onReset() {
+    this.groupForm.reset();
+  }
+
   onSubmit() {
     const payload = {
       code: this.groupForm.get('groupCode')?.value,
@@ -45,14 +53,23 @@ export class AddGroupComponent implements OnInit {
     };
     this.locationService
       .addLocationGroup(payload)
-      .pipe(take(1))
-      .subscribe(() => {
-        this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-        this.dialogRef.close(this.groupForm.value);
-      });
+      .pipe(
+        take(1),
+        tap((response) => {
+          if (response.code === 200) {
+            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+          }
+          this.dialogRef.close(this.groupForm.value);
+        }),
+      )
+      .subscribe();
   }
 
   onClose() {
-    this.commonUtils.openExitModal(this.groupForm.dirty);
+    this.commonUtils.openExitModal(
+      AddGroupComponent,
+      null,
+      this.groupForm.dirty,
+    );
   }
 }

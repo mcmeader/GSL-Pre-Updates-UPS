@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ReportFormatComponent } from './report-format.component';
 import { Options } from './report-format.constants';
 
@@ -11,11 +10,8 @@ describe('ReportFormatComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ReportFormatComponent],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ReportFormatComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

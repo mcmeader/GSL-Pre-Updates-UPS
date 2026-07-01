@@ -29,10 +29,6 @@ ups-drawer {
 #main {
   padding-left: 3.125rem;
 
-  @media (max-width: 932px) {
-    padding-left: 0;
-  }
-
   &.nav-open {
     padding-left: 15.625rem !important;
   }

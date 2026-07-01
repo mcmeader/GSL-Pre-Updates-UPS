@@ -10,6 +10,7 @@ export class ActionButtonComponent {
   @Input() src!: string;
   @Input() alt!: string;
   @Input() buttonText!: string;
+  @Input() buttonFill = 'default';
   @Output() addItem = new EventEmitter();
 
   clickAddItem() {

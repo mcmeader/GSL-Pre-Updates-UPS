@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { BUTTON_TYPES } from 'src/app/components/shared/modal/components/modal-frame/modal-frame.constants';
 import { BUTTON_CLICK } from 'src/app/components/shared/modal/exit-modal/exit-modal.constants';
 import { CONFIRM_BUTTON } from 'src/app/components/shared/shared-constants';
-import { DeleteDeviceAdmin } from 'src/app/core/models/admin';
+import { DeleteDeviceAdmin } from 'src/app/core/models/admin/device-admin.model';
 import { CONSTS } from './delete-device.constants';
 
 @Component({

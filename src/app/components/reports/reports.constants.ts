@@ -6,6 +6,13 @@ import { AgedRetailStatus } from 'src/app/core/models/reports/reports.model';
 
 export const CONSTS = {
   HEADER: $localize`Reports`,
+  EXCEL_FILE_NAME: $localize`ExcelSheet`,
+  EXCEL_SHEET_NAME: $localize`Sheet1`,
+};
+
+export const sortCodeAllOption = {
+  label: $localize`All`,
+  value: 'ALL',
 };
 
 export type ReportButton = {
@@ -18,154 +25,58 @@ export type ReportButton = {
 export type ReportGroup = {
   header: string;
   buttons: ReportButton[];
-  hasAltSpacing: boolean;
+  hasAltSpacing: number;
   enum: ReportCluster;
 };
 
 //REPORT GROUPS//////////////////////////////////////
-export const ONROAD_OPERATIONS: ReportGroup = {
-  header: $localize`On-Road Operations`,
+const POSTION_BASED: ReportGroup = {
+  header: $localize`Position Based`,
   buttons: [
     {
-      text: $localize`Driver Load Report`,
-      enum: Reports.DRIVER_LOAD_REPORT,
+      text: $localize`Outbound Extract`,
+      enum: Reports.OUTBOUND_EXTRACT,
       downloadOnly: false,
       hasArrowIcon: true,
     },
     {
-      text: $localize`Delivery Manifest`,
-      enum: Reports.DELIVERY_MANIFEST,
+      text: $localize`Outbound Scan`,
+      enum: Reports.OUTBOUND_SCAN,
       downloadOnly: false,
       hasArrowIcon: true,
     },
     {
-      text: $localize`Pickup Manifest`,
-      enum: Reports.PICKUP_MANIFEST,
+      text: $localize`Manifest`,
+      enum: Reports.MANIFEST,
       downloadOnly: false,
       hasArrowIcon: true,
     },
     {
-      text: $localize`Load Discrepancy Report`,
-      enum: Reports.LOAD_DISCREPANCY_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Send Again`,
-      enum: Reports.SEND_AGAIN,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Dry Ice`,
-      enum: Reports.DRY_ICE,
+      text: $localize`ULD Extract`,
+      enum: Reports.ULD_EXTRACT,
       downloadOnly: false,
       hasArrowIcon: true,
     },
   ],
-  hasAltSpacing: false,
-  enum: ReportCluster.ONROAD_OPERATIONS,
-};
-
-export const CODS: ReportGroup = {
-  header: $localize`CODs`,
-  buttons: [
-    {
-      text: $localize`Group COD Extract`,
-      enum: Reports.GROUP_COD_EXTRACT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`COD Out for Delivery`,
-      enum: Reports.COD_OUT_FOR_DELIVERY,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`COD Reconcile`,
-      enum: Reports.COD_RECONCILE,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`COD Reconcile Report`,
-      enum: Reports.COD_RECONCILE_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`COD Collected/Cleared`,
-      enum: Reports.COD_COLLECTED_CLEARED,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-  ],
-  hasAltSpacing: false,
-  enum: ReportCluster.CODS,
-};
-
-export const EXCEPTIONS: ReportGroup = {
-  header: $localize`Exceptions Reports`,
-  buttons: [
-    {
-      text: $localize`Handover Scan Report`,
-      enum: Reports.HANDOVER_SCAN_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Exception Processing Report`,
-      enum: Reports.EXCEPTION_PROCESSING_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Building Scan Export`,
-      enum: Reports.BUILDING_SCAN_EXPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-  ],
-  hasAltSpacing: false,
-  enum: ReportCluster.EXCEPTIONS_REPORTS,
-};
-
-export const SUMMARIES: ReportGroup = {
-  header: $localize`Summaries`,
-  buttons: [
-    {
-      text: $localize`Location Summary`,
-      enum: Reports.LOCATION_SUMMARY,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Group Summary`,
-      enum: Reports.GROUP_SUMMARY,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-  ],
-  hasAltSpacing: false,
-  enum: ReportCluster.SUMMARIES,
+  hasAltSpacing: 0,
+  enum: ReportCluster.POSTION_BASED,
 };
 
 export const INVENTORY: ReportGroup = {
   header: $localize`Inventory`,
   buttons: [
     {
-      text: $localize`Location Inventory Report`,
+      text: $localize`Location Inventory`,
       enum: Reports.LOCATION_INVENTORY,
       downloadOnly: true,
     },
     {
-      text: $localize`Group Inventory Report`,
+      text: $localize`Group Inventory`,
       enum: Reports.GROUP_INVENTORY,
       downloadOnly: true,
     },
   ],
-  hasAltSpacing: false,
+  hasAltSpacing: 0,
   enum: ReportCluster.INVENTORY,
 };
 
@@ -173,134 +84,172 @@ export const ERRORS: ReportGroup = {
   header: $localize`Errors`,
   buttons: [
     {
-      text: $localize`Location Error Report`,
-      enum: Reports.LOCATION_ERROR_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
+      text: $localize`Location Error`,
+      enum: Reports.LOCATION_ERROR,
+      downloadOnly: true,
     },
     {
-      text: $localize`Group Error Report`,
-      enum: Reports.GROUP_ERROR_REPORT,
-      downloadOnly: false,
-      hasArrowIcon: true,
+      text: $localize`Group Error`,
+      enum: Reports.GROUP_ERROR,
+      downloadOnly: true,
     },
   ],
-  hasAltSpacing: false,
+  hasAltSpacing: 0,
   enum: ReportCluster.ERRORS,
 };
 
-export const OTHER: ReportGroup = {
+export const EDI: ReportGroup = {
+  header: $localize`EDI`,
+  buttons: [
+    {
+      text: $localize`EDI Report`,
+      enum: Reports.EDI_REPORT,
+      downloadOnly: true,
+    },
+    {
+      text: $localize`EDI Group Report`,
+      enum: Reports.EDI_GROUP_REPORT,
+      downloadOnly: true,
+    },
+    {
+      text: $localize`EDI Error Report`,
+      enum: Reports.EDI_ERROR_REPORT,
+      downloadOnly: true,
+    },
+    {
+      text: $localize`EDI Group Error Report`,
+      enum: Reports.EDI_GROUP_ERROR_REPORT,
+      downloadOnly: true,
+    },
+  ],
+  hasAltSpacing: 0,
+  enum: ReportCluster.EDI,
+};
+
+const REVENUE_RECOVERY: ReportGroup = {
+  header: $localize`Revenue Recovery`,
+  buttons: [
+    {
+      text: $localize`Revenue Recovery Audit`,
+      enum: Reports.REVENUE_RECOVERY_AUDIT,
+      downloadOnly: false,
+      hasArrowIcon: true,
+    },
+  ],
+  hasAltSpacing: -16,
+  enum: ReportCluster.REVENUE_RECOVERY,
+};
+
+const INBOUND: ReportGroup = {
+  header: $localize`Inbound`,
+  buttons: [
+    {
+      text: $localize`Inbound Extract`,
+      enum: Reports.INBOUND_EXTRACT,
+      downloadOnly: false,
+      hasArrowIcon: true,
+    },
+    {
+      text: $localize`Warehouse Scan`,
+      enum: Reports.WAREHOUSE_SCAN,
+      downloadOnly: false,
+      hasArrowIcon: true,
+    },
+  ],
+  hasAltSpacing: -20,
+  enum: ReportCluster.INBOUND,
+};
+
+const OTHER: ReportGroup = {
   header: $localize`Other`,
   buttons: [
     {
-      text: $localize`Aged Package Status`,
-      enum: Reports.AGED_PACKAGE_STATUS,
+      text: $localize`Exception Scans`,
+      enum: Reports.EXCEPTIONS_SCANS,
       downloadOnly: false,
       hasArrowIcon: true,
     },
     {
-      text: $localize`Retail Activity Report`,
-      enum: Reports.RETAIL_ACTIVITY_REPORT,
+      text: $localize`Heavygoods Forecast`,
+      enum: Reports.HEAVYGOODS_FORECAST,
       downloadOnly: false,
       hasArrowIcon: true,
-    },
-    {
-      text: $localize`Non-UPS Barcode Extract`,
-      enum: Reports.NON_UPS_BARCODE_EXTRACT,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Aged Retail Status Report`,
-      enum: Reports.AGED_RETAIL_STATUS,
-      downloadOnly: true,
-    },
-    {
-      text: $localize`Package Not Found`,
-      enum: Reports.PACKAGE_NOT_FOUND,
-      downloadOnly: true,
     },
   ],
-  hasAltSpacing: true,
+  hasAltSpacing: -20,
   enum: ReportCluster.OTHER,
 };
 
-export const IDO: ReportGroup = {
-  header: $localize`IDO`,
+const BLANK: ReportGroup = {
+  header: '',
+  buttons: [],
+  hasAltSpacing: -16,
+  enum: ReportCluster.OTHER,
+};
+
+export const SCI: ReportGroup = {
+  header: $localize`SCI`,
   buttons: [
     {
-      text: $localize`Location Forecast vs. Actual`,
-      enum: Reports.LOCATION_FORECAST,
-      downloadOnly: false,
-      hasArrowIcon: true,
+      text: $localize`Sci Report`,
+      enum: Reports.SCI_REPORT,
+      downloadOnly: true,
+      hasArrowIcon: false,
     },
     {
-      text: $localize`Group Forecast vs. Actual`,
-      enum: Reports.GROUP_FORECAST,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Location EDW Summary`,
-      enum: Reports.LOCATION_EDW,
-      downloadOnly: false,
-      hasArrowIcon: true,
-    },
-    {
-      text: $localize`Group EDW Summary`,
-      enum: Reports.GROUP_EDW,
-      downloadOnly: false,
-      hasArrowIcon: true,
+      text: $localize`Sci Error Report`,
+      enum: Reports.SCI_ERROR,
+      downloadOnly: true,
+      hasArrowIcon: false,
     },
   ],
-  hasAltSpacing: true,
-  enum: ReportCluster.IDO,
+  hasAltSpacing: 0,
+  enum: ReportCluster.SCI,
 };
 ////////////////////////////////////////////////
-
 export const REPORT_BUTTON_GROUPS: ReportGroup[][] = [
-  [ONROAD_OPERATIONS, CODS, EXCEPTIONS, SUMMARIES],
-  [INVENTORY, ERRORS, OTHER, IDO],
+  [POSTION_BASED, INVENTORY, ERRORS, EDI],
+  [REVENUE_RECOVERY, INBOUND, OTHER, BLANK],
 ];
 
 export const MOCK_ROUTES = [
   {
-    label: 'All',
-    value: 'All',
+    label: $localize`All`,
+    value: $localize`All`,
   },
   {
-    label: 'Route 1',
-    value: 'Route 1',
+    label: $localize`Route 1`,
+    value: $localize`Route 1`,
   },
   {
-    label: 'Route 2',
-    value: 'Route 2',
+    label: $localize`Route 2`,
+    value: $localize`Route 2`,
   },
   {
-    label: 'Route 3',
-    value: 'Route 3',
+    label: $localize`Route 3`,
+    value: $localize`Route 3`,
   },
   {
-    label: 'Route 4',
-    value: 'Route 4',
+    label: $localize`Route 4`,
+    value: $localize`Route 4`,
   },
   {
-    label: 'Route 5',
-    value: 'Route 5',
+    label: $localize`Route 5`,
+    value: $localize`Route 5`,
   },
   {
-    label: 'Route 6',
-    value: 'Route 6',
+    label: $localize`Route 6`,
+    value: $localize`Route 6`,
   },
 ];
 
 export const AGED_RETAIL_STATUS_PDF_REPORT = {
   NAME: $localize`RETAIL INVENTORY`,
   COLUMNS: [
-    $localize`Return to Ups`.toUpperCase(),
-    $localize`Trackno`.toUpperCase(),
-    $localize`Event`.toUpperCase(),
-    $localize`Time`.toUpperCase(),
+    $localize`RETURN TO UPS`,
+    $localize`TRACKNO`,
+    $localize`EVENT`,
+    $localize`Time`,
   ],
   DATA_FIELDS: [
     'returnToUps',

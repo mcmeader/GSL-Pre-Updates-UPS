@@ -1,6 +1,6 @@
 export enum STOP_TYPE {
-  DELIVERY = 'DELIVERY',
-  PICKUP = 'PICKUP',
+  DELIVERY = 'delivery',
+  PICKUP = 'pickup',
 }
 
 export enum STOP_TYPE_ABB {

@@ -1,23 +1,34 @@
-<ion-row>
-  <ion-col [ngClass]="{ 'alt-spacing': hasAltSpacing }" class="ion-no-padding">
-    <ion-row class="header">
+<ion-grid class="ion-no-padding" [style.margin-top.rem]="hasAltSpacing">
+  <ion-row class="header">
+    <ion-col>
       {{ sectionHeader }}
-    </ion-row>
+    </ion-col>
+  </ion-row>
+
+  <!-- Only show the break if the header isn't empty  -->
+  @if (sectionHeader !== "") {
     <ion-row class="break"></ion-row>
-    <div class="button-grid">
-      @for (button of buttons; track button) {
-        <div class="button-wrapper">
-          @if (roleUtils.showReports(button.enum, locationIdo, userRole)) {
-            <app-report-button
-              class="button-full-width"
-              [buttonText]="button.text"
-              [hasDownloadIcon]="button.downloadOnly"
-              [hasArrowIcon]="!!button.hasArrowIcon"
-              (emitButtonClick)="buttonClicked(button)"
-            ></app-report-button>
-          }
-        </div>
-      }
-    </div>
-  </ion-col>
-</ion-row>
+  }
+
+  <ion-row>
+    @for (button of buttons; track button) {
+      <ion-col>
+        @if (
+          roleUtils.showReports(
+            button.enum,
+            userRole,
+            currentLocation.location,
+            sciIndicator
+          )
+        ) {
+          <app-report-button
+            [buttonText]="button.text"
+            [hasDownloadIcon]="button.downloadOnly"
+            [hasArrowIcon]="!!button.hasArrowIcon"
+            (emitButtonClick)="buttonClicked(button)"
+          ></app-report-button>
+        }
+      </ion-col>
+    }
+  </ion-row>
+</ion-grid>

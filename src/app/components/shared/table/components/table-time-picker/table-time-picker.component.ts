@@ -58,19 +58,4 @@ export class TableTimePickerComponent implements OnInit {
   onModelChange(e: Event) {
     this.emitChange.emit(e?.toString());
   }
-
-  fixTimeFormat() {
-    let formValue = this.timeForm.get('time');
-    let inputValue = formValue?.value?.replace(/\D/g, '');
-
-    if (inputValue.length > 4) {
-      inputValue = inputValue.substring(0, 4);
-    }
-
-    if (inputValue.length >= 3) {
-      inputValue = inputValue.substring(0, 2) + ':' + inputValue.substring(2);
-    }
-
-    formValue?.setValue(inputValue);
-  }
 }

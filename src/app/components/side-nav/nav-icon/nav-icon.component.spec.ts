@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { NavIconComponent } from './nav-icon.component';
 
 describe('NavIconComponent', () => {
@@ -10,11 +9,8 @@ describe('NavIconComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NavIconComponent],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(NavIconComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

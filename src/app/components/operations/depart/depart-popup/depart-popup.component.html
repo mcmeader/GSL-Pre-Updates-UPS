@@ -1,0 +1,64 @@
+<app-modal-frame
+  [headerText]="CONSTANTS.DEPART"
+  [rightButton]="{
+    type: BUTTON_TYPES.NONE,
+  }"
+  (emitExit)="onClose()"
+  (emitRightClick)="submit()"
+>
+  <form [formGroup]="departForm">
+    <ion-row class="top-row">
+      <ion-col size="12">
+        <div>{{ CONSTANTS.DEPART_CONFIRMATION_TEXT }}</div>
+      </ion-col>
+    </ion-row>
+
+    <ion-row class="other-rows">
+      <!-- DEPART Date -->
+      <ion-col size="6" class="pr-12">
+        <div class="control-label">
+          {{ CONSTANTS.DEPART_DATE }} <span class="required-field">*</span>
+        </div>
+        <app-form-date-picker
+          [placeholder]="CONSTANTS.DEPART_DATE_PLACEHOLDER"
+          formControlName="departDate"
+          [minDate]="minDate"
+          [maxDate]="maxDate"
+          [required]="true"
+        ></app-form-date-picker>
+      </ion-col>
+
+      <!-- DEPART Time -->
+      <ion-col size="6" class="pl-12">
+        <app-form-time-picker
+          [headerText]="CONSTANTS.DEPART_TIME"
+          [placeholderText]="CONSTANTS.DEPART_TIME_PLACEHOLDER"
+          [form]="departForm"
+          [control]="'departTime'"
+          [required]="true"
+          (keypress)="preventSpecialCharacters($event)"
+          [maxlength]="5"
+        ></app-form-time-picker>
+      </ion-col>
+    </ion-row>
+
+    <div class="footer ion-margin-top">
+      <ion-row>
+        <ion-col size="8.25">
+          <ion-button class="cancel-btn" fill="outline" (click)="onClose()">
+            <span>{{ CONSTANTS.CANCEL }}</span>
+          </ion-button>
+        </ion-col>
+        <ion-col size="3.75">
+          <ion-button
+            class="submit-btn"
+            (click)="submit()"
+            [disabled]="departForm.invalid"
+          >
+            <span>{{ CONSTANTS.DEPART }}</span>
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+  </form>
+</app-modal-frame>

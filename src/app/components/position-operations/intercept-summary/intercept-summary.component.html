@@ -1,0 +1,305 @@
+<body class="intercept-summary">
+  <div class="intercept-summary-container">
+    <h3 class="page-title">{{ CONST.INTERCEPT_SUMMARY }}</h3>
+    <ion-row>
+      <!-- Icons -->
+      <ion-col class="top-icons ion-no-padding action-btn-column">
+        <app-filter-icon
+          [isDisabled]="!isFilterEnabled"
+          (clearFilterEvent)="clearAllFilters()"
+        >
+        </app-filter-icon>
+        <app-excel-icon (exportExcelEvent)="exportExcel()"></app-excel-icon>
+        <app-new-item-icon
+          [text]="CONST.ADD_LOCAL"
+          (addItem)="newLocalIntercept()"
+        ></app-new-item-icon>
+        <app-file-upload-button
+          (uploadClick)="fileUpload()"
+        ></app-file-upload-button>
+      </ion-col>
+    </ion-row>
+    <!-- Table -->
+    <div class="intercept-summary-table-container">
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        id="excel-table"
+        multiTemplateDataRows
+        class="intercept-summary-table"
+      >
+        <caption>
+          {{
+            CONST.INTERCEPT_SUMMARY
+          }}
+        </caption>
+
+        <!-- TRACKING_NUMBER -->
+        <ng-container matColumnDef="trackingNumber">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            id="tracking-number-headers"
+            class="tracking-number-headers"
+            style="width: 20%"
+          >
+            <app-table-search-component
+              [columnName]="COLUMNTEXT.TRACKING_NUMBER"
+              [control]="trackingNumberData.formControl"
+              [maxLength]="18"
+              [textInputWidth]="230"
+              [searchIconOffset]="75"
+              [placeholder]="CONST.ENTER_TRACKING_NO"
+              (emitSearch)="search()"
+            ></app-table-search-component>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+            headers="tracking-number-headers"
+            class="tracking-number"
+            style="padding-left: 16px !important"
+          >
+            <ng-container>
+              <div style="display: flex">
+                <img
+                  [src]="
+                    expandedElement === intercept
+                      ? SRC.CHEVRON
+                      : SRC.CHEVRON_RIGHT_ALT
+                  "
+                  (click)="
+                    expandedElement =
+                      expandedElement === intercept ? null : intercept
+                  "
+                  onkeydown="
+                    expandedElement =
+                      expandedElement === intercept ? null : intercept
+                  "
+                  alt="arrow-right"
+                  style="cursor: pointer"
+                />
+                <a>
+                  {{ intercept.trackingNumber }}
+                </a>
+              </div>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <!-- STATUS -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef id="status-headers">
+            <app-table-header-dropdown
+              [columnText]="COLUMNTEXT.STATUS"
+              [itemId]="statusData.itemId"
+              [searchResults]="STATUS_OPTIONS"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[0]"
+              [textInputWidth]="150"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, statusData)
+              "
+              [popoverStyle]="{ maxWidth: 153, offsetX: -110 }"
+            >
+            </app-table-header-dropdown>
+          </th>
+
+          <td
+            headers="status-headers"
+            class="selectable cursor-pointer"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            {{ intercept.status }}
+          </td>
+        </ng-container>
+
+        <!-- INTERCEPT_TYPE -->
+        <ng-container matColumnDef="interceptType">
+          <th mat-header-cell *matHeaderCellDef id="intercept-type-headers">
+            <app-table-header-dropdown
+              [columnText]="COLUMNTEXT.INTERCEPT_TYPE"
+              [itemId]="interceptTypeData.itemId"
+              [searchResults]="INTERCEPT_TYPE_OPTIONS"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[1]"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, interceptTypeData)
+              "
+              [popoverStyle]="{ maxWidth: 100, offsetX: -65 }"
+            >
+            </app-table-header-dropdown>
+          </th>
+
+          <td
+            headers="intercept-type-headers"
+            class="selectable cursor-pointer"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            {{ intercept.interceptType }}
+          </td>
+        </ng-container>
+
+        <!-- TIME -->
+        <ng-container matColumnDef="time">
+          <th mat-header-cell *matHeaderCellDef id="time-headers">
+            <app-table-time-picker
+              [columnText]="COLUMNTEXT.TIME"
+              [control]="timeData.formControl"
+              [resetData]="resetSelectDropdowns"
+              [placeholder]="CONST.ENTER_TIME"
+              (emitChange)="onStatusChangeForDropdowns($event, timeData)"
+            ></app-table-time-picker>
+          </th>
+
+          <td
+            headers="time-headers"
+            class="selectable cursor-pointer"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            {{ intercept.time }}
+          </td>
+        </ng-container>
+
+        <!-- DATE -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef id="date-headers">
+            <ion-row class="th-text">{{ COLUMNTEXT.DATE }}</ion-row>
+            <div class="date-picker-container">
+              <app-form-date-picker
+                [icon]="SRC.CALENDAR"
+                [formControl]="dateData.formControl"
+                [placeholder]="CONST.SELECT_DATE"
+                (valueChange)="search()"
+              ></app-form-date-picker>
+            </div>
+          </th>
+
+          <td
+            headers="date-headers"
+            class="selectable cursor-pointer date-column-data"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            {{ intercept.date }}
+          </td>
+        </ng-container>
+
+        <!-- REASON -->
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef id="date-headers">
+            <ion-row class="th-text"> {{ COLUMNTEXT.REASON }} </ion-row>
+            <div class="empty-item"></div>
+            <!-- <app-table-header-dropdown
+              [columnText]="COLUMNTEXT.REASON"
+              [itemId]="reasonData.itemId"
+              [searchResults]="reasonTypeOption"
+              [resetData]="resetSelectDropdowns"
+              [showDropdown]="dropdownOpen[2]"
+              [textInputWidth]="200"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+              "
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, reasonData)
+              "
+            >
+            </app-table-header-dropdown> -->
+          </th>
+
+          <td
+            headers="date-headers"
+            class="selectable cursor-pointer"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            {{ intercept.reason }}
+          </td>
+        </ng-container>
+
+        <!-- ACTION -->
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef id="date-headers">
+            <ion-row class="th-text"> {{ COLUMNTEXT.ACTION }} </ion-row>
+            <div class="empty-item"></div>
+          </th>
+
+          <td
+            headers="action-headers"
+            mat-cell
+            *matCellDef="let intercept; let i = index"
+          >
+            @if (intercept.interceptType === "LOC") {
+              <div class="cancel-container">
+                <a
+                  (click)="openCancelInterceptModal(intercept)"
+                  onkeydown="openCancelInterceptModal(intercept)"
+                >
+                  {{ CONST.CANCEL }}
+                  <img [src]="SRC.ARROW_RIGHT_BLUE" alt="cancel intercept" />
+                </a>
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="expandedDetail">
+          <td
+            mat-cell
+            *matCellDef="let element"
+            [attr.colspan]="displayedColumns.length"
+          >
+            <ion-grid
+              class="intercept-detail ion-no-padding"
+              [@detailExpand]="
+                element === expandedElement ? 'expanded' : 'collapsed'
+              "
+            >
+              <app-intercept-summary-expanded-row
+                [expandedElement]="element"
+                style="width: 100%"
+              >
+              </app-intercept-summary-expanded-row>
+            </ion-grid>
+          </td>
+        </ng-container>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns; let i = dataIndex"
+          [ngClass]="{ 'alt-row': 0 !== i % 2 }"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: ['expandedDetail']; let i = dataIndex"
+          [ngClass]="{ 'alt-row': 0 !== i % 2 }"
+          class="intercept-detail-row"
+        ></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td
+            class="mat-cell no-border no-results"
+            [attr.colspan]="displayedColumns.length"
+          >
+            <app-no-results-found></app-no-results-found>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+</body>

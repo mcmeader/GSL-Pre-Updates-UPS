@@ -5,19 +5,20 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, LOCALE_ID, NgModule } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  LOCALE_ID,
+  NgModule,
+  signal,
+} from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatSortModule } from '@angular/material/sort';
-import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTreeModule } from '@angular/material/tree';
 import { BrowserModule } from '@angular/platform-browser';
@@ -30,7 +31,6 @@ import {
   MsalGuard,
   MsalInterceptorConfiguration,
   MsalModule,
-  MsalRedirectComponent,
   MsalService,
 } from '@azure/msal-angular';
 import {
@@ -41,22 +41,22 @@ import {
 import {
   IonApp,
   IonButton,
+  IonButtons,
   IonIcon,
   IonInput,
   IonRouterOutlet,
   IonicRouteStrategy,
   provideIonicAngular,
 } from '@ionic/angular/standalone';
-import { environment } from 'src/environments/environment';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app.routing.module';
 import { BannerComponent } from './components/banner/banner.component';
-import { PackageModule } from './components/package/package.module';
-import { ReportsModule } from './components/reports/reports.module';
-import { EditAccessPointComponent } from './components/shared/modal/edit-access-point/edit-access-point.component';
+import { HomeComponent } from './components/home/home.component';
+import { LoginComponent } from './components/login/login.component';
 import { WarningModalComponent } from './components/shared/modal/warning-modal/warning-modal.component';
 import { FilterByCodePipe } from './components/shared/pipes/filter-by-code.pipe';
 import { SharedModule } from './components/shared/shared.module';
+import { ShipperConfigModule } from './components/shipper-config/shipper-config.module';
 import { DisplayOnlyIconComponent } from './components/side-nav/display-only-icon/display-only-icon.component';
 import { NavIconComponent } from './components/side-nav/nav-icon/nav-icon.component';
 import { SideNavComponent } from './components/side-nav/side-nav.component';
@@ -64,7 +64,12 @@ import { SublinkIconComponent } from './components/side-nav/sublink-icon/sublink
 import { TopNavComponent } from './components/top-nav/top-nav.component';
 import { getMsalConfig } from './core/auth/auth-config';
 import { OutgoingInterceptor } from './core/auth/outgoing.interceptor';
-import { currentLocale } from './locale.config';
+import { Language } from './core/models/languages.model';
+import { environment } from './environments/environment';
+import { CvisSwapComponent } from './SCI/components/cvis-swap/cvis-swap.component';
+import { EdiSwapComponent } from './SCI/components/edi-swap/edi-swap.component';
+
+export var currentLocale = signal(Language.ENGLISH.toString().toLowerCase());
 
 export function MSALInstanceFactory(): IPublicClientApplication {
   return new PublicClientApplication(getMsalConfig());
@@ -84,30 +89,26 @@ export function MSALInterceptorConfigFactory(): MsalInterceptorConfiguration {
   declarations: [
     AppComponent,
     WarningModalComponent,
-    EditAccessPointComponent,
     TopNavComponent,
     SideNavComponent,
+    DisplayOnlyIconComponent,
     NavIconComponent,
     SublinkIconComponent,
-    DisplayOnlyIconComponent,
     BannerComponent,
   ],
-  bootstrap: [AppComponent, MsalRedirectComponent],
+  bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
+    HomeComponent,
     SharedModule,
     BrowserModule,
     BrowserAnimationsModule,
     AppRoutingModule,
-    MatSortModule,
-    MatTableModule,
     ReactiveFormsModule,
     CommonModule,
-    MatSelectModule,
     RouterModule,
     MatMenuModule,
     FormsModule,
-    MatButtonModule,
     MatTreeModule,
     MatRippleModule,
     MatIconModule,
@@ -118,12 +119,15 @@ export function MSALInterceptorConfigFactory(): MsalInterceptorConfiguration {
     IonApp,
     IonRouterOutlet,
     MsalModule,
-    PackageModule,
     IonIcon,
     IonButton,
+    IonButtons,
     IonInput,
+    EdiSwapComponent,
+    CvisSwapComponent,
     FilterByCodePipe,
-    ReportsModule,
+    ShipperConfigModule,
+    LoginComponent,
   ],
   providers: [
     MsalService,

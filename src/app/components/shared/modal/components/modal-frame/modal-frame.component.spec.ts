@@ -1,5 +1,5 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { ModalFrameComponent } from './modal-frame.component';
 
 describe('ModalFrameComponent', () => {
@@ -8,12 +8,9 @@ describe('ModalFrameComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ModalFrameComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [ModalFrameComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(ModalFrameComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -27,6 +24,14 @@ describe('ModalFrameComponent', () => {
     it('should emit on click', () => {
       const emitSpy = spyOn(component.emitExit, 'emit');
       component.clickExit();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('clickAccept', () => {
+    it('should emit on Accept', () => {
+      const emitSpy = spyOn(component.emitRightClick, 'emit');
+      component.clickRight();
       expect(emitSpy).toHaveBeenCalled();
     });
   });

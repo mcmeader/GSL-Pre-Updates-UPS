@@ -5,8 +5,6 @@ import {
   tick,
 } from '@angular/core/testing';
 
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject } from 'rxjs';
 import { STATUS_OPTIONS } from '../../../shared-constants';
 import { TableHeaderDropdownComponent } from './table-header-dropdown.component';
@@ -22,13 +20,9 @@ describe('TableHeaderDropdownComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [TableHeaderDropdownComponent],
-      imports: [MatTooltipModule],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [TableHeaderDropdownComponent],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TableHeaderDropdownComponent);
     component = fixture.componentInstance;
     component.searchResults = [
@@ -88,7 +82,7 @@ describe('TableHeaderDropdownComponent', () => {
       component.selectAll();
       tick();
 
-      expect(spy).toHaveBeenCalledWith('n/a');
+      expect(spy).toHaveBeenCalledWith('0');
       expect(component.checkedData).toEqual([]);
       component.searchResults.forEach((item) => {
         expect(item.selected).toBeFalse();

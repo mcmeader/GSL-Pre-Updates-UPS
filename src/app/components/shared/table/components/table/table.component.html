@@ -1,0 +1,84 @@
+<div
+  class="table-container"
+  [ngStyle]="{ 'max-height.rem': maxHeight() ?? 'auto' }"
+>
+  <table
+    matSort
+    mat-table
+    class="app-table"
+    [dataSource]="dataSource"
+    (matSortChange)="sortClick.emit($event)"
+  >
+    <caption>
+      Table
+    </caption>
+    @for (column of columns(); track column; let i = $index) {
+      <ng-container [matColumnDef]="column.key">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          [attr.mat-sort-header]="!!column.canSort"
+          class="table-header"
+          [ngClass]="column?.headerClass ? column?.headerClass : ''"
+        >
+          @if (!!column?.hasCustomHeader && customHeader(); as customHeader) {
+            <ng-container
+              [ngTemplateOutlet]="customHeader"
+              [ngTemplateOutletContext]="{
+                $implicit: column,
+                columnConfig: column,
+                index: i,
+              }"
+            ></ng-container>
+          } @else {
+            <ion-row class="th-text">
+              {{
+                column.isUpperCase ? (column.title | uppercase) : column.title
+              }}</ion-row
+            >
+            @if (customHeader()) {
+              <div class="custom-header-empty-size"></div>
+            }
+          }
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let columnData; let i = index"
+          [attr.rowspan]="!!column?.hasRowSpan && getRowSpan(column.key, i)"
+          [style.display]="
+            !!column?.hasRowSpan && (getRowSpan(column.key, i) ? '' : 'none')
+          "
+          [class.border-right]="column?.hasRowSpan"
+          [class]="groupFieldName() && getGroupClass(groupFieldName(), i + 1)"
+        >
+          @if (!!column?.hasRender && customColumn(); as customColumn) {
+            <ng-container
+              [ngTemplateOutlet]="customColumn"
+              [ngTemplateOutletContext]="{
+                $implicit: columnData,
+                columnItem: columnData,
+                columnConfig: column,
+                index: i,
+              }"
+            ></ng-container>
+          } @else {
+            {{ columnData[column.key] }}
+          }
+        </td>
+        <!-- } -->
+      </ng-container>
+    }
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
+    <tr class="mat-row no-data-row" *matNoDataRow>
+      <td
+        class="mat-cell no-border message"
+        [attr.colspan]="displayedColumns().length"
+      >
+        <app-no-results-found></app-no-results-found>
+      </td>
+    </tr>
+  </table>
+</div>

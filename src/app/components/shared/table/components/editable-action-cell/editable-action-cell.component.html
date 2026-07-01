@@ -1,0 +1,22 @@
+<div class="action-btn-contaniner">
+  @if (isEditVisible()) {
+    <ion-button
+      fill="clear"
+      class="action-btn save-btn"
+      (click)="saveClick.emit()"
+      [disabled]="isFormInvalid()"
+    >
+      <ion-icon [src]="SRC.CHECK_BLUE"></ion-icon>
+    </ion-button>
+    <ion-button fill="clear" class="action-btn" (click)="cancelClick.emit()">
+      <ion-icon [src]="SRC.CANCEL_RED"></ion-icon>
+    </ion-button>
+  } @else {
+    <ion-button fill="clear" class="action-btn" (click)="editClick.emit()">
+      <ion-icon [src]="SRC.EDIT_BLUE"></ion-icon>
+    </ion-button>
+    <ion-button fill="clear" class="action-btn" (click)="deleteClick.emit()">
+      <ion-icon [src]="SRC.DELETE"></ion-icon>
+    </ion-button>
+  }
+</div>

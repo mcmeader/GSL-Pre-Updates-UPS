@@ -1,0 +1,6 @@
+<app-operations
+  [dataSource]="dataSource"
+  [operationType]="OPERATION_TYPES.DEPART"
+  (newKeyEntry)="addDepartManualLoad($event)"
+  (emitDepartLoad)="getDepartLoads()"
+></app-operations>

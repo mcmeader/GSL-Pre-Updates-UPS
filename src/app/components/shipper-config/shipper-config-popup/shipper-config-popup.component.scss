@@ -1,0 +1,207 @@
+.card-content {
+  padding: 8px 41px 24px 27px;
+  min-height: 250px;
+  background: #fffefd;
+  max-width: 989px;
+}
+
+.segment-container {
+  border-bottom: 1px solid #ccc;
+  min-height: 40px;
+
+  .segment {
+    max-width: 450px;
+
+    .segment-btn {
+      --color: #2196f3;
+      --color-checked: #212121;
+      text-transform: capitalize;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 18.75px;
+      text-align: center;
+      height: 32px;
+      width: max-content;
+    }
+  }
+
+  .segment-button-checked {
+    font-weight: 600;
+  }
+
+  & .segment-button-disabled {
+    opacity: inherit;
+    --color: #2196f3;
+    &.segment-button-checked {
+      color: black;
+    }
+  }
+}
+.edit-segment-container {
+  .segment-btn {
+    pointer-events: all;
+  }
+}
+
+ion-card {
+  color: black;
+  padding: 0 !important;
+  margin: 0;
+  & .header-row {
+    background-color: black;
+    display: flex;
+    justify-content: space-between;
+    height: 55px;
+
+    & img {
+      width: 24px;
+      height: 24px;
+      margin: 1.35rem 32px;
+      cursor: pointer;
+    }
+
+    & h3 {
+      color: white;
+      font-size: 20px;
+      margin: 1.35rem 32px;
+    }
+  }
+}
+
+ion-input {
+  color: black;
+
+  ::ng-deep {
+    input:focus {
+      border: 1px solid #2196f3 !important;
+    }
+  }
+}
+
+.next-btn {
+  background: #aeaeae;
+  .icon {
+    font-size: 28px;
+    height: 100%;
+    width: 100%;
+  }
+}
+.form-group {
+  &.small-input-group {
+    width: 108px;
+  }
+  &.large-input-group {
+    width: 215px;
+  }
+  &.timezone-input-group {
+    width: 260px !important;
+  }
+  &.small-input-group,
+  &.large-input-group {
+    ::ng-deep {
+      .input-label {
+        color: #212121;
+        font-size: 14px;
+      }
+      .required-field {
+        font-size: 14px !important;
+        left: -4px;
+        bottom: 0;
+      }
+      .form-control {
+        height: 40px;
+        border-radius: 2px;
+        min-height: 40px;
+      }
+    }
+  }
+
+  &.select-form-group {
+    width: 97px;
+
+    ::ng-deep {
+      .ng-select-container {
+        height: 40px;
+        border-radius: 2px;
+        .ng-arrow {
+          border-color: #212121 transparent transparent;
+        }
+      }
+      .ng-select-opened > .ng-select-container .ng-arrow {
+        border-color: transparent transparent #212121;
+      }
+      label {
+        color: #212121 !important;
+        font-size: 14px !important;
+      }
+      .required-field {
+        font-size: 14px !important;
+        bottom: 0;
+        left: -4px;
+      }
+    }
+  }
+
+  & .required-field {
+    color: #cc0000;
+    font-size: 16px;
+  }
+
+  & .validation-message {
+    padding: 0;
+    margin: 1px 0 -1.5rem 0;
+    color: #cc0000;
+    font-size: 10px;
+  }
+  .form-control {
+    height: 40px;
+    min-height: 40px;
+    border-radius: 2px;
+  }
+}
+.timezone-label {
+  margin-bottom: 0;
+  font-size: 12px;
+  position: absolute;
+  top: -20px;
+  color: #212121;
+  font-weight: 700;
+  .required-field {
+    color: #cc0000;
+    font-size: 16px;
+  }
+}
+ion-col {
+  padding-right: 20px;
+  &.no-pr {
+    padding-right: 0;
+  }
+  &.pl-10 {
+    padding-left: 10px;
+  }
+}
+
+.add-ftp-row {
+  width: 100%;
+
+  .add-btn {
+    --background: #2196f3;
+    text-transform: none;
+    width: 65px;
+    --border-radius: 2px;
+    &[disabled] {
+      --background: #aeaeae;
+      opacity: 1;
+    }
+    .icon {
+      height: 12px;
+      width: 12px;
+    }
+    .text {
+      font-size: 12px;
+      font-weight: 300;
+      margin-left: 6px;
+    }
+  }
+}

@@ -9,8 +9,7 @@
     [secondOptionName]="secondOptionName"
     [radioModel]="radioModel"
     [filterDisabled]="!isFilterEnabled"
-    [hasAddItem]="isAdminSearch"
-    [addItemDisabled]="!canAddUsers"
+    [hasAddItem]="isAdminSearch && canAddUsers"
     [rightPadding]="10"
     (exportRadioButtonChange)="emitRadioButtonChange($event)"
     (clearFilterEvent)="clearAllFilters()"
@@ -66,8 +65,12 @@
           class="left-data-column"
           mat-cell
           *matCellDef="let admin"
+          onkeypress="viewUser(admin)"
+          (click)="viewUser(admin)"
         >
-          {{ admin.employeeId }}
+          <a class="selectable">
+            {{ admin.employeeId }}
+          </a>
         </td>
       </ng-container>
 
@@ -116,7 +119,7 @@
       </ng-container>
 
       <!-- Location Group -->
-      <ng-container matColumnDef="locationGroup">
+      <ng-container matColumnDef="locationGroupCode">
         <th mat-header-cell *matHeaderCellDef id="location-group-headers">
           <app-table-search-component
             [columnName]="COLUMNTEXT.LOCATION_GROUP"
@@ -132,12 +135,12 @@
           headers="location-group-headers"
           class="left-data-column"
         >
-          {{ admin.locationGroup }}
+          {{ admin.locationGroupCode }}
         </td>
       </ng-container>
 
       <!-- Location -->
-      <ng-container matColumnDef="location">
+      <ng-container matColumnDef="locationCode">
         <th mat-header-cell *matHeaderCellDef id="location-headers">
           <app-table-search-component
             [columnName]="COLUMNTEXT.LOCATION"
@@ -154,7 +157,7 @@
           headers="location-headers"
           class="left-data-column"
         >
-          {{ admin.location }}
+          {{ admin.locationCode }}
         </td>
       </ng-container>
 
@@ -176,6 +179,7 @@
             (checkboxesUpdated)="
               onStatusChangeForDropdown($event, userRoleData)
             "
+            [popoverStyle]="{ maxWidth: 225, offsetX: -65 }"
           >
           </app-table-header-dropdown>
         </th>
@@ -211,17 +215,13 @@
 
       <!-- Last Logged In-->
       <ng-container matColumnDef="lastLoggedIn">
-        <th
-          *matHeaderCellDef
-          mat-header-cell
-          id="last-login-headers"
-          onKeyDown="sortData(displayedColumns[8])"
-          (click)="sortData(displayedColumns[8])"
-        >
-          <app-table-sorting-box
-            [title]="COLUMNTEXT.LAST_LOGIN"
-            [sortAddedAsc]="sortLastUsedAsc"
-          ></app-table-sorting-box>
+        <th mat-header-cell *matHeaderCellDef id="last-login-headers">
+          <app-table-search-component
+            [columnName]="COLUMNTEXT.LAST_LOGIN"
+            [control]="lastLoginData.formControl"
+            [maxLength]="19"
+            (emitSearch)="search()"
+          ></app-table-search-component>
         </th>
         <td
           mat-cell
@@ -229,7 +229,7 @@
           headers="last-login-headers"
           class="left-data-column"
         >
-          {{ admin.lastLoggedIn }}
+          {{ admin.lastLoggedIn ?? "" }}
         </td>
       </ng-container>
 
@@ -237,7 +237,7 @@
       <ng-container matColumnDef="enabled">
         <th mat-header-cell *matHeaderCellDef id="status-headers">
           <app-table-dropdown-status
-            [header]="COLUMNTEXT.STATUS"
+            [header]="CONSTS.ACTIVE"
             [data]="statusData"
             [resetData]="resetSelectDropdowns"
             [showDropdown]="dropdownOpen[1]"

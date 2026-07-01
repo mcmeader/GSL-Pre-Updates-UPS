@@ -5,4 +5,5 @@ export const DISPLAY_TEXT = {
   DESCRIPTION: $localize`Description`,
   DESCRIPTION_PLACEHOLDER: $localize`Enter Description`,
   ADD: $localize`Add`,
+  RESET: $localize`Reset`,
 };

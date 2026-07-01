@@ -1,11 +1,22 @@
 <div class="form-group {{ customClass }}">
   @if (label) {
-    <label [for]="label">
-      {{ label }}
-      @if (required && !isDisabled) {
-        <span class="required-field"> * </span>
+    <div class="label-container">
+      <label [for]="label">
+        {{ label }}
+        @if (required && !isDisabled) {
+          <span class="required-field"> * </span>
+        }
+      </label>
+      @if (hasTooltip) {
+        <ion-icon
+          #tooltip="matTooltip"
+          class="icon"
+          name="help-circle-outline"
+          [matTooltip]="tooltipText"
+          [matTooltipPosition]="'above'"
+        ></ion-icon>
       }
-    </label>
+    </div>
   }
   <ng-select
     appearance="outline"
@@ -14,7 +25,7 @@
     [searchable]="isSearchable"
     [searchFn]="customSearchFn"
     [clearable]="false"
-    [ngModel]="showBlank ? null : selectedOption"
+    [(ngModel)]="selectedOption"
     [required]="required"
     [placeholder]="placeholder"
     [appendTo]="isAppendToBody ? 'body' : ''"
@@ -23,14 +34,15 @@
       'is-disabled': isDisabled,
       'alt-height': hasAltHeight,
       'small-select': hasSmallSelect,
-      'error-box': required && hasError && control.errors?.['required'],
+      'error-box': !!(required && hasError),
     }"
     [dropdownPosition]="dropdownPosition"
-    [disabled]="disabled"
+    [readonly]="isDisabled"
+    (blur)="onTouch()"
     (ngModelChange)="onModelChange($event)"
-    (close)="onTouch()"
+    (keypress)="allowAlphaNumericOnly($event)"
   >
-    @for (option of options; track option.label) {
+    @for (option of options; track option) {
       <ng-option [value]="option.value" class="selected-icon">
         @switch (option.label) {
           @case (IMAGE_OPTIONS.ACTIVE) {
@@ -52,14 +64,20 @@
             </div>
           }
           @default {
-            <div class="option">
+            <div class="option" class="tooltip-wrapper">
               {{ option.label }}
+              @if (option.tooltip) {
+                <span class="custom-tooltip">
+                  {{ option.tooltip }}
+                </span>
+              }
             </div>
           }
         }
       </ng-option>
     }
   </ng-select>
+
   @if (required && hasError) {
     <div class="alert validation-message">
       @if (control.errors?.["required"]) {
