@@ -1,0 +1,10 @@
+<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" fill-rule="evenodd">
+        <path fill="#FFF" d="M-16-98h360v640H-16z"/>
+        <path stroke="#EAEAEA" fill="#FFF" d="M-16.5-17.5h361v79h-361z"/>
+        <g transform="translate(.205 .291)">
+            <ellipse stroke="#C00" stroke-width=".5" fill="#C00" cx="9.999" cy="10" rx="9.749" ry="9.75"/>
+            <path stroke="#FFF" fill="#FFF" fill-rule="nonzero" d="M10.953 11.324H9.295l-.183-8.148h2.031zM9.057 15.066c0-.302.098-.552.293-.75.196-.198.463-.297.802-.297.338 0 .605.099.801.297.196.198.294.448.294.75 0 .29-.096.534-.286.73-.19.196-.46.293-.81.293-.348 0-.618-.097-.809-.293a1.005 1.005 0 0 1-.285-.73z"/>
+        </g>
+    </g>
+</svg>

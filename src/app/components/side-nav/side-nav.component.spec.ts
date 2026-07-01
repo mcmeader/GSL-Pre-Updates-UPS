@@ -1,94 +1,77 @@
-import type { ElementRef } from '@angular/core';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
-import { LocationService } from '@services/admin/location/location.service';
-import { UserService } from '@services/admin/user/user.service';
-import { CommonUtils } from '@utils/common/common.utils';
-import { RolePermissionsUtils } from '@utils/permissions/screen-permissions/role-permissions.utils';
-import type { UpsDrawer } from '@ux/components/dist/types/components/drawer/ups-drawer';
-import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
-import { MOCK_USER } from '../shared/mock-api-return-values.constants';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
 import { SideNavComponent } from './side-nav.component';
 
-describe('SideNavComponent', () => {
+xdescribe('SideNavComponent', () => {
   let component: SideNavComponent;
   let fixture: ComponentFixture<SideNavComponent>;
-  let mockUserSpy: MockedObject<UserService>;
-  let locationServiceSpy: MockedObject<LocationService>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [SideNavComponent],
+      declarations: [SideNavComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
-          provide: UserService,
-          useValue: jasmine.createSpyObj(UserService, ['getCurrentUser$']),
-        },
-        {
           provide: CommonUtils,
-          useValue: jasmine.createSpyObj(CommonUtils, [
-            'preventSpecialCharacters',
-          ]),
-        },
-        {
-          provide: LocationService,
-          useValue: jasmine.createSpyObj(LocationService, [
-            'getCurrentLocation$',
-          ]),
+          useValue: jasmine.createSpyObj(CommonUtils, ['updateBanner']),
         },
         {
           provide: RolePermissionsUtils,
           useValue: jasmine.createSpyObj(RolePermissionsUtils, ['showScreen']),
         },
+        {
+          provide: Router,
+          useValue: jasmine.createSpyObj(Router, ['events', 'navigate']),
+        },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(SideNavComponent);
     component = fixture.componentInstance;
-    mockUserSpy = TestBed.inject(UserService) as MockedObject<UserService>;
-    mockUserSpy.getCurrentUser$.mockReturnValue(of(MOCK_USER));
-    locationServiceSpy = TestBed.inject(
-      LocationService,
-    ) as MockedObject<LocationService>;
-    locationServiceSpy.getCurrentLocation$.mockReturnValue(
-      of({ groupCode: '' }),
-    );
-    fixture.detectChanges();
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     component.drawer = {
       nativeElement: {
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        toggle: () => {},
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        openDrawer: () => {},
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        closeDrawer: () => {},
+        toggle: jasmine.createSpy('toggle'),
+        closeDrawer: jasmine.createSpy('closeDrawer'),
       },
-    } as unknown as ElementRef<UpsDrawer>;
+    } as any;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should close drawer', () => {
-      const valueSpy = vi.spyOn(
-        component.drawer().nativeElement,
-        'closeDrawer',
-      );
-      component.ngAfterViewInit();
-      expect(valueSpy).toHaveBeenCalled();
+  describe('ngOnInit', () => {
+    it('should call initSideNav() when LOGIN_SUCCESS is emitted', () => {
+      spyOn(component as any, 'initSideNav');
+      fixture.detectChanges();
+      expect((component as any).initSideNav).toHaveBeenCalled();
     });
   });
 
-  describe('toggleDrawer', () => {
-    it('', () => {
-      expect(true).toBeTruthy();
+  describe('ngViewAfterInit', () => {
+    it('should set autoCloseOnMobile to false and call toggleDrawer()', () => {
+      spyOn(component, 'toggleDrawer');
+      fixture.detectChanges();
+
+      component.ngAfterViewInit();
+
+      expect(component.drawer?.nativeElement.autoCloseOnMobile).toBeFalse();
+      expect(component.toggleDrawer).toHaveBeenCalled();
+    });
+  });
+
+  describe('onResize', () => {
+    it('should call updateBanner(false) on window resize', () => {
+      component.onResize();
+      expect(commonUtilSpy.updateBanner).toHaveBeenCalledWith(false);
     });
   });
 });

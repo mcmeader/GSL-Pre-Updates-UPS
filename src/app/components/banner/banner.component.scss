@@ -6,6 +6,8 @@
   width: calc(100vw - 50px);
   margin: auto 0;
   padding: 0px;
+  z-index: 2;
+  position: relative;
 
   & .icon {
     height: 3.125rem;
@@ -37,7 +39,7 @@
   }
 
   & .nav-open {
-    padding-left: 10.45vw;
+    padding-left: 200px;
   }
 
   & .background-success {
@@ -48,7 +50,6 @@
     background-color: rgba(51, 153, 0, 0.2);
     border: 1px solid rgb(144, 216, 109);
   }
-
   & .caution-container {
     display: flex;
     flex-direction: column;
@@ -63,14 +64,14 @@
     }
 
     & .file-upload-response-container {
-      z-index: 1000;
+      z-index: 2;
       background-color: #fff !important;
-      height: auto;
+      height: 300px;
 
       & .results-from-upload {
         display: flex;
         max-height: 300px;
-        overflow-y: auto;
+        overflow-y: scroll;
         flex-direction: column;
         background-color: rgba(255, 181, 0, 0.2);
         border: 1px solid rgba(255, 181, 0, 1);
@@ -78,12 +79,21 @@
         padding: 10px;
         width: calc(100vw - 50px);
       }
+
+      & .sub-headers-file-upload {
+        font-weight: 600;
+      }
+
+      & .error-message {
+        margin-top: 1rem;
+      }
     }
   }
 
   & .fail-container {
     display: flex;
     flex-direction: column;
+    background: #fff;
 
     & .background-fail {
       display: flex;
@@ -100,7 +110,6 @@
       justify-content: space-around;
       text-align: center;
       background-color: #c003;
-      width: min-content;
       border: 1px solid rgb(204, 0, 0);
       border-top: none;
       padding: 10px;

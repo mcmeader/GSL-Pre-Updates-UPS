@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <title>icon / Hamburger</title>
-    <g id="icon-/-hamburger" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <g fill="#FFFFFF" id="Menu/menu">
-            <path d="M3,17.97 L20.955,17.97 L20.955,15.975 L3,15.975 L3,17.97 L3,17.97 Z M3,12.9825 L20.955,12.9825 L20.955,10.9875 L3,10.9875 L3,12.9825 L3,12.9825 Z M3,6 L3,7.995 L20.955,7.995 L20.955,6 L3,6 L3,6 Z"></path>
-        </g>
-    </g>
-</svg>

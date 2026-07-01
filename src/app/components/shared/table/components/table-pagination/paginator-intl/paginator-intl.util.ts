@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { MatPaginatorIntl } from '@angular/material/paginator';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 import { Subject } from 'rxjs';
 import { PAGINATOR } from '../table-pagination.constants';
 
@@ -11,6 +11,7 @@ export class PaginatorIntlUtil implements MatPaginatorIntl {
   lastPageLabel = $localize`Last page`;
   nextPageLabel = $localize`Next page`;
   previousPageLabel = $localize`Previous page`;
+
   getRangeLabel(page: number, pageSize: number, length: number) {
     const nextPageVal = (page + 1) * pageSize;
     const nextPage = nextPageVal > length ? length : nextPageVal;

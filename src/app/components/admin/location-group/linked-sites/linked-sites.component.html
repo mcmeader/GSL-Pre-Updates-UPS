@@ -3,55 +3,63 @@
     <h2>
       {{ CONSTANTS.TOP_LEFT_TEXT }}
     </h2>
-    @if (group()) {
-      <h2>{{ CONSTANTS.TOP_RIGHT_TEXT }} {{ group()?.code }}</h2>
+    @if (group) {
+      <h2>{{ CONSTANTS.TOP_RIGHT_TEXT }} {{ group.code }}</h2>
     }
   </div>
 
-  @if (!group() && !isEditMode && !isTextChanged) {
+  @if (!group && !isEditMode && !isTextChanged) {
     <div class="description">
       {{ CONSTANTS.DESCRIPTIONS }}
     </div>
   }
   <!-- Current Site Table -->
   <div class="current-site-table">
-    <table matSort mat-table [dataSource]="dataSource">
+    <table mat-table matSort [dataSource]="dataSource">
       <caption>
         Linked Site
       </caption>
       <!-- Group -->
       <ng-container matColumnDef="code">
-        <th *matHeaderCellDef id="group-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="group-headers">
           <ion-row class="th-text"> {{ COLUMNTEXT.GROUP }}</ion-row>
         </th>
         <td
+          mat-cell
           *matCellDef="let location; let i = index"
           headers="group-headers"
-          mat-cell
         >
           <ion-item
             class="custom-input-item"
-            [class]="{ 'focus-border': activeTextBox === 'code' }"
-            [lines]="'none'"
+            [ngClass]="{ 'focus-border': activeTextBox === 'code' }"
+            lines="none"
           >
             <ion-input
               #input
               class="input-control"
               [(ngModel)]="location.code"
-              (ionBlur)="activeTextBox = ''"
+              maxlength="10"
               (ionFocus)="activeTextBox = 'code'"
-              (keypress)="preventSpecialCharacters($event)"
+              (ionBlur)="activeTextBox = ''"
               (ngModelChange)="onCodeChange($event)"
-            />
-            @if (activeTextBox === "code") {
-              <img
-                #img
-                alt="cancel"
-                class="clear-search-text-icons"
-                onkeypress="clearText('code', i)"
-                src="assets/clear-text-field.svg"
-                (click)="clearText('code', i)"
-              />
+              (keypress)="preventSpecialCharacters($event)"
+              [clearInput]="false"
+            ></ion-input>
+            @if (location?.code) {
+              <ion-button
+                slot="end"
+                fill="clear"
+                class="clear-btn"
+                (click)="clearText('code', i); $event.stopPropagation()"
+                (keydown.enter)="clearText('code', i)"
+                aria-label="Clear code"
+              >
+                <img
+                  class="clear-search-text-icons"
+                  alt=""
+                  [src]="IMAGES.CLEAR"
+                />
+              </ion-button>
             }
           </ion-item>
         </td>
@@ -59,144 +67,152 @@
 
       <!-- Description -->
       <ng-container matColumnDef="name">
-        <th *matHeaderCellDef id="description-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="description-headers">
           <ion-row class="th-text"> {{ COLUMNTEXT.NAME_OR_DESC }}</ion-row>
         </th>
 
         <td
+          mat-cell
           *matCellDef="let location; let i = index"
           headers="description-headers"
-          mat-cell
         >
           <ion-item
             class="custom-input-item"
-            [class]="{ 'focus-border': activeTextBox === 'name' }"
+            [ngClass]="{ 'focus-border': activeTextBox === 'name' }"
             [lines]="'none'"
           >
             <ion-input
-              #descriptionModel="ngModel"
               class="input-control"
+              #descriptionModel="ngModel"
               maxlength="30"
               [(ngModel)]="location.name"
-              (ionBlur)="activeTextBox = ''"
               (ionFocus)="activeTextBox = 'name'"
+              (ionBlur)="activeTextBox = ''"
               (keypress)="preventSpecialCharacters($event)"
+              (ngModelChange)="onNameChange($event)"
+              [clearInput]="false"
               (keypress)="
                 commonUtils.preventSpecialCharacters(
                   $event,
-                  SPECIAL_CHARS.ALPHABET_NUMBER
+                  SpecialCharacters.ALPHABET_NUMBER
                 )
               "
-              (ngModelChange)="onNameChange($event)"
-            />
-            @if (activeTextBox === "name") {
-              <img
-                #img
-                alt="cancel"
-                class="clear-search-text-icons"
-                src="assets/clear-text-field.svg"
-                (click)="clearText('name', i)"
-              />
+            ></ion-input>
+            @if (location?.name) {
+              <ion-button
+                slot="end"
+                fill="clear"
+                class="clear-btn"
+                (click)="clearText('name', i); $event.stopPropagation()"
+                (keydown.enter)="clearText('name', i)"
+                aria-label="Clear description"
+              >
+                <img
+                  class="clear-search-text-icons"
+                  alt=""
+                  [src]="IMAGES.CLEAR"
+                />
+              </ion-button>
             }
           </ion-item>
         </td>
       </ng-container>
 
       <!-- Number of Sites. -->
-      <ng-container matColumnDef="siteCount">
-        <th *matHeaderCellDef id="noOfSites-headers" mat-header-cell>
-          <ion-row class="th-text"> {{ COLUMNTEXT.SITE_COUNT }}</ion-row>
+      <ng-container matColumnDef="numberOfSites">
+        <th mat-header-cell *matHeaderCellDef id="noOfSites-headers">
+          <ion-row class="th-text"> {{ COLUMNTEXT.NUMBER_OF_SITES }}</ion-row>
         </th>
 
         <td
-          *matCellDef="let location"
-          class="padding-left"
-          headers="noOfSites-headers"
           mat-cell
+          *matCellDef="let location"
+          headers="noOfSites-headers"
+          class="padding-left"
         >
-          {{ location?.siteCount }}
+          {{ location?.numberOfSites }}
         </td>
       </ng-container>
 
       <!-- Action -->
       <ng-container matColumnDef="action">
-        <th *matHeaderCellDef class="action-header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef class="action-header">
           <ion-row class="th-text center"> {{ COLUMNTEXT.ACTION }} </ion-row>
         </th>
         <td
-          *matCellDef="let location; let i = index"
-          class="action-btn-container"
-          headers="action-headers"
           mat-cell
+          *matCellDef="let location; let i = index"
+          headers="action-headers"
+          class="action-btn-container"
         >
+          <!-- SAVE -->
           <ion-button
             class="btn"
-            expand="full"
             fill="clear"
-            [disabled]="!isTextChanged"
+            expand="full"
+            [disabled]="!isTextChanged || isUndoing"
             (click)="save(location)"
           >
             <ion-icon
               class="icon"
               slot="icon-only"
               [src]="
-                isTextChanged
-                  ? 'assets/check-circle-outline.svg'
-                  : 'assets/check-circle-outline-gray.svg'
+                !isTextChanged || isUndoing
+                  ? IMAGES.CHECK_CIRCLE_OUTLINE_GREY
+                  : IMAGES.CHECK_CIRCLE_OUTLINE
               "
-            />
+            ></ion-icon>
           </ion-button>
 
+          <!-- UNDO -->
           <ion-button
             class="btn"
-            expand="full"
             fill="clear"
-            [disabled]="!isTextChanged"
-            (click)="refresh()"
+            expand="full"
+            [disabled]="!isTextChanged || isUndoing"
+            (click)="undo()"
           >
             <ion-icon
               class="icon"
               slot="icon-only"
               [src]="
-                isTextChanged
-                  ? 'assets/refresh-outline.svg'
-                  : 'assets/refresh-outline-grey.svg'
+                !isTextChanged || isUndoing
+                  ? IMAGES.REFRESH_OUTLINE_GREY
+                  : IMAGES.REFRESH_OUTLINE
               "
-            />
+            ></ion-icon>
           </ion-button>
 
-          @if (!group()?.linkedSites?.length) {
+          @if (!group.linkedSites.length) {
             <ion-button
               class="btn"
-              expand="full"
               fill="clear"
-              [disabled]="isDeleteDisabled()"
+              expand="full"
+              [disabled]="isDeleteDisabled"
               (click)="onDelete(location.code, i)"
             >
               <ion-icon
                 class="icon"
                 slot="icon-only"
                 [src]="
-                  isDeleteDisabled()
-                    ? 'assets/trash-red-inactive.svg'
-                    : 'assets/trash-red.svg'
+                  isDeleteDisabled ? IMAGES.DELETE_INACTIVE : IMAGES.DELETE
                 "
-              />
+              ></ion-icon>
             </ion-button>
           }
         </td>
       </ng-container>
 
-      <tr *matHeaderRowDef="DISPLAYED_COLS" mat-header-row sticky="true"></tr>
+      <tr mat-header-row *matHeaderRowDef="DISPLAYED_COLS" sticky="true"></tr>
 
       <tr
-        *matRowDef="let row; columns: DISPLAYED_COLS; let i = index"
         mat-row
+        *matRowDef="let row; columns: DISPLAYED_COLS; let i = index"
       ></tr>
 
       <tr *matNoDataRow>
         <td [attr.colspan]="DISPLAYED_COLS.length">
-          <app-no-results-found />
+          <app-no-results-found></app-no-results-found>
         </td>
       </tr>
     </table>
@@ -206,28 +222,25 @@
   <!-- Linked Sites Table -->
   <div
     class="linked-site-table"
-    [class]="{ 'no-result': !linkedSiteDataSource.data.length }"
+    [ngClass]="{ 'no-result': !linkedSiteDataSource.data.length }"
   >
-    <table matSort mat-table [dataSource]="linkedSiteDataSource">
+    <table mat-table matSort [dataSource]="linkedSiteDataSource">
       <caption>
         Linked Group Site
       </caption>
       <!-- Sites -->
       <ng-container matColumnDef="sites">
-        <th *matHeaderCellDef id="sites-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="sites-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LINKED_SITES,
-              control: sitesData.formControl,
-              rightAlign: false,
-              placeholder: CONSTANTS.SEARCH_SITES_PLACEHOLDER,
-              max: 20,
-              allowedSpecialChars: SPECIAL_CHARS.NO_SPACE,
-            }"
+            [columnName]="COLUMNTEXT.LINKED_SITES"
+            [control]="sitesData.formControl"
+            [maxLength]="20"
+            [placeholder]="CONSTANTS.SEARCH_SITES_PLACEHOLDER"
+            [allowedSpecialChars]="SpecialCharacters.ALPHABET_NUMBER_NO_SPACE"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
-        <td *matCellDef="let location" headers="sites-headers" mat-cell>
+        <td mat-cell *matCellDef="let location" headers="sites-headers">
           <div>
             <a class="hyperlink" (click)="locationProfile(location)">
               {{ location?.code }}
@@ -238,35 +251,31 @@
 
       <!-- Slic -->
       <ng-container matColumnDef="slic">
-        <th *matHeaderCellDef id="slic-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="slic-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.SLIC,
-              control: slicData.formControl,
-              rightAlign: false,
-              placeholder: CONSTANTS.ENTER,
-              max: 30,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
+            [columnName]="COLUMNTEXT.SLIC"
+            [control]="slicData.formControl"
+            [maxLength]="30"
+            [placeholder]="CONSTANTS.ENTER"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
-        <td *matCellDef="let location" headers="slic-headers" mat-cell>
+        <td mat-cell *matCellDef="let location" headers="slic-headers">
           <div>{{ location?.slic }}</div>
         </td>
       </ng-container>
 
-      <tr *matHeaderRowDef="TABLE_COLUMNS; sticky: true" mat-header-row></tr>
+      <tr mat-header-row *matHeaderRowDef="TABLE_COLUMNS; sticky: true"></tr>
 
       <tr
-        *matRowDef="let row; columns: TABLE_COLUMNS; let i = index"
         mat-row
+        *matRowDef="let row; columns: TABLE_COLUMNS; let i = index"
       ></tr>
 
-      <tr *matNoDataRow class="mat-row">
+      <tr class="mat-row" *matNoDataRow>
         <td
-          [attr.colspan]="DISPLAYED_COLS.length"
           class="mat-cell no-bottom-border no-result-col"
+          [attr.colspan]="DISPLAYED_COLS.length"
         >
           <h3 class="no-results">{{ CONSTANTS.NO_SITES }}</h3>
         </td>

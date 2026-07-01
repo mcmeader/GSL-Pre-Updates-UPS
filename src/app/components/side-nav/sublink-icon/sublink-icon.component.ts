@@ -1,27 +1,29 @@
-import { Component, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { IMAGE_SRC } from '../../shared/shared-constants';
 import { DONE } from './sublink-icon.constants';
-import { IonIcon } from '@ionic/angular/standalone';
+import { currentLocale } from 'src/app/locale.config';
 
 @Component({
   selector: 'app-sublink-icon',
   templateUrl: './sublink-icon.component.html',
   styleUrls: ['./sublink-icon.component.scss'],
-  imports: [RouterLink, IonIcon],
+  standalone: false,
 })
 export class SublinkIconComponent {
-  private router = inject(Router);
-
-  readonly displayText = input.required<string>();
-  readonly route = input.required<string>();
+  @Input({ required: true }) route!: string;
+  @Input({ required: true }) displayText!: string;
 
   readonly DONE = DONE;
+  readonly IMAGES = IMAGE_SRC;
 
-  get isActive(): any {
-    return this.router.url.includes(this.route());
+  constructor(private router: Router) {}
+
+  get isActive() {
+    return this.router.url.includes(this.route);
   }
 
-  get link(): any {
-    return `${this.route()}`;
+  get link() {
+    return `${currentLocale()}/${this.route}`;
   }
 }

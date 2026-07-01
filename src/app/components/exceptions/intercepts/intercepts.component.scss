@@ -1,0 +1,166 @@
+.intercept-body {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+
+  .table-container {
+    margin: 1.5rem 2.5rem;
+    border: 1px solid #979797;
+    border-top: none;
+    height: 72vh;
+    overflow: auto;
+
+    .intercept-table-wrapper {
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 14px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 29px !important;
+      }
+
+      .date-header {
+        display: flex;
+        align-items: center;
+        justify-content: left;
+        padding-left: 1rem;
+        background-color: #e4e4e4;
+        border: 1px solid #9b9b9b;
+        border-left: none;
+        white-space: nowrap;
+        font-size: 12px;
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        height: 30px;
+        font-weight: 500;
+      }
+
+      .search-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        justify-content: left;
+        padding: 0rem 1rem 0.5rem 1rem;
+        height: 4.375rem;
+      }
+
+      .date-data-column {
+        padding-left: 1rem;
+        text-align: left;
+      }
+
+      .w-20-percentage {
+        width: 20%;
+      }
+
+      .w-11-percentage {
+        width: 11%;
+      }
+
+      .right-arrow-icon,
+      .down-arrow-icon {
+        cursor: pointer;
+        font-size: 12px;
+        margin-right: 1rem;
+        margin-bottom: 0.125rem;
+      }
+
+      ::ng-deep {
+        .mat-mdc-header-cell {
+          padding: 0 !important;
+        }
+
+        app-table-time-picker {
+          .th-text {
+            display: flex;
+            align-items: center;
+            background-color: #e4e4e4;
+            border: 1px solid #9b9b9b;
+            border-left: none;
+            height: 30px;
+            margin-top: -11px;
+            font-weight: 500;
+            font-size: 12px;
+          }
+
+          .search-wrapper {
+            justify-content: flex-start;
+            margin-left: 1rem;
+          }
+
+          .search-header-labels {
+            padding-block-start: 12px;
+            position: relative;
+            ion-input {
+              border: 1px solid #ccc;
+              height: 40px;
+              --padding-start: 11px;
+              width: 151px;
+              min-height: 40px;
+            }
+            ngx-material-timepicker-toggle {
+              top: 19px;
+              right: 5px;
+            }
+          }
+        }
+
+        .date-picker-wrapper {
+          .mdc-text-field {
+            max-width: 157px;
+          }
+          .mat-mdc-form-field-flex,
+          .mat-datepicker-input {
+            align-items: center;
+            font-size: 14px;
+          }
+          .mdc-notched-outline__leading {
+            border-top-left-radius: var(--mdc-shape-small, 2px);
+            border-bottom-left-radius: var(--mdc-shape-small, 2px);
+          }
+          .mdc-notched-outline__trailing {
+            border-top-right-radius: var(--mdc-shape-small, 2px);
+            border-bottom-right-radius: var(--mdc-shape-small, 2px);
+          }
+          .mdc-icon-button {
+            --mdc-icon-button-state-layer-size: 40px;
+          }
+        }
+
+        .expand-collapse-row {
+          display: flex;
+          align-items: center;
+        }
+
+        .no-expand-row {
+          display: flex;
+          align-items: center;
+          margin-left: 1.75rem;
+        }
+      }
+    }
+
+    .no-results {
+      height: 54vh;
+    }
+  }
+}
+
+.expand-button {
+  height: 11.5px;
+  width: 5.7px;
+  justify-content: center;
+}
+
+.intercept-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.date-picker-gap {
+  align-self: center;
+  border-top: 1px solid #cccccc;
+  margin: 0.8rem 0.25rem 0rem 0.25rem;
+  width: 0.8rem;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

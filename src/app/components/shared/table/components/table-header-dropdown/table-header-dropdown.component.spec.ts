@@ -1,6 +1,12 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject } from 'rxjs';
 import { STATUS_OPTIONS } from '../../../shared-constants';
 import { TableHeaderDropdownComponent } from './table-header-dropdown.component';
@@ -16,9 +22,13 @@ describe('TableHeaderDropdownComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TableHeaderDropdownComponent],
+      declarations: [TableHeaderDropdownComponent],
+      imports: [MatTooltipModule],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(TableHeaderDropdownComponent);
     component = fixture.componentInstance;
     component.searchResults = [
@@ -36,25 +46,25 @@ describe('TableHeaderDropdownComponent', () => {
 
   describe('ngOnInit', () => {
     it('should reset values when resetData input is triggered', () => {
-      component.searchResults().forEach((value) => (value.selected = false));
+      component.searchResults.forEach((value) => (value.selected = false));
       component.displayedTitle = '';
       component.selectAllModel = false;
       component.ngOnInit();
 
-      component.resetData().next(true);
+      component.resetData.next(true);
 
-      expect(component.selectAllModel).toBe(true);
-      expect(component.displayedTitle()).toEqual(STATUS_OPTIONS.ALL_SELECTED);
-      component
-        .searchResults()
-        .forEach((value) => expect(value.selected).toBe(true));
+      expect(component.selectAllModel).toBeTrue();
+      expect(component.displayedTitle).toEqual(STATUS_OPTIONS.ALL_SELECTED);
+      component.searchResults.forEach((value) =>
+        expect(value.selected).toBeTrue(),
+      );
     });
   });
 
   describe('selectAll', () => {
     it('should emit empty string on all select when all checked', fakeAsync(() => {
-      const spy = vi.spyOn(component.checkboxesUpdated, 'emit');
-      component.searchResults().forEach((item) => {
+      const spy = spyOn(component.checkboxesUpdated, 'emit');
+      component.searchResults.forEach((item) => {
         item.selected = false;
       });
       component.selectAllModel = true;
@@ -63,14 +73,14 @@ describe('TableHeaderDropdownComponent', () => {
 
       expect(spy).toHaveBeenCalledWith('');
       expect(component.checkedData).toEqual(testItems);
-      component.searchResults().forEach((item) => {
-        expect(item.selected).toBe(true);
+      component.searchResults.forEach((item) => {
+        expect(item.selected).toBeTrue();
       });
     }));
 
     it('should emit n/a on all select when all checked', fakeAsync(() => {
-      const spy = vi.spyOn(component.checkboxesUpdated, 'emit');
-      component.searchResults().forEach((item) => {
+      const spy = spyOn(component.checkboxesUpdated, 'emit');
+      component.searchResults.forEach((item) => {
         item.selected = true;
       });
       component.selectAllModel = false;
@@ -78,10 +88,10 @@ describe('TableHeaderDropdownComponent', () => {
       component.selectAll();
       tick();
 
-      expect(spy).toHaveBeenCalledWith('0');
+      expect(spy).toHaveBeenCalledWith('n/a');
       expect(component.checkedData).toEqual([]);
-      component.searchResults().forEach((item) => {
-        expect(item.selected).toBe(false);
+      component.searchResults.forEach((item) => {
+        expect(item.selected).toBeFalse();
       });
     }));
   });
@@ -89,12 +99,12 @@ describe('TableHeaderDropdownComponent', () => {
   describe('updateCheckbox', () => {
     it('should emit selected options', fakeAsync(() => {
       component.checkedData = [...testItems];
-      component.searchResults()[2].selected = false;
+      component.searchResults[2].selected = false;
       component.checkedData.pop();
       component.selectAllModel = false;
 
       const expectedValue = component.checkedData.map((value) => value.id);
-      const spy = vi.spyOn(component.checkboxesUpdated, 'emit');
+      const spy = spyOn(component.checkboxesUpdated, 'emit');
       component.updateCheckbox();
       tick();
       expect(spy).toHaveBeenCalledWith(expectedValue);

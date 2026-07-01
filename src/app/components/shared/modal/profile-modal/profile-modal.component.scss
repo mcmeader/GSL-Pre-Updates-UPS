@@ -89,32 +89,6 @@
   }
 }
 
-.employee-id,
-.user-id,
-.user-email,
-.last-name,
-.first-name {
-  ::ng-deep {
-    .input {
-      width: 13.625rem !important;
-    }
-    .form-control {
-      width: 13.625rem !important;
-    }
-    .suffix {
-      display: none;
-    }
-  }
-}
-
-.user-role {
-  ::ng-deep {
-    .ng-select-container {
-      width: 7.75rem !important;
-    }
-  }
-}
-
 .option {
   display: flex;
   flex-direction: row;

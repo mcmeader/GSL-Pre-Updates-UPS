@@ -1,30 +1,26 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { LocationService } from '@services/admin/location/location.service';
-import { BUTTON_CLICK } from '@shared/modal/shared/exit-modal/exit-modal.constants';
-import { CommonUtils } from '@utils/common/common.utils';
 import { of } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import type { MockedObject } from 'vitest';
+import { BUTTON_CLICK } from 'src/app/components/shared/modal/exit-modal/exit-modal.constants';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { AddGroupComponent } from './add-group.component';
 
 describe('AddGroupComponent', () => {
   let component: AddGroupComponent;
   let fixture: ComponentFixture<AddGroupComponent>;
-  let matDialogSpy: MockedObject<MatDialog>;
-  let dialogRefSpy: MockedObject<MatDialogRef<AddGroupComponent>>;
-  let locationServiceSpy: MockedObject<LocationService>;
-  let commonUtilSpy: MockedObject<CommonUtils>;
+  let matDialogSpy: jasmine.SpyObj<MatDialog>;
+  let dialogRefSpy: jasmine.SpyObj<MatDialogRef<AddGroupComponent>>;
+  let locationServiceSpy: jasmine.SpyObj<LocationService>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [AddGroupComponent],
+      declarations: [AddGroupComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: MatDialogRef,
@@ -50,30 +46,31 @@ describe('AddGroupComponent', () => {
       ],
     }).compileComponents();
   });
+
   beforeEach(() => {
     fixture = TestBed.createComponent(AddGroupComponent);
     component = fixture.componentInstance;
-    matDialogSpy = TestBed.inject(MatDialog) as MockedObject<MatDialog>;
+    matDialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
 
-    matDialogSpy.open.mockReturnValue({
+    matDialogSpy.open.and.returnValue({
       afterClosed: () => of({ button: BUTTON_CLICK.REJECT }),
     } as MatDialogRef<typeof component>);
 
-    dialogRefSpy = TestBed.inject(MatDialogRef) as MockedObject<
+    dialogRefSpy = TestBed.inject(MatDialogRef) as jasmine.SpyObj<
       MatDialogRef<AddGroupComponent>
     >;
 
     locationServiceSpy = TestBed.inject(
       LocationService,
-    ) as MockedObject<LocationService>;
-    locationServiceSpy.addLocationGroup.mockReturnValue(
+    ) as jasmine.SpyObj<LocationService>;
+    locationServiceSpy.addLocationGroup.and.returnValue(
       of({
         response: 'success',
         code: 200,
         status: 'OK',
       }),
     );
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
 
     fixture.detectChanges();
   });

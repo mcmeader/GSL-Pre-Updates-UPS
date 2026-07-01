@@ -1,7 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import type { MockedObject } from 'vitest';
-
 import {
+  HttpErrorResponse,
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
@@ -9,30 +7,104 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
-import type {
-  ExceptionScanRequest,
-  HeavyGoodsForecastRequest,
-} from '@models/reports/reports.model';
-import {
-  heavygoodsForecast,
-  mockExceptionScans,
-  mockHttpErrorResponse,
-} from '@shared/mock-api-return-values.constants';
-import { CommonUtils } from '@utils/common/common.utils';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { ErrorhandleService } from '../../error-handling/error-handle/errorhandle.service';
 import { OtherReportsService } from './other-reports.service';
+
+export const mockRetailActivityReport = {
+  retailActivity: [
+    {
+      trackNo: 'test track number',
+      event: 'TEST event',
+      time: '2023-11-03',
+      receivedBy: 'TEST user',
+    },
+  ],
+  location: 'NHLEE',
+  date: '2023-11-11',
+};
+
+export const mockAgedStatusReport = {
+  agedRetailStatus: [
+    {
+      returnToUps: '***',
+      trackno: '1Z1801790300207565',
+      event: 'UPS DRIVER DELIVERY',
+      time: '06-21-2023 10:35',
+    },
+  ],
+  location: 'NHLEE',
+};
+
+export const mockNonBarCodeReport = {
+  nonUpsBarcode: [
+    {
+      loop: 'OM9',
+      trackNo: 'UPSOMN0017392',
+      dateTime: '7/26/2023  11:56:00 AM',
+      type: 'B',
+    },
+  ],
+};
+
+export const mockAgedPackageRoutes = {
+  agedPkgRoutes: [
+    {
+      route: 'PPM',
+    },
+    {
+      route: '001',
+    },
+  ],
+};
+
+export const mockAgedPackageStatusReport = {
+  response: {
+    agedPackageStatus: [
+      {
+        city: 'AUSTIN',
+        code: 'NI1ADL',
+        customer: 'HARSHA SRI',
+        date: '2023-10-26',
+        dropOffDate: '2023-11-09',
+        loop: '001',
+        street: 'SAN ANTONIO ST',
+        trackNo: '1Z1144YY2411142754',
+      },
+    ],
+    location: 'HEERENVEEN',
+    loop: 'all',
+    printed: 'Fri Dec 01 13:51',
+  },
+};
+
+export const mockPackageNotFoundReport = {
+  packageNotFound: [
+    {
+      date: '10/5/2023',
+      trackingnumber: '1Z1271220201196358',
+      scancode: 'PNF',
+      customername: 'TUNDRA USER',
+      streetname: 'WREN',
+      city: 'STRATFORD',
+      loop: 'QA3',
+    },
+  ],
+};
 
 describe('OtherReportsService', () => {
   let service: OtherReportsService;
   let httpMock: HttpTestingController;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let errorHandleSpy: MockedObject<ErrorhandleService>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
+  let errorHandleSpy: jasmine.SpyObj<ErrorhandleService>;
+
   beforeEach(() => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     TestBed.configureTestingModule({
-      imports: [],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         OtherReportsService,
         {
@@ -50,52 +122,58 @@ describe('OtherReportsService', () => {
         provideHttpClientTesting(),
       ],
     });
-    service = TestBed.inject(OtherReportsService);
-  });
-  beforeEach(() => {
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
+
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     errorHandleSpy = TestBed.inject(
       ErrorhandleService,
-    ) as MockedObject<ErrorhandleService>;
-    errorHandleSpy.handleError.mockReturnValue(of(true));
+    ) as jasmine.SpyObj<ErrorhandleService>;
+    errorHandleSpy.handleError.and.returnValue(of(true));
     httpMock = TestBed.inject(HttpTestingController);
     service = TestBed.inject(OtherReportsService);
   });
+
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
-  describe('getExceptionScansReport', () => {
-    const exceptionScanRequest: ExceptionScanRequest = {
-      sortCode: 'All',
-      sortDate: '07-17-2024',
+
+  describe('getRetailActivityReport', () => {
+    const retailActivityRequest = {
+      date: '2023-11-11',
+      locationCode: 'NHLEE',
     };
-    it('should get Exception Scans Report', () => {
+    it('should get Retail Activity reports', () => {
       service
-        .getExceptionScansReport(exceptionScanRequest)
+        .getRetailActivityReport(retailActivityRequest)
         .subscribe((event) => {
-          expect(event.response.exceptionScans).toEqual(mockExceptionScans);
+          expect(event.response).toEqual(mockRetailActivityReport);
         });
+
       const request = httpMock.expectOne(
-        `${service.baseUrl}Exception-Scans-Report?sortCode=${exceptionScanRequest.sortCode}&sortDate=${exceptionScanRequest.sortDate}`,
+        `${service.baseUrl}retail-activity-report?date=2023-11-11&locationCode=NHLEE`,
       );
       expect(request.request.method).toBe('GET');
       request.flush({
-        response: {
-          exceptionScans: mockExceptionScans,
-        },
+        response: mockRetailActivityReport,
       });
       httpMock.verify();
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
     });
+
     it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}Exception-Scans-Report?sortCode=${exceptionScanRequest.sortCode}&sortDate=${exceptionScanRequest.sortDate}`;
-      service.getExceptionScansReport(exceptionScanRequest).subscribe(() => {
+      const url = `${service.baseUrl}retail-activity-report?date=2023-11-11&locationCode=NHLEE`;
+
+      service.getRetailActivityReport(retailActivityRequest).subscribe(() => {
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
         expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          mockHttpErrorResponse(url),
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
           400,
-          'OtherReports Service: Exception Scans Report',
+          'Report Service: Get Retail Activity Report',
         );
       });
       httpMock
@@ -105,43 +183,235 @@ describe('OtherReportsService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe('getHeavyGoodsForecastReport', () => {
-    const heavyGoodsForecastRequest: HeavyGoodsForecastRequest = {
-      fromDate: '07-17-2024',
-      toDate: '07-17-2024',
-      inboundForecast: 'Date',
+
+  describe('getAgedRetailStatusReport', () => {
+    const agedRetailStatusRequest = {
+      locationCode: 'NHLEE',
+      locale: 'en',
     };
-    it('should get HeavyGoods Forecast Report', () => {
+    it('should get Retail Activity reports', () => {
       service
-        .getHeavyGoodsForecastReport(heavyGoodsForecastRequest)
+        .getAgedRetailStatusReport(agedRetailStatusRequest)
         .subscribe((event) => {
-          expect(event.response.heavygoodsForecast).toEqual(heavygoodsForecast);
+          expect(event.response).toEqual(mockAgedStatusReport);
         });
+
       const request = httpMock.expectOne(
-        `${service.baseUrl}Heavygoods-Forecast-Report?fromDate=${heavyGoodsForecastRequest.fromDate}&toDate=${heavyGoodsForecastRequest.toDate}&inboundForecast=${heavyGoodsForecastRequest.inboundForecast}`,
+        `${service.baseUrl}aged-retail-status-report?locationCode=NHLEE&locale=en`,
       );
       expect(request.request.method).toBe('GET');
       request.flush({
-        response: {
-          heavygoodsForecast: heavygoodsForecast,
-        },
+        response: mockAgedStatusReport,
       });
       httpMock.verify();
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
     });
+
     it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}Heavygoods-Forecast-Report?fromDate=${heavyGoodsForecastRequest.fromDate}&toDate=${heavyGoodsForecastRequest.toDate}&inboundForecast=${heavyGoodsForecastRequest.inboundForecast}`;
+      const url = `${service.baseUrl}aged-retail-status-report?locationCode=NHLEE&locale=en`;
+
       service
-        .getHeavyGoodsForecastReport(heavyGoodsForecastRequest)
+        .getAgedRetailStatusReport(agedRetailStatusRequest)
         .subscribe(() => {
           expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
           expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-            mockHttpErrorResponse(url),
+            new HttpErrorResponse({
+              error: 'test',
+              url: url,
+              status: 400,
+              statusText: 'Bad Request',
+            }),
             400,
-            'OtherReports Service: HeavyGoodsForecast Report',
+            'Other Report Service: Get Aged Retail Status Report',
           );
         });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('getNonBarcodeReport', () => {
+    const nonUpsBarCodeRequest = {
+      locationCode: 'NHLEE',
+      date: '2023-11-11',
+    };
+    it('should get NonBarcode reports', () => {
+      service.getNonBarcodeReport(nonUpsBarCodeRequest).subscribe((event) => {
+        expect(event.response).toEqual(mockNonBarCodeReport);
+      });
+
+      const request = httpMock.expectOne(
+        `${service.baseUrl}non-UPS-barcode-extract-report?locationCode=NHLEE&date=${nonUpsBarCodeRequest.date}`,
+      );
+      expect(request.request.method).toBe('GET');
+      request.flush({
+        response: mockNonBarCodeReport,
+      });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}non-UPS-barcode-extract-report?locationCode=NHLEE&date=${nonUpsBarCodeRequest.date}`;
+
+      service.getNonBarcodeReport(nonUpsBarCodeRequest).subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Report Service: Get Non barcode Report',
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('getAgedPackageRoutes', () => {
+    it('should get AgedPackage routes list', () => {
+      service
+        .getAgedPackageRoutes({ locationcode: 'Test' })
+        .subscribe((event) => {
+          expect(event.response).toEqual(mockAgedPackageRoutes);
+        });
+      const request = httpMock.expectOne(
+        `${
+          service.baseUrl
+        }aged-package-status-report/routes?locationcode=${'Test'}`,
+      );
+      expect(request.request.method).toBe('GET');
+      request.flush({
+        response: mockAgedPackageRoutes,
+      });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${
+        service.baseUrl
+      }aged-package-status-report/routes?locationcode=${'Test'}`;
+      service.getAgedPackageRoutes({ locationcode: 'Test' }).subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Report Service: Get Aged package Routes',
+          BANNER_TYPE.ROUTES_ERROR,
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('getAgedPackageReport', () => {
+    const agedPackageStatusRequest = {
+      locationcode: 'NHLEE',
+      loop: 'Test',
+    };
+    it('should get agedPackageStatus reports', () => {
+      service
+        .getAgedPackageReport(agedPackageStatusRequest)
+        .subscribe((event) => {
+          expect(event.response).toEqual(mockAgedPackageStatusReport.response);
+        });
+
+      const request = httpMock.expectOne(
+        `${service.baseUrl}aged-package-status-report?locationcode=NHLEE&loop=${agedPackageStatusRequest.loop}`,
+      );
+      expect(request.request.method).toBe('GET');
+      request.flush({
+        response: mockAgedPackageStatusReport.response,
+      });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}aged-package-status-report?locationcode=NHLEE&loop=${agedPackageStatusRequest.loop}`;
+
+      service.getAgedPackageReport(agedPackageStatusRequest).subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Report Service: Get Aged package status Report',
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('getPackageNotFoundReport', () => {
+    const packageRequest = {
+      locationcode: 'NHLEE',
+    };
+    it('should get package not found reports', () => {
+      service.getPackageNotFoundReport(packageRequest).subscribe((event) => {
+        expect(event.response).toEqual(mockPackageNotFoundReport);
+      });
+
+      const request = httpMock.expectOne(
+        `${service.baseUrl}Package-Not-Found-report?locationcode=NHLEE`,
+      );
+      expect(request.request.method).toBe('GET');
+      request.flush({
+        response: mockPackageNotFoundReport,
+      });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}Package-Not-Found-report?locationcode=NHLEE`;
+
+      service.getPackageNotFoundReport(packageRequest).subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Report Service: Get package not found Report',
+        );
+      });
       httpMock
         .expectOne(url)
         .flush('test', { status: 400, statusText: 'Bad Request' });

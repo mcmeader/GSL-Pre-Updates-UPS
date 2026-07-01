@@ -1,10 +1,15 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject } from 'rxjs';
-import { STATUS_OPTIONS, STOP_TYPES } from '../../../shared-constants';
+import { STOP_TYPES } from 'src/app/components/operations/pickup-assignment/pickup/pickup.constants';
+import { STATUS_OPTIONS } from '../../../shared-constants';
 import { TableDropdownStatusComponent } from './table-dropdown-status.component';
 import {
   IDO_ICONS,
@@ -17,10 +22,13 @@ describe('TableDropdownStatusComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MatTooltipModule, TableDropdownStatusComponent],
+      declarations: [TableDropdownStatusComponent],
+      imports: [MatTooltipModule],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(TableDropdownStatusComponent);
     component = fixture.componentInstance;
     component.header = '';
@@ -31,8 +39,6 @@ describe('TableDropdownStatusComponent', () => {
       checkAllIds: true,
     };
     component.resetData = new BehaviorSubject(false);
-    component.showDropdown = true;
-
     fixture.detectChanges();
   });
 
@@ -61,19 +67,19 @@ describe('TableDropdownStatusComponent', () => {
         value.selected = false;
       });
 
-      component.resetData().next(true);
+      component.resetData.next(true);
 
-      expect(component.allOptionsSelected).toBe(true);
+      expect(component.allOptionsSelected).toBeTrue();
       expect(component.displayedData).toEqual(STATUS_OPTIONS.ALL_SELECTED);
       component.statusOptions.forEach((value) => {
-        expect(value.selected).toBe(true);
+        expect(value.selected).toBeTrue();
       });
     });
   });
 
   describe('onAllSelect', () => {
     it('should emit empty string on all select when all checked', fakeAsync(() => {
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
       component.statusOptions.forEach((item) => {
         item.selected = false;
       });
@@ -85,12 +91,12 @@ describe('TableDropdownStatusComponent', () => {
       expect(spy).toHaveBeenCalledWith('');
       expect(component.checkedData).toEqual(IDO_ICONS);
       component.statusOptions.forEach((item) => {
-        expect(item.selected).toBe(true);
+        expect(item.selected).toBeTrue();
       });
     }));
 
     it('should emit n/a on all select when all checked', fakeAsync(() => {
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
       component.statusOptions.forEach((item) => {
         item.selected = true;
       });
@@ -102,13 +108,13 @@ describe('TableDropdownStatusComponent', () => {
       expect(spy).toHaveBeenCalledWith('n/a');
       expect(component.checkedData).toEqual([]);
       component.statusOptions.forEach((item) => {
-        expect(item.selected).toBe(false);
+        expect(item.selected).toBeFalse();
       });
     }));
 
     it('should emit empty string on all select when all checked', fakeAsync(() => {
       component.operationsIcons = true;
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
       component.stopTypeOptions.forEach((item) => {
         item.selected = false;
       });
@@ -120,7 +126,7 @@ describe('TableDropdownStatusComponent', () => {
       expect(spy).toHaveBeenCalledWith('');
       expect(component.checkedData).toEqual(STOP_TYPES);
       component.stopTypeOptions.forEach((item) => {
-        expect(item.selected).toBe(true);
+        expect(item.selected).toBeTrue();
       });
     }));
   });
@@ -134,7 +140,7 @@ describe('TableDropdownStatusComponent', () => {
       component.hasWarningSymbol = true;
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
       fixture.detectChanges();
       component.statusChange();
       tick();
@@ -147,7 +153,7 @@ describe('TableDropdownStatusComponent', () => {
       component.hasWarningSymbol = false;
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
 
       fixture.detectChanges();
       component.statusChange();
@@ -161,7 +167,7 @@ describe('TableDropdownStatusComponent', () => {
       component.hasWarningSymbol = false;
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
       fixture.detectChanges();
       component.statusChange();
       tick();
@@ -174,7 +180,7 @@ describe('TableDropdownStatusComponent', () => {
       component.checkedData = [STOP_TYPES[0]];
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
 
       fixture.detectChanges();
       component.statusChange();
@@ -190,7 +196,7 @@ describe('TableDropdownStatusComponent', () => {
       component.checkedData = [STOP_TYPES[1]];
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
 
       fixture.detectChanges();
       component.statusChange();
@@ -205,7 +211,7 @@ describe('TableDropdownStatusComponent', () => {
 
       component.allOptionsSelected = false;
 
-      const spy = vi.spyOn(component.emitStatusChange, 'emit');
+      const spy = spyOn(component.emitStatusChange, 'emit');
 
       fixture.detectChanges();
       component.statusChange();

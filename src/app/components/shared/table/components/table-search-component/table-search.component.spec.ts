@@ -1,38 +1,36 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { SpecialCharacters } from '@enums/special-characters.enum';
-import { CommonUtils } from '@utils/common/common.utils';
-import type { MockedObject } from 'vitest';
+import { SpecialCharacters } from 'src/app/core/enums';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { TableSearchComponent } from './table-search.component';
 
 describe('TableSearchComponent', () => {
   let component: TableSearchComponent;
   let fixture: ComponentFixture<TableSearchComponent>;
-  let commonUtilSpy: MockedObject<CommonUtils>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [TableSearchComponent],
+      declarations: [TableSearchComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: CommonUtils,
           useValue: jasmine.createSpyObj(CommonUtils, [
             'preventSpecialCharacters',
-            'formatTimeData',
           ]),
         },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(TableSearchComponent);
     component = fixture.componentInstance;
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
+    component.columnName = 'test';
     component.control = new FormControl('12345');
-    component.columnName = '';
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
     fixture.detectChanges();
   });
 
@@ -42,7 +40,7 @@ describe('TableSearchComponent', () => {
 
   describe('search', () => {
     it('should emit the inputted event', () => {
-      const mockSelectAction = vi.spyOn(component.emitSearch, 'emit');
+      const mockSelectAction = spyOn(component.emitSearch, 'emit');
       const event = new KeyboardEvent('keydown', {
         keyCode: 65,
       });
@@ -64,10 +62,9 @@ describe('TableSearchComponent', () => {
 
   describe('clearText', () => {
     it('should clear the inputted text when clicked if showCancelButton is true', () => {
-      component.control = new FormControl('12345');
-      const emitSearchEmitSpy = vi.spyOn(component.emitSearch, 'emit');
+      const emitSearchEmitSpy = spyOn(component.emitSearch, 'emit');
       component.clearText();
-      expect(component.control().value).toBe('');
+      expect(component.control.value).toBe('');
       expect(emitSearchEmitSpy).toHaveBeenCalled();
     });
   });

@@ -1,0 +1,24 @@
+body {
+  max-width: -webkit-fill-available;
+  padding: 20px;
+
+  .table-container {
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      & app-summary-dashboard {
+        margin-right: 10px;
+      }
+    }
+
+    .table-icons {
+      margin-right: -2.5rem;
+    }
+
+    .date-picker {
+      margin-left: 6px;
+    }
+  }
+}

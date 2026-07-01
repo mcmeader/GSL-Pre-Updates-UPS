@@ -4,6 +4,4 @@ export const CONSTS = {
   DRIVER_ID: $localize`Driver ID`,
   EMAIL_ID: $localize`Email`,
   MODEL: $localize`Model`,
-  CANCEL: $localize`Cancel`,
-  YES: $localize`Yes`,
 };

@@ -1,0 +1,118 @@
+#operation-summary {
+  & .operation-summary-table-container {
+    margin: 1.5rem 2.5rem 1.5rem 0.5rem;
+    border: 1px solid #9b9b9b;
+    border-top: none;
+    max-height: 74vh;
+    overflow: auto;
+
+    & table {
+      .mat-mdc-row:nth-child(even) {
+        background-color: #ededed;
+      }
+
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 20px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 20px !important;
+      }
+
+      ::ng-deep {
+        .header-row-first-group {
+          .th-text {
+            height: 56px !important;
+            font-weight: 600;
+            align-items: center;
+            width: 100%;
+          }
+        }
+        app-table-search-component {
+          .th-text {
+            height: 48px !important;
+            font-weight: 600;
+            align-items: center;
+            width: inherit;
+          }
+        }
+
+        & .mdc-data-table__cell,
+        & .mdc-data-table__header-cell {
+          padding: 0 !important;
+          text-align: center !important;
+        }
+
+        & .mat-mdc-header-row.mdc-data-table__header-row {
+          height: 30px;
+        }
+
+        .mat-sort-header-container {
+          display: block;
+          margin-top: -5px;
+        }
+        .mat-sort-header-arrow {
+          display: none;
+        }
+      }
+
+      app-table-sorting-box {
+        width: 100% !important;
+      }
+      .mat-mdc-header-row {
+        height: 20px !important;
+        top: 0;
+        z-index: 100;
+      }
+
+      .mat-mdc-header-cell {
+        & .route-column-headers + .search-wrapper {
+          margin-left: 2px;
+        }
+
+        & .column-headers {
+          background-color: #e4e4e4;
+          border: 1px solid #9b9b9b;
+          border-left: none;
+          display: flex;
+          justify-content: left;
+          padding-left: 1rem;
+          align-items: center;
+          height: 30px;
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+
+      .sub-columns {
+        font-size: 11px;
+        top: 0 !important;
+
+        & ion-row:first-child {
+          background-color: #f1f1f1;
+          width: 138px;
+          text-align: center;
+          display: flex;
+          justify-content: center;
+          margin-top: -11px;
+          border: 1px solid #cccccc;
+
+          &.last-child {
+            width: 170px;
+            margin-left: 33px !important;
+          }
+        }
+      }
+
+      .route-table-header {
+        width: 130px;
+      }
+    }
+
+    .no-results-found {
+      height: 41vh;
+    }
+  }
+}

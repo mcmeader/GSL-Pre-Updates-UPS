@@ -116,38 +116,3 @@
     }
   }
 }
-.search-result-popover {
-  --max-width: 175px;
-  --min-width: 100px;
-  --backdrop-opacity: 0;
-  --offset-x: -65px;
-  --offset-y: 8px;
-  .item-group {
-    font-size: 14px;
-
-    ion-item {
-      min-height: 2.5rem;
-      --inner-padding-end: 0;
-      --inner-padding-start: 0;
-
-      .checkbox {
-        font-family: Roboto, "Helvetica Neue", sans-serif;
-        font-size: 14px;
-        font-weight: 400;
-        line-height: 16.41px;
-        text-align: right;
-        --size: 14px;
-        --checkbox-background-checked: #010000;
-        --border-color: #212121;
-        --border-color-checked: #212121;
-      }
-    }
-  }
-  .label {
-    --color: #212121;
-    font-size: 14px;
-    letter-spacing: 0em;
-    color: #212121;
-    margin: 5px 0;
-  }
-}

@@ -1,0 +1,74 @@
+.package-inquiry-container {
+  background: #f6f6f6;
+  padding: 0.5rem 1rem;
+}
+
+.latest-slic-msg {
+  position: absolute;
+  right: 180px;
+  top: 114px;
+  max-width: 750px;
+  font-size: 14px;
+  color: #000000;
+  text-align: right;
+  font-weight: bold;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.download-btn {
+  --background: #2196f3;
+  height: 35px;
+  width: 124px;
+  margin-right: 12px;
+  position: absolute;
+  right: 0;
+  top: 100px;
+  .icon {
+    margin-right: 6px;
+  }
+}
+
+.accessorials-container {
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(114, 114, 114, 0.4);
+}
+
+.details {
+  margin-top: -0.5rem;
+}
+
+.top-left-container {
+  max-height: 30vh;
+}
+
+//ONLY FOR AWKWARD CASE IN DEST CARD
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 5rem;
+  margin-bottom: 0.5rem;
+
+  .title {
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0px;
+    vertical-align: middle;
+    color: #212121;
+    margin-bottom: 0.25rem;
+  }
+
+  .desc {
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: 0px;
+    text-transform: uppercase;
+    color: #000000;
+  }
+}
+
+.remove-color {
+  background: white;
+}

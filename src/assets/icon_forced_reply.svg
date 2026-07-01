@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+    <g fill="none" fill-rule="evenodd">
+        <g>
+            <path fill="#EAE5E3" d="M15 16L1941 16 1941 1096 1720.03 1096 15 1096z" transform="translate(-536.000000, -156.000000)"/>
+            <path fill="#FFF" stroke="#9B9B9B" d="M509 -356H1456V1456H509z" transform="translate(-536.000000, -156.000000) translate(982.500000, 550.000000) rotate(90.000000) translate(-982.500000, -550.000000)"/>
+            <g fill="#C00" fill-rule="nonzero">
+                <g>
+                    <g>
+                        <path d="M11.9 14.9c0 1.158-1.1 2.1-2.45 2.1S7 16.058 7 14.9c0-1.158 1.1-2.1 2.45-2.1s2.45.942 2.45 2.1zM7.001 3.661l.47 7.14c.023.336.388.599.83.599h2.297c.443 0 .808-.263.83-.599l.47-7.14c.025-.36-.354-.661-.829-.661H7.831c-.475 0-.854.302-.83.661z" transform="translate(-536.000000, -156.000000) translate(76.000000, 76.000000) translate(0.000000, 71.000000) translate(1.000000, 0.000000) translate(459.000000, 9.000000)"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

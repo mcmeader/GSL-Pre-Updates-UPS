@@ -3,11 +3,10 @@
   align-items: center;
   justify-content: center;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-  background: linear-gradient(135deg, #ffc400, #866700);
+  background: linear-gradient(135deg, #4f92d0, #0a3e71);
   width: calc(100vw - 50px);
-  height: 95vh;
+  height: 100vh;
   margin-top: 0rem;
-  margin-left: -0.25rem;
 
   .card-container {
     min-width: 26.25rem;
@@ -130,7 +129,22 @@
     text-align: center;
     vertical-align: middle;
     width: 17.25rem;
-
-    margin-bottom: 1rem;
+    margin-bottom: 0.25rem;
   }
+
+  .new-us-text {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-align: center;
+    vertical-align: middle;
+    width: 25rem;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.us-container {
+  margin-top: 0.75rem;
 }

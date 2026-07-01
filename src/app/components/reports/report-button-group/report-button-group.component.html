@@ -1,40 +1,23 @@
-<ion-grid
-  [style.margin-top.rem]="requiredInputs().hasAltSpacing"
-  class="ion-no-padding"
->
-  <ion-row class="header">
-    <ion-col>
-      {{ requiredInputs().sectionHeader }}
-    </ion-col>
-  </ion-row>
-
-  <!-- Only show the break if the header isn't empty  -->
-  @if (requiredInputs().sectionHeader !== "") {
-    <ion-row class="break" />
-  }
-
-  <ion-row>
-    @for (button of requiredInputs().buttons; track button) {
-      @let input = requiredInputs();
-      <ion-col>
-        @if (
-          roleUtils.showReports(
-            button.enum,
-            input.userRole,
-            (this.locationService.getCurrentLocation$() | async)?.location,
-            input.sciIndicator
-          )
-        ) {
-          <app-report-button
-            [requiredInputs]="{
-              buttonText: button.text,
-              hasDownloadIcon: button.downloadOnly,
-              hasArrowIcon: !!button.hasArrowIcon,
-            }"
-            (emitButtonClick)="buttonClicked(button)"
-          />
-        }
-      </ion-col>
-    }
-  </ion-row>
-</ion-grid>
+<ion-row>
+  <ion-col [ngClass]="{ 'alt-spacing': hasAltSpacing }" class="ion-no-padding">
+    <ion-row class="header">
+      {{ sectionHeader }}
+    </ion-row>
+    <ion-row class="break"></ion-row>
+    <div class="button-grid">
+      @for (button of buttons; track button) {
+        <div class="button-wrapper">
+          @if (roleUtils.showReports(button.enum, locationIdo, userRole)) {
+            <app-report-button
+              class="button-full-width"
+              [buttonText]="button.text"
+              [hasDownloadIcon]="button.downloadOnly"
+              [hasArrowIcon]="!!button.hasArrowIcon"
+              (emitButtonClick)="buttonClicked(button)"
+            ></app-report-button>
+          }
+        </div>
+      }
+    </div>
+  </ion-col>
+</ion-row>

@@ -1,7 +1,6 @@
-import { Component, inject, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { IonIcon } from '@ionic/angular/standalone';
-import { CommonUtils } from '@utils/common/common.utils';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { IMAGE_SRC } from '../shared/shared-constants';
 import {
   BANNER,
   BANNER_MESSAGE_TYPE,
@@ -12,36 +11,29 @@ import {
   selector: 'app-banner',
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.scss'],
-  imports: [IonIcon, RouterLink],
+  standalone: false,
 })
 export class BannerComponent {
-  readonly commonUtils = inject(CommonUtils);
+  @Input() drawerOpen!: boolean;
+  @Output() emitExit = new EventEmitter();
 
-  readonly drawerOpen = input.required<boolean>();
-
-  readonly emitExit = output<void>();
-
-  readonly BANNER_400_MESSAGE = this.commonUtils.unknownBannerText;
-  readonly BANNER_MESSAGE_TYPE = BANNER_MESSAGE_TYPE;
+  readonly IMAGES = IMAGE_SRC;
   readonly BANNER_TYPE = BANNER;
+  readonly BANNER_MESSAGE_TYPE = BANNER_MESSAGE_TYPE;
+  readonly BANNER_400_MESSAGE = this.commonUtils.unknownBannerText();
+  readonly bannerType = this.commonUtils.bannerType();
   readonly FILE_UPLOAD_RESPONSE = FILE_UPLOAD_RESPONSE;
-  readonly bannerType = this.commonUtils.bannerType;
+  deviceNameFromMessage: string = '';
+  constructor(public readonly commonUtils: CommonUtils) {}
 
-  clickExit() {
-    //Reset file upload banner on close
-    this.commonUtils.fileUploadResponse.set({
-      uniqueUploadId: '',
-      fileName: '',
-      fileSize: 0,
-      accepted: 0,
-      rejected: [],
-      received: 0,
-      itemsNonProcessed: [],
-    });
-    this.emitExit.emit();
+  ngOnInit() {
+    // Fetching Device Name from message which is the second element of the array
+    // Splitting the device name to remove the 'Unique device name for this upload' part from message
+    this.deviceNameFromMessage =
+      this.commonUtils.fileUploadResponse?.message[1]?.split(':')[1] ?? '';
   }
 
-  isRejectedDueToInspectArray(): boolean {
-    return !!this.commonUtils.fileUploadResponse().rejectedDueToInspect;
+  clickExit() {
+    this.emitExit.emit();
   }
 }

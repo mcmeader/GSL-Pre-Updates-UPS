@@ -21,54 +21,6 @@
       margin-top: 1rem;
     }
   }
-  .radio-button {
-    margin-left: 1rem;
-    .helper-text {
-      margin-bottom: 10px;
-    }
-  }
-
-  .delete-wrapper,
-  .edit-wrapper,
-  .file-download-wrapper {
-    display: flex;
-    cursor: pointer;
-
-    & div.text {
-      font-family:
-        Roboto,
-        Helvetica Neue,
-        sans-serif;
-      font-size: 16px;
-      font-weight: 500;
-      line-height: 19px;
-      letter-spacing: 0em;
-      text-align: left;
-      color: #2196f3;
-    }
-  }
-  .file-download-wrapper {
-    margin-left: 10px;
-  }
-  .edit-wrapper {
-    & .edit-icon {
-      margin-left: 20px;
-      margin-right: 0px;
-      width: 23px !important;
-      height: 18px !important;
-      border-radius: 0;
-    }
-  }
-
-  .delete-wrapper {
-    & .delete-icon {
-      margin-left: 20px;
-      margin-right: 6px;
-      width: 15px;
-      height: 16px;
-      border-radius: 0;
-    }
-  }
 
   .table-icon-header {
     line-height: 1rem;
@@ -91,43 +43,12 @@
     }
   }
 
-  .file-upload-button {
-    ::ng-deep {
-      ion-button {
-        --background: #ffffff;
-        --color: #2196f3;
-        --border-color: #2196f3;
-      }
-    }
-  }
-
   .custom-mt {
     margin-top: 39px;
   }
 }
 
-.text-enabled {
-  font-family:
-    Roboto,
-    Helvetica Neue,
-    sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 19px;
-  letter-spacing: 0em;
-  text-align: left;
-  color: #2196f3;
-}
-
-.text-disabled {
-  font-family:
-    Roboto,
-    Helvetica Neue,
-    sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 19px;
-  letter-spacing: 0em;
-  text-align: left;
-  color: #9b9b9b;
+.alt-header {
+  background-color: #ffffff !important;
+  border: none !important;
 }

@@ -1,0 +1,10 @@
+.group-forecast-container {
+  padding: 20px;
+
+  ::ng-deep {
+    .date-picker-wrapper {
+      width: 238px;
+      margin-top: 2px;
+    }
+  }
+}

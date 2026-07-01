@@ -1,0 +1,117 @@
+.package-history-container {
+  background: #f6f6f6;
+  padding: 16px 0 0 24px;
+  height: max-content;
+
+  .header-container {
+    .heading {
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-weight: 600;
+      font-size: 28px;
+      line-height: 33px;
+      text-align: left;
+      color: #212121;
+    }
+
+    .download-btn {
+      --background: #2196f3;
+      height: 35px;
+      width: 124px;
+      margin-right: 12px;
+
+      .icon {
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .icon-card {
+    width: 635px;
+    padding: 0 !important;
+    border-left: 8px solid #eb7100 !important;
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid #d9d9d9;
+    margin-bottom: 0.5rem;
+    color: #000000;
+
+    &:last-child {
+      margin-bottom: 24px;
+    }
+
+    .custom-item {
+      --padding-start: 8px;
+      --padding-top: 18px;
+      --padding-bottom: 14px;
+
+      .icon {
+        font-size: 34px;
+        margin-right: 0.5rem;
+      }
+
+      .custom-label {
+        margin: 0;
+
+        .title {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-style: normal;
+          font-weight: 700;
+          font-size: 16px;
+          line-height: 19px;
+          letter-spacing: 0.25px;
+          color: #545454;
+          margin-bottom: 0;
+        }
+
+        .desc {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-style: normal;
+          font-weight: 300;
+          font-size: 12px;
+          line-height: 14px;
+          letter-spacing: 0.25px;
+          color: #545454;
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+
+  .package-history-list {
+    max-height: 490px;
+    padding-right: 12px;
+
+    .custom-row {
+      padding-top: 24px;
+
+      .small-label {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-style: normal;
+        font-weight: 300;
+        font-size: 12px;
+        line-height: 14px;
+      }
+
+      ion-col {
+        margin-right: 48px;
+        padding: 0;
+      }
+    }
+  }
+
+  .text {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 16px;
+    text-transform: uppercase;
+    margin-bottom: 0;
+  }
+  .mt-2 {
+    margin-top: 0.5rem;
+  }
+  .mb-2 {
+    margin-bottom: 0.5rem;
+  }
+}

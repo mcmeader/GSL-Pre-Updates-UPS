@@ -1,0 +1,54 @@
+.exit-modal-container {
+  padding: 1.5rem;
+
+  .body {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-align: left;
+    color: #000000;
+    padding: 1rem;
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 1rem;
+
+    .confirm-button {
+      --background: #2096f3;
+      --color: white;
+      --box-shadow: none;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 19px;
+      letter-spacing: 0em;
+      text-align: left;
+      text-transform: none;
+      margin: 0;
+      width: 70px;
+    }
+
+    .reject-button {
+      --background: white;
+      --color: #2096f3;
+      --box-shadow: none;
+      --border-color: #2096f3;
+      --border-width: 1px;
+      border-radius: 5px;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 19px;
+      letter-spacing: 0em;
+      text-align: left;
+      text-transform: none;
+      margin: 0;
+      width: 70px;
+    }
+  }
+}

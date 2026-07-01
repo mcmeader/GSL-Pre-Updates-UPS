@@ -1,0 +1,28 @@
+.container {
+  padding: 1.875rem;
+  padding-bottom: 0rem;
+  width: 31.25rem;
+
+  .col {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .icon {
+    height: 1.5rem;
+    width: 1.5rem;
+    margin-right: 1rem;
+    svg {
+      height: 1.5rem;
+      width: 1.5rem;
+    }
+  }
+
+  .text {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 21.09px;
+  }
+}

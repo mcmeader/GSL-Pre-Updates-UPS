@@ -1,0 +1,134 @@
+<app-modal-frame
+  [headerText]="CONSTS.HEADER"
+  [rightButton]="{
+    type: BUTTON_TYPES.REPORT_BUTTON,
+  }"
+  (emitExit)="onExit()"
+  (emitRightClick)="getReport()"
+>
+  <form class="build-scan-report-container" [formGroup]="locationEdwForm">
+    <ion-row>
+      <ion-col>
+        <div class="form-group form-group-lg no-margin date-label">
+          <span class="date-label-span">{{ CONSTS.DATE_LABEL }} </span>
+        </div>
+        <app-form-date-picker
+          formControlName="date"
+          class="report-date-picker"
+          [minDate]="minDate"
+          [maxDate]="maxDate"
+          [icon]="IMAGES.CALENDAR"
+        ></app-form-date-picker>
+      </ion-col>
+    </ion-row>
+    <ion-row class="margin-bottom-1">
+      <ion-col>
+        <app-form-select
+          formControlName="routes"
+          class="form-select"
+          [label]="CONSTS.ROUTE_LABEL"
+          [options]="routes"
+        ></app-form-select>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col>
+        <app-report-format
+          [radioButtonValue]="locationEdwForm.get('reportFormat')?.value"
+          (emitRadioChange)="radioChange($event)"
+        ></app-report-format>
+      </ion-col>
+    </ion-row>
+  </form>
+</app-modal-frame>
+
+<app-pdf-report-generator
+  #pdfContainer
+  [hidden]="true"
+  [columns]="PDF_REPORT.COLUMNS"
+  [columnsData]="
+    locationEdwSummaryReport &&
+    locationEdwSummaryReport.response.locationEDWSummary
+  "
+  [tableFontSize]="'10px'"
+  [dataFields]="PDF_REPORT.DATA_FIELDS"
+  [hasTotalRow]="true"
+  [hasSingleSubHeaderView]="false"
+>
+  @if (locationEdwSummaryReport && locationEdwSummaryReport.response) {
+    <ng-container sub-header>
+      <table
+        aria-hidden="true"
+        style="table-layout: fixed; width: 780px; text-align: left"
+      >
+        <tr style="width: 780px; text-align: left">
+          <td>
+            {{ PDF_REPORT.HEADER.SITE_CODE }}
+            {{ locationEdwSummaryReport.response.siteCode }}
+          </td>
+          <td>
+            {{ PDF_REPORT.HEADER.SITE_NAME }}
+            {{ locationEdwSummaryReport.response.siteName }}
+          </td>
+          <td>
+            {{ PDF_REPORT.HEADER.DATE }}
+            {{ locationEdwSummaryReport.response.date }}
+          </td>
+        </tr>
+      </table>
+    </ng-container>
+  }
+  <ng-container total-row>
+    @if (locationEdwSummaryReport && locationEdwSummaryReport.response) {
+      <table
+        aria-hidden="true"
+        style="table-layout: fixed; width: 780px; text-align: left"
+      >
+        <tr
+          style="
+            width: 780px;
+            text-align: left;
+            border-top: 1px solid #000;
+            font-size: 10px;
+          "
+        >
+          <td style="padding: 8px">{{ PDF_REPORT.FOOTER.TOTAL }}</td>
+          <td style="padding: 8px"></td>
+          <td style="padding: 8px">
+            {{ locationEdwSummaryReport.response.totaltotalStops }}
+          </td>
+          <td style="padding: 8px">
+            {{ locationEdwSummaryReport.response.totaltotalPkgs }}
+          </td>
+          <td style="padding: 8px">
+            {{ locationEdwSummaryReport.response.totalnumOfTotalStopswithEDW }}
+          </td>
+          <td style="padding: 8px">
+            {{ locationEdwSummaryReport.response.totalnumOfTotalStopsEDWMet }}
+          </td>
+          <td style="padding: 8px">
+            {{
+              locationEdwSummaryReport.response.totalpercentOfTotalStopsEDWMet
+            }}
+          </td>
+          <td style="padding: 8px">
+            {{
+              locationEdwSummaryReport.response.totalnumOfCommittedStopswithEDW
+            }}
+          </td>
+          <td style="padding: 8px">
+            {{
+              locationEdwSummaryReport.response.totalnumOfCommittedStopsEDWMet
+            }}
+          </td>
+          <td style="padding: 8px">
+            {{
+              locationEdwSummaryReport.response
+                .totalpercentOfCommittedStopsEDWMet
+            }}
+          </td>
+        </tr>
+      </table>
+    }
+  </ng-container>
+</app-pdf-report-generator>

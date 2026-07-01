@@ -1,26 +1,29 @@
-import { Component, inject, input } from '@angular/core';
-import { Router, RouterLinkActive, RouterLink } from '@angular/router';
-import { IonIcon } from '@ionic/angular/standalone';
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { currentLocale } from 'src/app/locale.config';
 
 @Component({
   selector: 'app-nav-icon',
   templateUrl: './nav-icon.component.html',
   styleUrls: ['./nav-icon.component.scss'],
-  imports: [RouterLinkActive, RouterLink, IonIcon],
+  standalone: false,
 })
 export class NavIconComponent {
-  private router = inject(Router);
+  @Input({ required: true }) icon!: string | undefined;
+  @Input({ required: true }) route!: string | undefined;
+  @Input() localize = true;
+  @Input() displayText = '';
+  @Input() hasDisplayText = false;
 
-  readonly icon = input.required<string | undefined>();
-  readonly route = input.required<string | undefined>();
-  readonly displayText = input('');
-  readonly hasDisplayText = input(false);
+  constructor(private router: Router) {}
 
-  get isActive(): any {
-    return this.router.url.includes(this.route() as string);
+  get isActive() {
+    return this.router.url.includes(this.route as string);
   }
 
-  get link(): any {
-    return `${this.route()}`;
+  get link() {
+    const localizedRoute = `${currentLocale()}${this.route}`;
+    const route = `${this.route}`;
+    return this.localize ? localizedRoute : route;
   }
 }

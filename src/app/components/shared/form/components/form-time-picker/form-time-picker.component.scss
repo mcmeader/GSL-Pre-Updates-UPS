@@ -1,0 +1,61 @@
+.time-picker-container {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  .input-label {
+    font-weight: 400;
+    font-size: 12px;
+    color: #515151;
+    .required-field {
+      color: #cc0000;
+      font-size: 10px;
+      position: relative;
+      bottom: 2px;
+    }
+  }
+
+  .input-form-control-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+
+    .form-control {
+      cursor: pointer;
+      border-radius: 3px;
+      border: 1px solid #cccccc;
+      min-height: 2.5rem;
+      --padding-start: 0.5rem;
+      background-color: white;
+      font-size: 14px;
+      text-align: left;
+      font-weight: 400;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+    }
+  }
+}
+
+ngx-material-timepicker-toggle {
+  cursor: pointer;
+  position: relative;
+  width: 2rem;
+  right: 2vw;
+  font-size: 20px;
+  z-index: 2;
+
+  &.alt-spacing {
+    right: 3vw;
+  }
+
+  & ion-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+::ng-deep {
+  .timepicker-overlay,
+  .timepicker-backdrop-overlay {
+    z-index: 1001 !important;
+  }
+}

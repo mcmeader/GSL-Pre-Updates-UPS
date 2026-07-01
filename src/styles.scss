@@ -23,24 +23,8 @@ ion-input {
   overflow-y: hidden;
 }
 
-.table-container {
-  .mat-sort-header-content {
-    display: block;
-    flex-direction: column !important;
-    width: 100% !important;
-  }
-
-  .mat-sort-header-arrow {
-    display: none;
-  }
-}
-
 // Customize the entire app. Change :root to your selector if you want to scope the styles.
 :root {
-  .mat-mdc-dialog-surface {
-    height: auto;
-  }
-
   @include mat.checkbox-overrides(
     (
       label-text-color: #2196f3,
@@ -57,17 +41,57 @@ ion-input {
   );
 }
 
-// Explicitly limit mat dialog overlay to a z-index that is BELOW the loading modal
-.cdk-overlay-container {
-  z-index: 10000 !important;
+/* Apply only during export for Package Inquiry */
+#contentToPrint.export-cleanup ion-card.custom-card,
+#contentToPrint.export-cleanup ion-card.custom-card::part(native) {
+  --background: #ffffff !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  background-clip: padding-box !important;
 }
 
-.cdk-overlay-pane {
-  .loading-dialog-panel {
-    z-index: 20000 !important;
+#contentToPrint.export-cleanup ion-card.custom-card {
+  border-left: 8px solid #b3b3b3 !important;
+  border-color: #d9d9d9 !important;
+}
+
+/* Neutralize row/col backgrounds INSIDE the card; Ionic may compute gray steps */
+#contentToPrint.export-cleanup ion-card.custom-card ion-row,
+#contentToPrint.export-cleanup ion-card.custom-card ion-col {
+  background: #ffffff !important;
+  --background: #ffffff !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+#contentToPrint.export-cleanup ion-card.custom-card .container,
+#contentToPrint.export-cleanup ion-card.custom-card .title,
+#contentToPrint.export-cleanup ion-card.custom-card .desc {
+  background: #ffffff !important;
+}
+
+#contentToPrint.export-cleanup {
+  --ion-background-color: #ffffff !important;
+  --ion-card-background: #ffffff !important;
+  --ion-item-background: #ffffff !important;
+  --ion-color-step-50: #ffffff !important;
+  --ion-color-step-100: #ffffff !important;
+  --ion-color-step-150: #ffffff !important;
+}
+
+@media (max-width: 932px) {
+  /* Force report popup date + select borders to black on mobile/landscape. */
+  app-modal-frame app-form-date-picker .mdc-notched-outline__leading,
+  app-modal-frame app-form-date-picker .mdc-notched-outline__notch,
+  app-modal-frame app-form-date-picker .mdc-notched-outline__trailing {
+    border-color: #000000 !important;
   }
 
-  .dialog-offset-viewport {
-    transform: translateY(3%) !important;
+  app-modal-frame app-form-date-picker mat-datepicker-toggle img[matDatepickerToggleIcon] {
+    filter: brightness(0) saturate(100%) !important;
+  }
+
+  app-modal-frame app-form-select .custom-select .ng-select-container {
+    border-color: #000000 !important;
   }
 }

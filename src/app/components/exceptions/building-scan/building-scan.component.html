@@ -1,0 +1,291 @@
+<div class="building-scan-page">
+  <h1 class="heading">{{ CONSTANTS.HEADER }}</h1>
+  <ion-row>
+    <ion-col size="6" class="left-container">
+      <ion-card class="building-scan-card">
+        <h3 class="title">{{ CONSTANTS.ADD_BUILDING_SCAN }}</h3>
+        <form [formGroup]="addBuildingScanForm">
+          <ion-row>
+            <ion-col size="6" class="pr-13">
+              <div class="scan-type-dropdown-container">
+                <app-form-select
+                  formControlName="scanType"
+                  [label]="CONSTANTS.SCAN_TYPE"
+                  [options]="scanTypeOptions"
+                  [placeholder]="CONSTANTS.PLACEHOLDER"
+                  [customClass]="'scan-type-dropdown'"
+                  (update)="updateScanType()"
+                >
+                </app-form-select>
+              </div>
+            </ion-col>
+            @if (addBuildingScanForm.get("scanType")?.value) {
+              <ion-col size="6" class="pl-13">
+                <!-- Route -->
+                <app-form-text-field
+                  [labelText]="CONSTANTS.ROUTE"
+                  [maxLength]="3"
+                  [minLength]="3"
+                  [form]="addBuildingScanForm"
+                  [control]="'loop'"
+                  [regexType]="SpecialCharacters.ALPHABET_NUMBER"
+                  [placeholderText]="CONSTANTS.ENTER_ROUTE"
+                  [autoCapitalizeCharacters]="true"
+                ></app-form-text-field>
+              </ion-col>
+            }
+          </ion-row>
+          @if (
+            [scanTypes.DRIVER_LOAD, scanTypes.FUTURE_DAY].includes(
+              addBuildingScanForm.get("scanType")?.value
+            )
+          ) {
+            <ion-row>
+              <ion-col size="6" class="pr-13">
+                <div class="form-group">
+                  <label class="big-label">{{ CONSTANTS.LOAD_DATE }} </label>
+                </div>
+                <app-form-date-picker
+                  [placeholder]="CONSTANTS.DATE_PLACEHOLDER"
+                  [minDate]="minDate"
+                  [maxDate]="maxDate"
+                  [customClass]="'form-date-picker'"
+                  [isSuffixIcon]="true"
+                  formControlName="loadDate"
+                ></app-form-date-picker>
+              </ion-col>
+              @if (
+                addBuildingScanForm.get("scanType")?.value ===
+                scanTypes.FUTURE_DAY
+              ) {
+                <ion-col size="6" class="pl-13">
+                  <div class="form-group">
+                    <span class="big-label">{{ CONSTANTS.FUTURE_DATE }} </span>
+                  </div>
+                  <app-form-date-picker
+                    [placeholder]="CONSTANTS.DATE_PLACEHOLDER"
+                    formControlName="futureDate"
+                    [minDate]="minFutureDate"
+                    [maxDate]="futureDate"
+                    [customClass]="'form-date-picker'"
+                    [isSuffixIcon]="true"
+                  ></app-form-date-picker>
+                </ion-col>
+              }
+              @if (
+                addBuildingScanForm.get("scanType")?.value ===
+                scanTypes.DRIVER_LOAD
+              ) {
+                <ion-col size="6" class="pl-13">
+                  <app-form-text-field
+                    [labelText]="CONSTANTS.DETAIL"
+                    [maxLength]="11"
+                    [form]="addBuildingScanForm"
+                    [control]="'detail'"
+                    [placeholderText]="CONSTANTS.DETAIL_PLACEHOLDER"
+                    [regexType]="SpecialCharacters.ALPHABET_NUMBER"
+                  ></app-form-text-field>
+                </ion-col>
+              }
+            </ion-row>
+          }
+          @if (addBuildingScanForm.get("scanType")?.value) {
+            <ion-row>
+              <!-- Tracking Number -->
+              <ion-col size="12">
+                <div class="form-group">
+                  <label class="big-label"
+                    >{{ CONSTANTS.TRACKING_NUMBER }}
+                  </label>
+                  <span class="required-field">*</span>
+                  <ion-textarea
+                    [attr.name]="'trackingNumber'"
+                    class="form-text-area"
+                    type="text"
+                    cols="1"
+                    formControlName="trackingNumber"
+                    [placeholder]="CONSTANTS.ENTER_TRACKING_NUMBER"
+                    [autoGrow]="true"
+                    [ngStyle]="{
+                      height: addBuildingScanForm.get('trackingNumber')?.value
+                        ? addBuildingScanForm.get('trackingNumber')?.value
+                        : 'auto',
+                    }"
+                    [ngClass]="{
+                      'has-error':
+                        addBuildingScanForm.hasError('invalidTrackingNo') &&
+                        !addBuildingScanForm.get('trackingNumber')?.pristine,
+                    }"
+                    (keypress)="
+                      commonUtils.preventSpecialCharacters(
+                        $event,
+                        SpecialCharacters.COMMA
+                      )
+                    "
+                    (ionChange)="trimTrackingInput()"
+                  ></ion-textarea>
+
+                  @if (
+                    addBuildingScanForm.hasError("invalidTrackingNo") &&
+                    !addBuildingScanForm.get("trackingNumber")?.pristine
+                  ) {
+                    <p class="info-msg has-error">
+                      {{
+                        CONSTANTS.INVALID_VALUE.replace(
+                          "%s",
+                          CONSTANTS.TRACKING_NUMBER
+                        )
+                      }}
+                    </p>
+                  } @else {
+                    <p class="info-msg">
+                      {{ CONSTANTS.SEPERATE_WITH_COMMAS }}
+                    </p>
+                  }
+                </div>
+              </ion-col>
+            </ion-row>
+          }
+          <ion-row class="ion-justify-content-between action-btns">
+            <ion-button
+              fill="outline"
+              type="button"
+              class="clear-btn"
+              onkeypress="openWarningDialog()"
+              [ngClass]="{
+                'active-clear-btn':
+                  addBuildingScanForm.get('scanType')?.value !== null,
+              }"
+              [disabled]="addBuildingScanForm.get('scanType')?.value === null"
+              (click)="openWarningDialog()"
+            >
+              {{ CONSTANTS.CLEAR }}
+            </ion-button>
+            <ion-button
+              class="submit-btn"
+              type="submit"
+              onkeypress="submitBuildingScan()"
+              [disabled]="addBuildingScanForm.invalid"
+              (click)="submitBuildingScan()"
+            >
+              {{ CONSTANTS.SUBMIT }}
+            </ion-button>
+          </ion-row>
+        </form>
+      </ion-card>
+    </ion-col>
+    <ion-col size="6" class="right-container">
+      <div #webview class="building-scan-table-wrapper">
+        <h3 class="table-title">{{ CONSTANTS.RECENT_SCANS }}</h3>
+        <table mat-table [dataSource]="dataSource" class="building-scan-table">
+          <caption>
+            Building Scan Exceptions
+          </caption>
+          <!-- Tracking Number -->
+          <ng-container matColumnDef="trackingNumber">
+            <th mat-header-cell *matHeaderCellDef class="table-heading">
+              {{ COLUMNTEXT.TRACKING_NUMBER }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let buildingScan"
+              headers="tracking-number-headers"
+              class="left-data-column"
+            >
+              {{ buildingScan.trackingNumber }}
+            </td>
+          </ng-container>
+
+          <!-- Scan Type -->
+          <ng-container matColumnDef="scanType">
+            <th mat-header-cell *matHeaderCellDef class="table-heading">
+              {{ COLUMNTEXT.SCAN_TYPE }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let buildingScan"
+              headers="scanType-headers"
+              class="left-data-column"
+            >
+              {{ buildingScan.scanType }}
+            </td>
+          </ng-container>
+
+          <!-- Date -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef class="table-heading">
+              {{ COLUMNTEXT.DATE }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let buildingScan"
+              headers="date-headers"
+              class="left-data-column"
+            >
+              {{ buildingScan.scanDate }}
+            </td>
+          </ng-container>
+
+          <!-- Time -->
+          <ng-container matColumnDef="time">
+            <th mat-header-cell *matHeaderCellDef class="table-heading">
+              {{ COLUMNTEXT.TIME }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let buildingScan"
+              headers="time-headers"
+              class="left-data-column"
+            >
+              {{ buildingScan.scanTime }}
+            </td>
+          </ng-container>
+
+          <!-- Route -->
+          <ng-container matColumnDef="route">
+            <th mat-header-cell *matHeaderCellDef class="table-heading">
+              {{ COLUMNTEXT.ROUTE }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let buildingScan"
+              headers="route-headers"
+              class="left-data-column"
+            >
+              @if (buildingScan.loop) {
+                <span>
+                  {{ buildingScan.loop }}
+                </span>
+              } @else {
+                <img [src]="IMAGES.LINE" alt="line" srcset="" />
+              }
+              <ng-template #line>
+                <img [src]="IMAGES.LINE" alt="line" srcset="" />
+              </ng-template>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
+          ></tr>
+
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+          ></tr>
+
+          <tr class="mat-row no-results" *matNoDataRow>
+            <td
+              class="mat-cell no-border"
+              [attr.colspan]="displayedColumns.length"
+            >
+              <app-no-results-found></app-no-results-found>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+    </ion-col>
+  </ion-row>
+</div>

@@ -1,52 +1,87 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
-import type {
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { catchError, finalize, Observable, take } from 'rxjs';
+import {
+  GroupErrorReportRequest,
   GroupErrorReports,
+  LocationErrorReportRequest,
   LocationErrorReports,
-} from "@models/reports/error-reports.model";
-import { CommonUtils } from "@utils/common/common.utils";
-import type { Observable } from "rxjs";
-import { catchError, take } from "rxjs";
-import { BANNER_TYPE } from "src/app/components/banner/banner.constants";
-import { environment } from "src/app/environments/environment";
-import { ErrorhandleService } from "../../error-handling/error-handle/errorhandle.service";
+} from 'src/app/core/models/reports/error-reports.model';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { environment } from 'src/environments/environment';
+import { ErrorhandleService } from '../../error-handling/error-handle/errorhandle.service';
 
 @Injectable({
-  providedIn: "root",
+  providedIn: 'root',
 })
 export class ErrorReportsService {
-  private readonly http = inject(HttpClient);
-  private readonly commonUtils = inject(CommonUtils);
-  private readonly errorHandler = inject(ErrorhandleService);
-  private readonly baseUrl = environment.apiUrl.concat(
-    "/gsl-report-management/",
-  );
+  baseUrl = environment.apiUrl.concat('');
 
-  getGroupErrorReport(): Observable<GroupErrorReports> {
-    return this.http.get<GroupErrorReports>(this.baseUrl.concat("")).pipe(
-      take(1),
-      catchError((error) =>
-        this.errorHandler.handleError<GroupErrorReports>(
-          error,
-          error.error.code,
-          "Report Service: Get Group Error Report",
-          BANNER_TYPE.API_400_ERROR,
+  constructor(
+    private readonly http: HttpClient,
+    private readonly commonUtils: CommonUtils,
+    private readonly errorHandler: ErrorhandleService,
+  ) {}
+
+  /**
+   * Get Location Error Report Data
+   *
+   * @param {string} locationCode
+   * @param {string} groupCode
+   * @return {*}  {Observable<RetailActivityReport>}
+   * @memberof ErrorReportsService
+   */
+  getLocationErrorReport(
+    request: LocationErrorReportRequest,
+  ): Observable<LocationErrorReports> {
+    this.commonUtils.updateLoadingModal(true);
+    return this.http
+      .get<LocationErrorReports>(this.baseUrl.concat(''), {
+        params: { ...request },
+      })
+      .pipe(
+        take(1),
+        catchError((error) =>
+          this.errorHandler.handleError<LocationErrorReports>(
+            error,
+            error.status,
+            'Report Service: Get Location Error Report',
+          ),
         ),
-      ),
-    );
+        finalize(() => {
+          this.commonUtils.updateLoadingModal(false);
+        }),
+      );
   }
 
-  getLocationErrorReport(): Observable<LocationErrorReports> {
-    return this.http.get<LocationErrorReports>(this.baseUrl.concat("")).pipe(
-      take(1),
-      catchError((error) =>
-        this.errorHandler.handleError<LocationErrorReports>(
-          error,
-          error.error.code,
-          "Report Service: Get Location Error Report",
-          BANNER_TYPE.API_400_ERROR,
+  /**
+   * Get Location Error Report Data
+   *
+   * @param {string} locationCode
+   * @param {string} groupCode
+   * @return {*}  {Observable<RetailActivityReport>}
+   * @memberof ErrorReportsService
+   */
+  getGroupErrorReport(
+    request: GroupErrorReportRequest,
+  ): Observable<GroupErrorReports> {
+    this.commonUtils.updateLoadingModal(true);
+    return this.http
+      .get<GroupErrorReports>(this.baseUrl.concat(''), {
+        params: { ...request },
+      })
+      .pipe(
+        take(1),
+        catchError((error) =>
+          this.errorHandler.handleError<GroupErrorReports>(
+            error,
+            error.status,
+            'Report Service: Get Group Error Report',
+          ),
         ),
-      ),
-    );
+        finalize(() => {
+          this.commonUtils.updateLoadingModal(false);
+        }),
+      );
   }
 }

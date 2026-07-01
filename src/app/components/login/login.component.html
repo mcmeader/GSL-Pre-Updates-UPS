@@ -1,7 +1,7 @@
 <div class="container">
   <ion-card class="card-container">
     <div class="header-image">
-      <img src="assets/ups-shield.svg" />
+      <img [src]="IMAGES.UPS_ICON" />
     </div>
 
     <ion-card-header class="card-header">
@@ -43,14 +43,26 @@
 </ng-template>
 
 <ng-template #newUser>
-  <div class="user-container">
-    @if (!hasLoginError) {
-      <div class="body-text">
-        {{ CONSTS.NEW_USER.BODY_TEXT }}
+  <ion-row>
+    <ion-col class="user-container">
+      @if (!hasLoginError) {
+        <div class="body-text">
+          {{ CONSTS.NEW_USER.BODY_TEXT }}
+        </div>
+      }
+      <a class="body-text" [href]="CONSTS.NEW_USER.MAIL_LINK">
+        {{ CONSTS.NEW_USER.LINK_TEXT }}
+      </a>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col class="user-container us-container">
+      <div class="new-us-text">
+        {{ CONSTS.NEW_USER.US_BODY_TEXT }}
       </div>
-    }
-    <a class="body-text" [href]="CONSTS.NEW_USER.MAIL_LINK">
-      {{ CONSTS.NEW_USER.LINK_TEXT }}
-    </a>
-  </div>
+      <a class="body-text" [href]="CONSTS.NEW_USER.US_MAIL_LINK">
+        {{ CONSTS.NEW_USER.US_LINK_TEXT }}
+      </a>
+    </ion-col>
+  </ion-row>
 </ng-template>

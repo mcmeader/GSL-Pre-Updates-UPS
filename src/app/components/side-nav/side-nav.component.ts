@@ -1,75 +1,60 @@
-import { AsyncPipe } from '@angular/common';
 import {
+  AfterViewInit,
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
+  ElementRef,
   HostListener,
   inject,
+  input,
   OnInit,
+  output,
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
-import { AuthenticationService } from '@auth/authentication.service';
-import { Screens } from '@enums/role-permissions.enum';
-import { UserRoles } from '@enums/user-roles.enum';
-import { IonContent, IonMenu, MenuController } from '@ionic/angular/standalone';
-import { CurrentLocation } from '@models/admin/location-admin.model';
-import { LocationService } from '@services/admin/location/location.service';
-import { UserService } from '@services/admin/user/user.service';
-import { CommonUtils } from '@utils/common/common.utils';
-import { ScreenPermissionsUtils } from '@utils/permissions/screen-permissions/screen-permissions.utils';
-import {
-  distinctUntilChanged,
-  filter,
-  from,
-  map,
-  of,
-  switchMap,
-  tap,
-} from 'rxjs';
-import { DisplayOnlyIconComponent } from './display-only-icon/display-only-icon.component';
-import { NavIconComponent } from './nav-icon/nav-icon.component';
+import { UpsDrawer } from '@ux/components/dist/types/components/drawer/ups-drawer';
+import { distinctUntilChanged, filter, map, tap } from 'rxjs';
+import { AuthenticationService } from 'src/app/core/auth/authentication/authentication.service';
+import { UserRoles } from 'src/app/core/enums';
+import { Screens } from 'src/app/core/enums/role-permissions.enum';
+import { UserService } from 'src/app/core/services/user/user.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
+import { IMAGE_SRC } from '../shared/shared-constants';
 import {
   CLOSED_SIDENAV_VALUES,
+  LOGOUT_INFO,
   OPEN_SIDENAV_VALUES,
   SideNavType,
 } from './side-nav.constants';
-import { SublinkIconComponent } from './sublink-icon/sublink-icon.component';
 
 @Component({
   selector: 'app-side-nav',
   templateUrl: './side-nav.component.html',
   styleUrls: ['./side-nav.component.scss'],
-  imports: [
-    DisplayOnlyIconComponent,
-    NavIconComponent,
-    SublinkIconComponent,
-    AsyncPipe,
-    IonMenu,
-    IonContent,
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  standalone: false,
 })
-export class SideNavComponent implements OnInit {
+export class SideNavComponent implements OnInit, AfterViewInit {
+  showBanner = input.required<boolean>();
+  drawerToggle = output();
+
   readonly destroy = inject(DestroyRef);
   commonUtils = inject(CommonUtils);
-  roleUtils = inject(ScreenPermissionsUtils);
+  roleUtils = inject(RolePermissionsUtils);
   authService = inject(AuthenticationService);
-  router = inject(Router);
   private route: Router = inject(Router);
   private userService = inject(UserService);
-  private locationService = inject(LocationService);
-  readonly menuController = inject(MenuController);
 
-  readonly CLOSED_VALUES = CLOSED_SIDENAV_VALUES;
-  readonly OPEN_VALUES = OPEN_SIDENAV_VALUES;
+  readonly LOGOUT = LOGOUT_INFO;
+  readonly IMAGES = IMAGE_SRC;
   readonly SCREENS = Screens;
+  readonly OPEN_VALUES = OPEN_SIDENAV_VALUES;
+  readonly CLOSED_VALUES = CLOSED_SIDENAV_VALUES;
   readonly TYPE = SideNavType;
 
-  currentLocation!: CurrentLocation | undefined;
   userRole!: UserRoles;
-  allowToggle = false;
-  sciIndicator = 0;
+
+  @ViewChild('drawer') drawer?: ElementRef<UpsDrawer>;
 
   ngOnInit(): void {
     //On route change close the sidebar
@@ -77,11 +62,9 @@ export class SideNavComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroy),
         filter((event) => event instanceof NavigationStart),
-        switchMap((event) => {
+        map((event) => {
           if (event) {
-            return from(this.menuController.close('menu'));
-          } else {
-            return of();
+            this.drawer?.nativeElement?.closeDrawer();
           }
         }),
       )
@@ -92,20 +75,9 @@ export class SideNavComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroy),
         map((user) => {
-          this.sciIndicator = user.sciIndicator ?? 0;
           if (user?.roleName) {
             this.userRole = user.roleName;
           }
-        }),
-      )
-      .subscribe();
-
-    this.locationService
-      .getCurrentLocation$()
-      .pipe(
-        takeUntilDestroyed(this.destroy),
-        tap((val) => {
-          this.currentLocation = val;
         }),
       )
       .subscribe();
@@ -122,19 +94,24 @@ export class SideNavComponent implements OnInit {
       .subscribe();
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
-    this.commonUtils.updateBanner(false);
+  ngAfterViewInit(): void {
+    if (this.drawer) {
+      this.drawer.nativeElement.autoCloseOnMobile = false;
+      this.toggleDrawer();
+    }
   }
 
   toggleDrawer(): void {
-    // check allow flag and toggle only if not on login page, otherwise close the drawer
-    if (!this.router.url.includes('/login')) {
-      if (this.authService.allowDrawerToggle()) {
-        this.menuController.toggle('menu');
-      } else {
-        this.menuController.close('menu');
-      }
+    // check allow flag and toggle
+    if (this.authService.allowDrawerToggle()) {
+      this.drawer?.nativeElement.toggle();
+    } else {
+      this.drawer?.nativeElement.closeDrawer();
     }
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.commonUtils.updateBanner(false);
   }
 }

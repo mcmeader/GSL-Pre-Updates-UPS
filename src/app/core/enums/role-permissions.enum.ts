@@ -1,57 +1,30 @@
 export enum Screens {
-  DASHBOARD = '/dashboard',
+  HOME = '/home',
   //Admin Screens
   ADMIN = '/admin',
+  ADMIN_SEARCH = '/admin/search',
   USER_ADMIN = '/admin/user-admin',
   LOCATION_ADMIN = '/admin/location-admin',
   LOCATION_GROUP = '/admin/location-group',
-  ADMIN_SEARCH = '/admin/admin-search',
+  ROUTE_ADMIN = '/admin/route-admin',
   DEVICE_ADMIN = '/admin/device-admin',
-  MAINTENANCE = '/admin/maintenance',
+  ADL = '/admin/access-point',
+  BUILDING_SCAN_ADMIN = '/admin/building-scan',
   ///
-  //Arrive Depart
-  ARRIVE_DEPART = '/arrive-depart',
-  ARRIVE = '/arrive-depart/arrive',
-  DEPART = '/arrive-depart/depart',
+  //Operations Screens
+  OPERATIONS = '/operations',
+  ROUTE_SUMMARY = '/operations/route-summary',
+  PICKUP_ASSIGNMENT = '/operations/pickup-assignment',
   ///
-  //Revenue Recovery
-  REVENUE_RECOVERY = '/revenue-recovery',
-  ADDITIONAL_HANDLING = '/revenue-recovery/additional-handling',
-  SIZE_AUDIT = '/revenue-recovery/size-audit',
-  WEIGHT_AUDIT = '/revenue-recovery/weight-audit',
-  WWEF = '/revenue-recovery/world-wide-express-freight',
+  //Exceptions Screens
+  EXCEPTIONS_GROUP = '/exceptions',
+  BUILDING_SCAN_EXCEPTIONS = '/exceptions/building-scan',
+  INTERCEPTS = '/exceptions/intercepts',
+  EXCEPTIONS = '/exceptions/exceptions',
+  PRINT_SHIPPING_LABEL = '/exceptions/print-shipping-label',
   ///
-  //INBOUND
-  INBOUND = '/inbound',
-  INBOUND_SCAN = '/inbound/inbound-scan',
-  ENHANCED_INBOUND_SCAN = '/inbound/enhanced-inbound-scan',
-  WAREHOUSE_OUTBOUND = '/inbound/warehouse-outbound',
-  WAREHOUSE_SCAN = '/inbound/warehouse-scan',
-  INBOUND_PACKAGE_STATUS = '/inbound/inbound-package-status',
-  CROSS_REFERENCE = '/inbound/cross-reference',
-  ///
-  //POSITION-OPERATIONS
-  OPERATIONS = '/position-operations',
-  OUTBOUND_SCAN = '/position-operations/outbound-scan-gle',
-  END_OUTBOUND_SCAN = '/position-operations/end-outbound-scan-gle',
-  CLEAR_SECURITY_SCAN = '/position-operations/clear-security-screening',
-  INTERCEPTS = '/position-operations/intercept-summary',
-  ACTIVE_CARRY_OVER_LOADS = '/position-operations/active-carry-over-loads',
-  OUTBOUND_PACKAGE_STATUS = '/position-operations/outbound-package-status',
-  //CUSTOMER
-  CUSTOMER = '/customer',
-  LOAD_TRANSFER = '/customer/load-transfer',
-  REPROCESS_EDI = '/customer/reprocess-edi',
-  REPROCESS_CVIS = '/customer/reprocess-cvis',
-  ///
-  //SCI
-  SCI = '/sci',
-  SHIPPER_CONFIG = '/sci/shipper-config',
-  EDI_SWAP = '/sci/edi-swap',
-  CVIS_SWAP = '/sci/cvis-swap',
-  ///
-  MESSAGES = '/messaging',
   REPORTS = '/reports',
+  FILE_UPLOAD = '/file-upload',
   LOGOUT = '/logout',
   //Not Technically a Screen but including here anyway for role permissions://
   TRACKINGNUMBERSEARCH = '/trackingnumbersearch',
@@ -59,50 +32,61 @@ export enum Screens {
 }
 
 export enum Reports {
-  //Position Based//
-  OUTBOUND_EXTRACT,
-  OUTBOUND_SCAN,
-  MANIFEST,
-  ULD_EXTRACT,
+  //On-road Operations//
+  DRIVER_LOAD_REPORT,
+  DELIVERY_MANIFEST,
+  PICKUP_MANIFEST,
+  LOAD_DISCREPANCY_REPORT,
+  SEND_AGAIN,
+  DRY_ICE,
+  //////////////////////
+  //CODs//
+  COD_OUT_FOR_DELIVERY,
+  COD_RECONCILE,
+  COD_RECONCILE_REPORT,
+  COD_COLLECTED_CLEARED,
+  GROUP_COD_EXTRACT,
+  COD_OUTSTANDING,
+  //////////////////////
+  //Exceptions Reports//
+  HANDOVER_SCAN_REPORT,
+  EXCEPTION_PROCESSING_REPORT,
+  BUILDING_SCAN_EXPORT,
+  //////////////////////
+  //Summaries//
+  LOCATION_SUMMARY,
+  GROUP_SUMMARY,
   //////////////////////
   //Inventory//
   LOCATION_INVENTORY,
   GROUP_INVENTORY,
   //////////////////////
   //Errors//
-  LOCATION_ERROR,
-  GROUP_ERROR,
-  //////////////////////
-  //EDI//
-  EDI_REPORT,
-  EDI_GROUP_REPORT,
-  EDI_ERROR_REPORT,
-  EDI_GROUP_ERROR_REPORT,
-  //////////////////////
-  //Revenue Recovery//
-  REVENUE_RECOVERY_AUDIT,
-  //////////////////////
-  //Inbound//
-  INBOUND_EXTRACT,
-  WAREHOUSE_SCAN,
+  LOCATION_ERROR_REPORT,
+  GROUP_ERROR_REPORT,
   //////////////////////
   //Other//
-  EXCEPTIONS_SCANS,
-  HEAVYGOODS_FORECAST,
+  AGED_PACKAGE_STATUS,
+  RETAIL_ACTIVITY_REPORT,
+  NON_UPS_BARCODE_EXTRACT,
+  AGED_RETAIL_STATUS,
+  PACKAGE_NOT_FOUND,
   //////////////////////
-  //SCI//
-  SCI_REPORT,
-  SCI_ERROR,
+  //IDO//
+  LOCATION_FORECAST,
+  GROUP_FORECAST,
+  LOCATION_EDW,
+  GROUP_EDW,
   //////////////////////
 }
 
 export enum ReportCluster {
-  POSTION_BASED,
+  ONROAD_OPERATIONS,
+  CODS,
+  EXCEPTIONS_REPORTS,
+  SUMMARIES,
   INVENTORY,
   ERRORS,
-  EDI,
-  REVENUE_RECOVERY,
-  INBOUND,
   OTHER,
-  SCI,
+  IDO,
 }

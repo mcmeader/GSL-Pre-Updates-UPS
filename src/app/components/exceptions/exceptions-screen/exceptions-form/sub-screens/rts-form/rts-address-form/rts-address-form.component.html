@@ -1,0 +1,115 @@
+<ion-row class="rts-address-form">
+  <h4 class="text-heading">{{ formTitle }}</h4>
+  <form [formGroup]="rtsFormGroup">
+    <ion-row class="ion-justify-content-between">
+      <!--Customer Name-->
+      <ion-col size="12">
+        <app-form-text-field
+          [labelText]="CONSTANTS.NAME"
+          [maxLength]="25"
+          [form]="rtsFormGroup"
+          [control]="'customerName'"
+          [regexType]="SpecialCharacters.DOT_SPACE_ALLOW"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.NAME_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----Street------>
+      <ion-col size="12">
+        <app-form-text-field
+          [labelText]="CONSTANTS.STREET"
+          [maxLength]="30"
+          [form]="rtsFormGroup"
+          [control]="'streetName'"
+          [regexType]="SpecialCharacters.DOT_SPACE_ALLOW"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.STREET_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----City----->
+      <ion-col size="12" sizeSm="5">
+        <app-form-text-field
+          [labelText]="CONSTANTS.CITY"
+          [maxLength]="30"
+          [form]="rtsFormGroup"
+          [control]="'polDivTwo'"
+          [regexType]="SpecialCharacters.DOT_SPACE_ALLOW"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.CITY_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----Province/State---->
+      <ion-col size="12" sizeSm="7">
+        <app-form-text-field
+          [labelText]="CONSTANTS.PROVINCE"
+          [maxLength]="2"
+          [form]="rtsFormGroup"
+          [regexType]="SpecialCharacters.ALPHABET_ONLY"
+          [control]="'polDivOne'"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.PROVINCE_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----Town---->
+      <ion-col size="12" sizeSm="6">
+        <app-form-text-field
+          [labelText]="CONSTANTS.TOWN"
+          [maxLength]="30"
+          [form]="rtsFormGroup"
+          [control]="'polDivThree'"
+          [regexType]="SpecialCharacters.DOT_SPACE_ALLOW"
+          [hasRequiredSign]="false"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.TOWN_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----Postal Code--->
+      <ion-col size="12" sizeSm="7">
+        <app-form-text-field
+          [labelText]="CONSTANTS.POSTAL_CODE"
+          [maxLength]="8"
+          [form]="rtsFormGroup"
+          [regexType]="SpecialCharacters.ALPHABET_NUMBER"
+          [control]="'postalCode'"
+          [isDisabled]="disableFields"
+          [placeholderText]="CONSTANTS.POSTAL_CODE_PLACEHOLDER"
+          [hasMaxError]="true"
+          [autoCapitalizeCharacters]="true"
+        ></app-form-text-field>
+      </ion-col>
+      <!------------->
+      <!----Country--->
+      <ion-col size="12" sizeLg="5">
+        <app-form-select
+          formControlName="countryShortCode"
+          [label]="CONSTANTS.COUNTRY"
+          [options]="availableCountries"
+          [isDisabled]="disableFields"
+          [selectedOption]="rtsFormGroup.get('countryShortCode')?.value"
+          [required]="true"
+          [customClass]="'scan-type-dropdown custom-form-select alt-height'"
+          [placeholder]="CONSTANTS.COUNTRY_PLACEHOLDER"
+          [maxItems]="4"
+          [dropdownPosition]="DropdownPosition.TOP"
+        >
+        </app-form-select>
+      </ion-col>
+      <!------------->
+    </ion-row>
+  </form>
+</ion-row>

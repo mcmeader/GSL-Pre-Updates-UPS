@@ -1,14 +1,12 @@
 <div
   class="excel-wrapper"
-  [class]="{ disabled: isDisabled() }"
-  (click)="exportExcelEvent.emit()"
+  [ngClass]="{ disabled: isDisabled }"
+  (click)="sendExportExcelSignal()"
 >
   <img
-    alt="excel"
     class="excel-icon"
-    [src]="
-      isDisabled() ? 'assets/excel-inactive.svg' : 'assets/excel-active.svg'
-    "
+    alt="excel"
+    [src]="isDisabled ? IMAGES.EXCEL_INACTIVE : IMAGES.EXCEL_ACTIVE"
   />
   <div class="text">
     {{ DISP_CONSTS.BUTTON_TEXT }}

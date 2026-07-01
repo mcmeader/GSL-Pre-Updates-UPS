@@ -1,0 +1,75 @@
+mat-form-field {
+  margin-top: 0.2rem;
+  & input {
+    width: 100px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 932px) {
+  .date-picker-wrapper {
+    width: 100%;
+  }
+
+  mat-form-field {
+    width: 100%;
+
+    & input {
+      width: 100%;
+    }
+  }
+}
+
+::ng-deep {
+  mat-datepicker-toggle {
+    .mdc-icon-button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 40px !important;
+    }
+  }
+
+  .date-picker-wrapper {
+    .mat-mdc-text-field-wrapper {
+      height: 40px;
+
+      .mat-mdc-form-field-infix {
+        display: flex;
+        padding: 0 !important;
+
+        input {
+          width: 100% !important;
+          height: 40px !important;
+        }
+      }
+
+      .mdc-notched-outline {
+        background-color: #fff;
+        z-index: 0;
+      }
+    }
+  }
+
+  .mat-calendar-body-selected {
+    background-color: #2196f3 !important;
+  }
+
+  .mat-calendar-body-selected.mat-calendar-body-today {
+    box-shadow: none !important;
+  }
+
+  .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover
+    > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(
+      .mat-calendar-body-comparison-identical
+    ) {
+    background-color: #2196f3 !important;
+    opacity: 0.3;
+    color: white;
+  }
+
+  .mdc-notched-outline__trailing,
+  .mdc-notched-outline__leading {
+    border-color: #cccccc !important;
+  }
+}

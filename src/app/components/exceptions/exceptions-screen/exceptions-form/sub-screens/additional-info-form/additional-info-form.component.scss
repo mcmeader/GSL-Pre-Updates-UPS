@@ -1,0 +1,145 @@
+.exception-table-wrapper {
+  .form-container {
+    overflow-x: auto;
+
+    .exception-table {
+      overflow-y: auto;
+      max-height: 47vh;
+      border: 1px solid #cccccc;
+
+      .mat-mdc-header-row {
+        height: 30px;
+        border: 1px solid #9b9b9b;
+      }
+
+      .mat-mdc-row {
+        &:nth-child(even) {
+          background-color: #ededed;
+        }
+      }
+
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 12px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 12px !important;
+      }
+
+      .center-aligned {
+        text-align: center;
+        padding-right: 12px !important;
+      }
+
+      .table-heading {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        background-color: #e4e4e4;
+        border-right: 1px solid #9b9b9b;
+        white-space: nowrap;
+        padding: 1rem;
+        font-size: 12px;
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        height: 30px;
+        font-weight: 500;
+
+        .text {
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .td-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        .form-control {
+          --background: white;
+          height: 40px;
+          width: 90%;
+          min-height: 0;
+          border: 1px solid #cccccc;
+          border-radius: 2px;
+          justify-self: center;
+          text-align: left;
+        }
+
+        ::ng-deep {
+          .required-input-field {
+            margin-bottom: 0.5rem;
+            input {
+              border: 1px solid #cc0000 !important;
+              border-radius: 3px;
+              height: 100%;
+            }
+
+            input:focus {
+              border: 1px solid #cc0000 !important;
+              border-radius: 3px;
+            }
+          }
+
+          ion-input {
+            input {
+              font-weight: 400 !important;
+              padding: 5px !important;
+            }
+          }
+        }
+      }
+
+      .no-results {
+        height: 48vh;
+      }
+    }
+
+    .required-field {
+      color: #cc0000;
+    }
+  }
+}
+
+.footer {
+  margin: 32px;
+  justify-content: space-between !important;
+
+  .back-btn {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    text-transform: none;
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  .next-btn {
+    --background: #2196f3;
+    --color: #fff;
+    width: 88px;
+    height: 35px;
+    text-transform: capitalize;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 19px;
+
+    &.btn-disable {
+      --background: #aaaaaa;
+      opacity: 1;
+    }
+  }
+}
+
+::ng-deep {
+  .mdc-data-table__cell,
+  .mdc-data-table__header-cell {
+    padding: 0 !important;
+    text-align: center !important;
+  }
+}

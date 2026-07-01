@@ -1,5 +1,3 @@
-import type { ApiStatusResponse } from '../common/api.common.model';
-
 export interface DeliveryManifestRoutes {
   response: {
     deliveryManifestRoutes: Routes[];
@@ -34,9 +32,13 @@ export interface DeliveryManifestReportResponse {
   fromDate: string;
   toDate: string;
   percentageEdwMet: string;
+  location: string;
+  route: string;
+  user: string;
 }
+
 export interface DeliveryManifest {
-  stop: string;
+  stop: number;
   location: string;
   routeId: string;
   userId: string;
@@ -56,12 +58,13 @@ export interface DeliveryManifest {
   infoNotice: string;
   sigClarify: string;
   dup: string;
-  completed: string;
+  completed: string | null;
   edwStart: string;
   edwEnd: string;
   edwCommit: string;
   edwMet: string;
 }
+
 export interface DriverLoadRoutes {
   response: {
     dLRoutes: Routes[];
@@ -100,7 +103,7 @@ export interface LoadDiscrepancyReport {
   response: {
     loadDiscrepancy: LoadDiscrepancy[];
     locationCode: string;
-    locationName: string;
+    groupCode: string;
     loop: string;
     reportDate: string;
   };
@@ -158,15 +161,13 @@ export interface LocationInventory {
   os: string;
   serialNumber: string;
   currentVersion: string;
-  staged: string;
-  lastUpdate: string;
-  simIccid: string;
+  lastCommunicate: string;
   gprs: string;
 }
 
 export interface GroupInventoryReport {
   response: {
-    groupInventory: GroupInventory[];
+    inventory: GroupInventory[];
   };
 }
 export interface GroupInventory {
@@ -183,6 +184,8 @@ export interface GroupInventory {
   currentVersion: string;
   staged: string;
   lastUpdate: string;
+  lastCommunicate: string;
+  bluetooth: string;
   simIccid: string;
   gprs: number;
 }
@@ -294,9 +297,10 @@ export interface LocationSummary {
 }
 
 export interface CODCollectedReportRequest {
-  locationcode: string;
   fromdate: string;
   todate: string;
+  groupCode?: string;
+  locationcode?: string;
 }
 
 export interface CODCollectedReportResponse {
@@ -310,16 +314,19 @@ export interface CODCollectedReportResponse {
 }
 
 export interface CODCollectedCleared {
-  driver: string;
-  customer: string;
-  city: string;
-  expected: number;
-  comments: string;
-  date: string;
-  trackno: string;
-  'ca/ch/cc': string;
-  'd/p': string;
-  turnedin: number;
+  driver?: string;
+  loop?: string;
+  trackno?: string;
+  customer?: string;
+  city?: string;
+  expected?: string;
+  'ca/ch/cc'?: string;
+  'd/p'?: string;
+  turnedin?: string;
+  comments?: string;
+  date?: string;
+  codturnindate?: string;
+  locationcode?: string;
 }
 
 export interface GroupForecastRequest {
@@ -360,7 +367,7 @@ export interface GroupForecastvsActual {
   NumofFrcstPkgsNotFound: string;
   percentofFrcstPkgsNotFound: string;
 }
-//
+
 export interface NonBarCodeRequest {
   locationCode: string;
   date: string;
@@ -644,6 +651,24 @@ export interface PickupManifest {
   prov: string;
   coll: string;
   val: string;
+  prn: string;
+}
+
+export interface GetDryIceResponse {
+  code: number;
+  status: string;
+  response: GetDryIce[];
+}
+
+export interface GetDryIce {
+  loop: string;
+  trackNum: string;
+  stopType: string;
+  state: string;
+  scheduledDate: string;
+  stopTime: string | null;
+  dryIceWeight: number;
+  dryIceWeightUnit: string;
 }
 
 export interface ExcepProcRoutesRoutesRequest {
@@ -676,315 +701,4 @@ export interface ExceptionReport {
   reason: string;
   status: string;
   resolution: string;
-}
-
-export interface GroupErrorReportResponse extends ApiStatusResponse {
-  response: {
-    ediGroupErrorReport: GroupErrorReport[];
-  };
-}
-
-export interface GroupErrorReport {
-  count: string;
-  groupId: number;
-  insertTime: string;
-  locCode: string;
-  message: string;
-  pickupDate: string;
-  reference: string;
-  shipper: string;
-}
-
-export interface EDIReportResponse extends ApiStatusResponse {
-  response: {
-    ediReport: EDIReport[];
-  };
-}
-
-export interface EDIReport {
-  loccode: string;
-  pickupDate: string;
-  timestamp: string;
-  reference: string;
-  shipper: string;
-  totalCount: number;
-  trackRef: string;
-  success: boolean;
-}
-export interface EDIGroupReportResponse extends ApiStatusResponse {
-  response: {
-    ediGroupReport: EDIGroupReport[];
-  };
-}
-
-export interface EDIGroupReport {
-  groupId: number;
-  loccode: string;
-  pickupDate: string;
-  timestamp: string;
-  reference: string;
-  shipper: string;
-  totalCount: string;
-  trackRef: string;
-  success: string;
-}
-
-export interface EDIErrorReportResponse extends ApiStatusResponse {
-  response: {
-    ediErrorReport: EDIErrorReport[];
-  };
-}
-export interface EDIErrorReport {
-  locCode: string;
-  insertTime: string;
-  shipper: string;
-  pickupDate: string;
-  reference: string;
-  count: string;
-  message: string;
-}
-
-export interface InboundExtractRequest {
-  sortCode: string;
-  sortDate: string;
-}
-export interface InboundExtractResponse extends ApiStatusResponse {
-  response: {
-    inboundExtract: InboundExtract[];
-  };
-}
-
-export interface InboundExtract {
-  extract: string;
-}
-
-export type WarehouseScanReportRequest = InboundExtractRequest;
-export interface WarehouseScanReportResponse extends ApiStatusResponse {
-  response: {
-    warehouseScan: WarehouseScan[];
-  };
-}
-export interface WarehouseScan {
-  tracking: string;
-  sortDate: string;
-  sortCode: string;
-  warehouseScan: string;
-  warehouseOut: string;
-  location: string;
-  statusCode: string;
-  reasonCode: string;
-  sec2: string;
-  sec1: string;
-  acasHold: string;
-}
-
-export interface OutboundScanRequest {
-  sortCode: string;
-  localDate: string;
-  pkgscans: string;
-}
-
-export interface OutboundScanResponse extends ApiStatusResponse {
-  response: {
-    outboundScan: OutboundExtract[];
-  };
-}
-
-export interface OutboundScan {
-  site: string;
-  cc: string;
-  slic: string;
-  uldNumber: string;
-  sealControlNumber: string;
-  trackingNumber: string;
-  sortDate: string;
-  scanDateTime: string;
-  userId: string;
-}
-
-export interface OutboundExtractRequest {
-  sortCode: string;
-  sortDate: string;
-  extractType: string;
-}
-export interface OutboundExtractResponse extends ApiStatusResponse {
-  response: {
-    outboundExtract: OutboundExtract[];
-  };
-}
-
-export interface OutboundExtract {
-  site: string;
-  cc: string;
-  slic: string;
-  uldNumber: string;
-  sealControlNumber: string;
-  trackingNumber: string;
-  sortDate: string;
-  scanDateTime: string;
-  userId: string;
-}
-
-export interface RevenueRecoveryAuditRequest {
-  sortCode: string;
-  sortDate: string;
-}
-
-export interface RevenueRecoveryAuditResponse extends ApiStatusResponse {
-  response: {
-    revenueRecoveryAudit: RevenueRecoveryAudit[];
-  };
-}
-
-export interface RevenueRecoveryAudit {
-  sortDate: string;
-  sortCode: string;
-  auditType: string;
-  trackingNumber: string;
-  length: string;
-  width: string;
-  height: string;
-  weight: string;
-  timestamp: string;
-}
-
-export type ExceptionScanRequest = InboundExtractRequest;
-
-export interface ExceptionScanResponse extends ApiStatusResponse {
-  response: {
-    exceptionScans: ExceptionScans[];
-  };
-}
-
-export interface ExceptionScans {
-  locationCode: string;
-  slic: string;
-  userId: string;
-  trackingNumber: string;
-  scanTime: string;
-  reason: string;
-  status: string;
-  resolution: string;
-}
-
-export interface ManifestRequest {
-  sortDate: string;
-}
-export interface ManifestResponse extends ApiStatusResponse {
-  response: {
-    manifest: Manifest[];
-  };
-}
-
-export interface Manifest {
-  recordType: string;
-  cc: string;
-  slic: string;
-  userId: string;
-  trackNum: string;
-  scanTime: string;
-  ref: string;
-}
-
-export interface EquipmentNumRequest {
-  sortDate: string;
-}
-export interface EquipmentNumResponse extends ApiStatusResponse {
-  response: {
-    nums: string[];
-  };
-}
-export interface UldExtractRequest {
-  location: string;
-  sortDate: string;
-  equipNumber: string;
-}
-export interface UldExtractResponse extends ApiStatusResponse {
-  response: {
-    report: UldExtractReport[];
-  };
-}
-
-export interface UldExtractReport {
-  locCode: string;
-  originSort: string;
-  sortdate: string;
-  uldNumber: string;
-  uldType: string;
-  trackingnumber: string;
-  eventtime: string;
-  username: string;
-  destSlic: string;
-  destSort: string;
-}
-
-export type HeavyGoodsForecastRequest = {
-  fromDate: string;
-  toDate: string;
-  inboundForecast: string;
-};
-
-export interface HeavyGoodsForecastResponse extends ApiStatusResponse {
-  response: {
-    heavygoodsForecast: HeavyGoodsForecast[];
-  };
-}
-
-export interface HeavyGoodsForecast {
-  trackingNumber: string;
-  shipperNumber: string;
-  serviceType: string;
-  plannedPickupDate: string;
-  actualPickupDate: string;
-  actualPickupTime: string;
-  needate: string;
-  neetime: string;
-  uldNumber: string;
-  plannedPickup: string;
-  originSlic: string;
-  inboundSlic: string;
-  finalDestSlic: string;
-  pickupUserId: string;
-  pickupCustomerName: string;
-  pickupAddress: string;
-  pickupCity: string;
-  pickupState: string;
-  pickupPostal: string;
-  weight: string;
-  unit: string;
-  size: string;
-  accessorialDetails: string;
-  actualSlic: string;
-}
-
-export interface SCIReportResponse extends ApiStatusResponse {
-  response: {
-    sciReport: SCIReport[];
-  };
-}
-
-export interface SCIReport {
-  id: number;
-  pickupDate: string;
-  processTimestamp: string;
-  refNumber: string;
-  shipperNumber: string;
-  totRecCount: string;
-  trackingId: string;
-  success: string;
-}
-
-export interface SCIErrorReportResponse extends ApiStatusResponse {
-  response: {
-    errorReports: SCIErrorReport[];
-  };
-}
-
-export interface SCIErrorReport {
-  inserttime: string;
-  shipper: string;
-  ref5: string;
-  pickupDate: string;
-  pkgcount: string;
-  loginfotxt: string;
 }

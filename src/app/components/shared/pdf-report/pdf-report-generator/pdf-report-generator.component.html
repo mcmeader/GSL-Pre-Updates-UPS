@@ -1,0 +1,46 @@
+<!-- PDF-Sub-header -->
+<div style="width: 1280px">
+  <ng-content select="[sub-header]"></ng-content>
+</div>
+@if (!isNonTableView) {
+  <!-- PDF-Body -->
+  <table
+    style="table-layout: fixed; width: 1024px; text-align: left"
+    [ngStyle]="{ 'font-size': tableFontSize }"
+  >
+    <caption>
+      Pdf Report Generator
+    </caption>
+    <tr style="width: 1024px; text-align: left; border: 1px solid black">
+      @for (column of columns; track column; let i = $index) {
+        <th
+          style="font-weight: 400; padding: 8px; text-align: left; white-space: pre-line"
+          [style.width]="getColWidth(i)"
+        >
+          {{ column }}
+        </th>
+      }
+    </tr>
+    @for (columnData of columnsData; track columnData) {
+      <tr [style.height.px]="dataRowHeight">
+        @for (field of dataFields; track field; let i = $index) {
+          <td
+            style="font-weight: 400; padding: 8px; text-align: left"
+            [ngStyle]="{
+              'font-size': columnDataFontSize,
+            }"
+            [style.width]="getColWidth(i)"
+          >
+            {{ columnData[field] }}
+          </td>
+        }
+      </tr>
+    }
+    @if (hasTotalRow) {
+      <ng-content select="[total-row]"></ng-content>
+    }
+  </table>
+  <ng-content select="[total]"></ng-content>
+} @else {
+  <ng-content select="[custom-report]"></ng-content>
+}

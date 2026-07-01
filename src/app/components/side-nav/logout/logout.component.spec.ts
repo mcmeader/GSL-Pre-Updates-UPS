@@ -1,116 +1,103 @@
 import { Location } from '@angular/common';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
-import type { MatDialogRef } from '@angular/material/dialog';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MsalService } from '@azure/msal-angular';
-import type { WarningModalComponent } from '@shared/modal/shared/warning-modal/warning-modal.component';
-import { BUTTON_CLICK } from '@shared/modal/shared/warning-modal/warning-modal.constants';
-import { CommonUtils } from '@utils/common/common.utils';
 import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { BUTTON_CLICK } from '../../shared/modal/exit-modal/exit-modal.constants';
+import { WarningModalComponent } from '../../shared/modal/warning-modal/warning-modal.component';
 import { LogoutComponent } from './logout.component';
-import { CONSTS } from './logout.constants';
-
-import type { PublicClientApplication } from '@azure/msal-browser';
 
 describe('LogoutComponent', () => {
   let component: LogoutComponent;
   let fixture: ComponentFixture<LogoutComponent>;
-  let locationSpy: MockedObject<Location>;
-  let authServiceSpy: MockedObject<MsalService>;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let serviceProviderSpy: MockedObject<RuntimeServiceProvider>;
+  let msalServiceSpy: jasmine.SpyObj<MsalService>;
+  let locationSpy: jasmine.SpyObj<Location>;
+  let commonUtilsSpy: jasmine.SpyObj<CommonUtils>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    await TestBed.configureTestingModule({
+    msalServiceSpy = jasmine.createSpyObj('MsalService', ['instance']);
+    (msalServiceSpy.instance as any) = {
+      initialize: jasmine
+        .createSpy('initialize')
+        .and.returnValue(Promise.resolve()),
+      getActiveAccount: jasmine
+        .createSpy('getActiveAccount')
+        .and.returnValue({ username: 'test' }),
+      getAllAccounts: jasmine
+        .createSpy('getAllAccounts')
+        .and.returnValue([{ username: 'test' }]),
+      logoutRedirect: jasmine.createSpy('logoutRedirect'),
+      clearCache: jasmine
+        .createSpy('clearCache')
+        .and.returnValue(Promise.resolve()),
+    };
+
+    locationSpy = jasmine.createSpyObj('Location', ['back']);
+    commonUtilsSpy = jasmine.createSpyObj('CommonUtils', ['openWarningModal']);
+
+    // Configure TestBed with ONLY the component under test.
+    const tb = TestBed.configureTestingModule({
       imports: [LogoutComponent],
       providers: [
-        {
-          provide: MsalService,
-          useValue: jasmine.createSpyObj(MsalService, ['logoutRedirect']),
-        },
-        {
-          provide: Location,
-          useValue: jasmine.createSpyObj(Location, ['back']),
-        },
-        {
-          provide: MsalService,
-          useValue: {
-            instance: {
-              getAllAccounts: () => [],
-              getActiveAccount: () => [],
-              // eslint-disable-next-line @typescript-eslint/no-empty-function
-              enableAccountStorageEvents: () => {},
-            },
-            logoutRedirect: vi.fn(),
-          },
-        },
-        {
-          provide: CommonUtils,
-          useValue: jasmine.createSpyObj(CommonUtils, ['openWarningModal']),
-        },
-        {
-          provide: RuntimeServiceProvider,
-          useValue: jasmine.createSpyObj(RuntimeServiceProvider, [
-            'getService',
-          ]),
-        },
+        { provide: MsalService, useValue: msalServiceSpy },
+        { provide: Location, useValue: locationSpy },
+        { provide: CommonUtils, useValue: commonUtilsSpy },
       ],
-    }).compileComponents();
+      // NO_ERRORS_SCHEMA is optional once we remove imports below.
+    });
+
+    // This avoids pulling in AuthenticationModule -> MsalRedirectComponent chain.
+    tb.overrideComponent(LogoutComponent, {
+      set: { imports: [] },
+    });
+
+    await tb.compileComponents();
 
     fixture = TestBed.createComponent(LogoutComponent);
     component = fixture.componentInstance;
-    locationSpy = TestBed.inject(Location) as MockedObject<Location>;
-    authServiceSpy = TestBed.inject(MsalService) as MockedObject<MsalService>;
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
-    commonUtilSpy.openWarningModal.mockReturnValue({
-      afterClosed: () => of({}),
-    } as MatDialogRef<WarningModalComponent, unknown>);
-    authServiceSpy.instance = {
-      getAllAccounts: vi.fn().mockReturnValue([]),
-      getActiveAccount: vi.fn().mockReturnValue(null),
-      enableAccountStorageEvents: vi.fn(),
-      initialize: vi.fn().mockReturnValue(Promise.resolve()), // 👈 mock initialize
-    } as unknown as PublicClientApplication;
-    serviceProviderSpy = TestBed.inject(
-      RuntimeServiceProvider,
-    ) as MockedObject<RuntimeServiceProvider>;
-    serviceProviderSpy.getService.mockReturnValue(of(authServiceSpy));
-    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should call openWarningModal on ngOnInit', () => {
+    commonUtilsSpy.openWarningModal.and.returnValue({
+      afterClosed: () => of({ button: BUTTON_CLICK.ACCEPT }),
+    } as Partial<MatDialogRef<WarningModalComponent, any>> as MatDialogRef<
+      WarningModalComponent,
+      any
+    >);
+
+    component.ngOnInit();
+
+    expect(commonUtilsSpy.openWarningModal).toHaveBeenCalled();
   });
 
-  describe('ngOnInit', () => {
-    it('should redirect to previous url on modal being closed on a `No` click', () => {
-      commonUtilSpy.openWarningModal.mockReturnValue({
-        afterClosed: () => of({ button: BUTTON_CLICK.REJECT }),
-      } as MatDialogRef<WarningModalComponent, unknown>);
-      component.ngOnInit();
-      expect(commonUtilSpy.openWarningModal).toHaveBeenCalledWith({
-        header: CONSTS.HEADER,
-        body: CONSTS.CONFIRMATION,
-      });
-      expect(locationSpy.back).toHaveBeenCalled();
-    });
+  it('should handle ACCEPT click and call MSAL logout', (done) => {
+    commonUtilsSpy.openWarningModal.and.returnValue({
+      afterClosed: () => of({ button: BUTTON_CLICK.ACCEPT }),
+    } as Partial<MatDialogRef<WarningModalComponent, any>> as MatDialogRef<
+      WarningModalComponent,
+      any
+    >);
 
-    it('should logout when clicking `Yes` on logout modal', () => {
-      commonUtilSpy.openWarningModal.mockReturnValue({
-        afterClosed: () => of({ button: BUTTON_CLICK.ACCEPT }),
-      } as MatDialogRef<WarningModalComponent, unknown>);
-      vi.spyOn(authServiceSpy.instance, 'getActiveAccount');
-      component.ngOnInit();
-      expect(commonUtilSpy.openWarningModal).toHaveBeenCalledWith({
-        header: CONSTS.HEADER,
-        body: CONSTS.CONFIRMATION,
-      });
-      expect(authServiceSpy.logoutRedirect).toHaveBeenCalled();
-    });
+    component.ngOnInit();
+
+    setTimeout(() => {
+      expect(msalServiceSpy.instance.logoutRedirect).toHaveBeenCalled();
+      expect(msalServiceSpy.instance.clearCache).toHaveBeenCalled();
+      done();
+    }, 0);
+  });
+
+  it('should handle REJECT click and call Location.back', () => {
+    commonUtilsSpy.openWarningModal.and.returnValue({
+      afterClosed: () => of({ button: BUTTON_CLICK.REJECT }),
+    } as Partial<MatDialogRef<WarningModalComponent, any>> as MatDialogRef<
+      WarningModalComponent,
+      any
+    >);
+
+    component.ngOnInit();
+
+    expect(locationSpy.back).toHaveBeenCalled();
   });
 });

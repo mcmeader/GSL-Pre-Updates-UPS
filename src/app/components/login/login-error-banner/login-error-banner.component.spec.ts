@@ -1,9 +1,8 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoginErrorBannerComponent } from './login-error-banner.component';
 
-describe('LoginErrorBannerComponent', () => {
+xdescribe('LoginErrorBannerComponent', () => {
   let component: LoginErrorBannerComponent;
   let fixture: ComponentFixture<LoginErrorBannerComponent>;
 

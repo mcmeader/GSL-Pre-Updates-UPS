@@ -1,0 +1,30 @@
+.footer-row {
+  margin-right: 2rem;
+  .back-btn {
+    text-transform: none;
+    height: 35px;
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    --border-radius: 5px;
+  }
+
+  .next-btn {
+    --background: #2196f3;
+    text-transform: none;
+    height: 35px;
+    min-width: 80px;
+    &[disabled] {
+      --background: #aeaeae;
+      opacity: 1;
+    }
+  }
+}
+
+#button-text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 18.75px;
+  text-align: left;
+}

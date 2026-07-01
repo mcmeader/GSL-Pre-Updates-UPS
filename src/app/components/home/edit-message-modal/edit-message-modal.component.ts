@@ -1,71 +1,76 @@
-import {
-  Component,
-  CUSTOM_ELEMENTS_SCHEMA,
-  inject,
-  type OnDestroy,
-  type OnInit,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
+  FormsModule,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { IonCol, IonRow } from '@ionic/angular/standalone';
-import type { HomeMessage } from '@models/home/message.model';
-import { MESSAGE_TYPE } from '@models/home/message.model';
-import { HomeMessageService } from '@services/home/home-message.service';
-import { FormCheckboxComponent } from '@shared/form/form-checkbox/form-checkbox.component';
-import { FormDatePickerComponent } from '@shared/form/form-date-picker/form-date-picker.component';
-import { FormSelectComponent } from '@shared/form/form-select/form-select.component';
-import { FormTimePickerComponent } from '@shared/form/form-time-picker/form-time-picker.component';
-import { ModalFrameComponent } from '@shared/modal/modal-frame/modal-frame.component';
-import { BUTTON_TYPES } from '@shared/modal/modal-frame/modal-frame.constants';
-import type { Toolbar } from 'ngx-editor';
-import { Editor, NgxEditorComponent, NgxEditorMenuComponent } from 'ngx-editor';
+import {
+  Editor,
+  NgxEditorComponent,
+  NgxEditorMenuComponent,
+  Toolbar,
+} from 'ngx-editor';
 import { finalize } from 'rxjs';
-import { CONSTS, DISPLAY_OPTIONS } from './edit-message-modal.constants';
-import type {
+import {
+  HomeMessage,
+  MESSAGE_TYPE,
   MessageForm,
   MessageModalInput,
-} from './edit-message-modal.model';
+} from 'src/app/core/models/home/message.model';
+import { HomeMessageService } from 'src/app/core/services/home/home-message.service';
+import { BUTTON_TYPES } from '../../shared/modal/components/modal-frame/modal-frame.constants';
+import { SharedModule } from '../../shared/shared.module';
+import {
+  DISPLAY_OPTIONS,
+  EDIT_MESSAGE_CONSTS,
+} from './edit-message-modal.constants';
 
 @Component({
   selector: 'app-edit-message-modal',
   imports: [
-    FormCheckboxComponent,
-    FormDatePickerComponent,
-    FormSelectComponent,
-    FormTimePickerComponent,
-    IonCol,
-    IonRow,
-    ModalFrameComponent,
     NgxEditorComponent,
     NgxEditorMenuComponent,
+    FormsModule,
+    IonRow,
+    IonCol,
     ReactiveFormsModule,
+    SharedModule,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './edit-message-modal.component.html',
   styleUrl: './edit-message-modal.component.scss',
 })
 export class EditMessageModalComponent implements OnInit, OnDestroy {
-  readonly inputData = inject<MessageModalInput>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject(MatDialogRef<EditMessageModalComponent>);
-  private readonly homeService = inject(HomeMessageService);
+  inputData = inject<MessageModalInput>(MAT_DIALOG_DATA);
+  private dialog = inject(MatDialog);
+  private dialogRef = inject(MatDialogRef<EditMessageModalComponent>);
+  private homeService = inject(HomeMessageService);
 
-  readonly BUTTON_TYPES = BUTTON_TYPES;
-  readonly CONSTS = CONSTS;
   readonly DISPLAY_OPTIONS = DISPLAY_OPTIONS;
+  readonly CONSTS = EDIT_MESSAGE_CONSTS;
+  readonly BUTTON_TYPES = BUTTON_TYPES;
 
-  bodyEditor!: Editor;
   headerEditor!: Editor;
-  messageForm!: FormGroup<MessageForm>;
+  bodyEditor!: Editor;
   customToolbar: Toolbar = [
     ['bold', 'italic', 'underline', 'bullet_list', 'ordered_list', 'link'],
   ];
-  defaultDate = new Date();
   defaultTime = '';
+  defaultDate = new Date();
+  messageForm!: FormGroup<MessageForm>;
+
+  ngOnInit(): void {
+    this.headerEditor = new Editor();
+    this.bodyEditor = new Editor();
+    this.messageForm = this.initializeForm(this.inputData.data);
+  }
 
   ngOnDestroy(): void {
     this.headerEditor.destroy();
@@ -77,7 +82,6 @@ export class EditMessageModalComponent implements OnInit, OnDestroy {
   ): FormGroup<MessageForm> {
     const start = defaultValues?.start ?? new Date();
     const end = defaultValues?.start ?? new Date();
-
     return new FormGroup<MessageForm>({
       id: new FormControl(defaultValues?.id ?? null),
       headerText: new FormControl(defaultValues?.header ?? '', {
@@ -99,30 +103,40 @@ export class EditMessageModalComponent implements OnInit, OnDestroy {
       endDate: new FormControl(end ?? new Date(), { nonNullable: true }),
       startTime: new FormControl(`${start.getHours()}:${start.getMinutes()}`, {
         nonNullable: true,
+        validators: [Validators.minLength(5)],
       }),
       endTime: new FormControl(`${end.getHours()}:${end.getMinutes()}`, {
         nonNullable: true,
+        validators: [Validators.minLength(5)],
       }),
     });
   }
 
-  ngOnInit(): void {
-    this.headerEditor = new Editor();
-    this.bodyEditor = new Editor();
-    this.messageForm = this.initializeForm(this.inputData.data);
+  toggleDateTime() {
+    if (this.messageForm.get('hasDateTime')?.value) {
+      this.messageForm.get('startDate')?.disable();
+      this.messageForm.get('endDate')?.disable();
+      this.messageForm.get('startTime')?.disable();
+      this.messageForm.get('endTime')?.disable();
+    } else {
+      this.messageForm.get('startDate')?.enable();
+      this.messageForm.get('endDate')?.enable();
+      this.messageForm.get('startTime')?.enable();
+      this.messageForm.get('endTime')?.enable();
+    }
   }
 
-  clickExit(): void {
-    this.dialogRef.close();
+  clickExit() {
+    this.dialog.closeAll();
   }
 
-  clickSave(): void {
+  clickSave() {
     const formattedForm: HomeMessage = {
       id: this.messageForm.get('id')?.value || null,
       header: this.messageForm.get('headerText')?.value || '',
       body: this.messageForm.get('bodyText')?.value || '',
       displayType:
-        (this.messageForm.get('displayType')?.value?.value as MESSAGE_TYPE) ||
+        (this.messageForm.get('displayType')?.value.value as MESSAGE_TYPE) ||
         MESSAGE_TYPE.INFO,
       start: this.messageForm.get('hasDateTime')?.value
         ? this.formatDate(
@@ -159,25 +173,11 @@ export class EditMessageModalComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleDateTime(): void {
-    if (this.messageForm.get('hasDateTime')?.value) {
-      this.messageForm.get('startDate')?.disable();
-      this.messageForm.get('endDate')?.disable();
-      this.messageForm.get('startTime')?.disable();
-      this.messageForm.get('endTime')?.disable();
-    } else {
-      this.messageForm.get('startDate')?.enable();
-      this.messageForm.get('endDate')?.enable();
-      this.messageForm.get('startTime')?.enable();
-      this.messageForm.get('endTime')?.enable();
-    }
-  }
-
-  private formatDate(date: Date, time: string): any {
+  private formatDate(date: Date, time: string) {
     const newDate = date;
     const startTime = time?.split(':');
-    date.setHours(Number.parseInt(startTime[0] ?? ''));
-    date.setMinutes(Number.parseInt(startTime[1] ?? ''));
+    date.setHours(Number.parseInt(startTime[0]));
+    date.setMinutes(Number.parseInt(startTime[1]));
     return newDate;
   }
 }

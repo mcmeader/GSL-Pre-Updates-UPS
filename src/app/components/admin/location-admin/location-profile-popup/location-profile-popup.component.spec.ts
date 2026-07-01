@@ -1,89 +1,95 @@
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
-import {
-  MAT_DIALOG_DATA,
-  MatDialog,
-  MatDialogRef,
-} from '@angular/material/dialog';
-import { MOCK_LOCATION_PROFILE } from '@shared/mock-api-return-values.constants';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { IonSegmentCustomEvent, SegmentChangeEventDetail } from '@ionic/core';
 import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+import { MOCK_LOCATION_PROFILE } from 'src/app/components/shared/mock-api-return-values.constants';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { LocationProfilePopupComponent } from './location-profile-popup.component';
-import type { ProfileBundle } from './location-profile.model';
+import {
+  ProfileBundle,
+  SwitchTabData,
+  TABS,
+} from './location-profile.constants';
+
 describe('LocationProfilePopupComponent', () => {
   let component: LocationProfilePopupComponent;
   let fixture: ComponentFixture<LocationProfilePopupComponent>;
-  const dialogMock = {
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    close: () => {},
-  };
-  let dialogSpy: MockedObject<MatDialog>;
+  let locationSpy: jasmine.SpyObj<LocationService>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [LocationProfilePopupComponent],
+      declarations: [LocationProfilePopupComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: MAT_DIALOG_DATA,
           useValue: {},
         },
         {
-          provide: MatDialogRef,
-          useValue: dialogMock,
+          provide: LocationService,
+          useValue: jasmine.createSpyObj(LocationService, [
+            'getProfileState$',
+            'setProfileState$',
+          ]),
         },
         {
-          provide: MatDialog,
-          useValue: jasmine.createSpyObj(MatDialog, ['open']),
+          provide: CommonUtils,
+          useValue: jasmine.createSpyObj(CommonUtils, ['openWarningModal']),
         },
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
+        {
+          provide: MatDialogRef,
+          useValue: jasmine.createSpyObj(MatDialogRef, ['close']),
+        },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(LocationProfilePopupComponent);
     component = fixture.componentInstance;
     component.data = {
       profile: MOCK_LOCATION_PROFILE,
       edit: false,
     } as ProfileBundle;
-    dialogSpy = TestBed.inject(MatDialog) as MockedObject<MatDialog>;
-    dialogSpy.open.mockReturnValue({
-      afterClosed: () => of(),
-    } as unknown as MatDialogRef<typeof component>);
+    locationSpy = TestBed.inject(
+      LocationService,
+    ) as jasmine.SpyObj<LocationService>;
+    locationSpy.getProfileState$.and.returnValue(of());
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  // it('change tab', () => {
-  //   component.onSubmitClicked({ data: {}, tab: TABS.ADDRESS } as SwitchTabData);
-  //   expect(component.currentTab).toBe(TABS.ADDRESS);
-  // });
+
+  it('change tab', () => {
+    component.onSubmitClicked({ data: {}, tab: TABS.ADDRESS } as SwitchTabData);
+    expect(component.currentTab).toBe(TABS.ADDRESS);
+  });
+
   describe('close', () => {});
-  // describe('onFormChange', () => {
-  //   it('should check form status', () => {
-  //     component.onFormChange(true);
-  //     expect(component.formDirty).toBeTrue();
-  //   });
-  // });
-  // describe('onTabSelected', () => {
-  //   it('should check current tab', () => {
-  //     component.data = {
-  //       edit: true,
-  //       profile: {},
-  //     } as ProfileBundle;
-  //     component.formDirty = false;
-  //     component.onTabSelected({
-  //       detail: { value: TABS.GROUP },
-  //     } as unknown as IonSegmentCustomEvent<SegmentChangeEventDetail>);
-  //     expect(component.currentTab).toBe(TABS.GROUP);
-  //   });
-  // });
+
+  describe('onFormChange', () => {
+    it('should check form status', () => {
+      component.onFormChange(true);
+      expect(component.formDirty).toBeTrue();
+    });
+  });
+
+  describe('onTabSelected', () => {
+    it('should check current tab', () => {
+      component.data = {
+        edit: true,
+        profile: {},
+      } as ProfileBundle;
+      component.formDirty = false;
+      component.onTabSelected({
+        detail: { value: TABS.GROUP },
+      } as unknown as IonSegmentCustomEvent<SegmentChangeEventDetail>);
+      expect(component.currentTab).toBe(TABS.GROUP);
+    });
+  });
 });

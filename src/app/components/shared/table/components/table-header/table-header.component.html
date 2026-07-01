@@ -1,144 +1,92 @@
 <div class="table-header-wrapper">
-  <!-- Header Text-->
-  @if (headerInput().hasHeader) {
+  @if (hasHeader) {
     <ion-row class="table-header ion-align-items-center">
-      <div class="header-text">
-        {{ headerInput().headerText }}
+      <div ngClass="{'alt-header':hasAltHeader}" class="header-text">
+        {{ headerText }}
       </div>
     </ion-row>
   }
-  <!------------------->
 
   <ion-row class="table-icon-header ion-align-items-end">
-    <!-- Radio Input-->
-    @if (radioInput().hasRadioButton) {
+    @if (hasSearchBar || hasRadioButton) {
       <ion-col class="ion-no-padding left-icons" size="6">
-        <ng-content />
-        <app-radio-button
-          class="radio-button"
-          [inputOptions]="radioInput()"
-          (buttonChange)="exportRadioButtonChange.emit($event.detail.value)"
-        />
+        @if (hasShowingResultsText) {
+          {{
+            DISP_CONSTANTS.SHOWING_RESULTS.replace("%s", numResults.toString())
+          }}
+        }
+        @if (hasSearchBar) {
+          <app-header-search
+            #searchHeader
+            [isDisabled]="searchBarDisabled"
+            (emitTextChange)="sendSearchSignal($event)"
+            (emitClearChange)="sendSearchClear()"
+          ></app-header-search>
+        }
+        <ng-content></ng-content>
+        @if (hasRadioButton) {
+          <app-radio-button
+            [isDisabled]="radioButtonDisabled"
+            [header]="radioHeader"
+            [radioModel]="radioModel"
+            [firstOptionValue]="firstOptionValue"
+            [firstOptionName]="firstOptionName"
+            [secondOptionValue]="secondOptionValue"
+            [secondOptionName]="secondOptionName"
+            (buttonChange)="sendRadioButtonChange($event)"
+          ></app-radio-button>
+        }
       </ion-col>
     }
-    <!------------------->
-
-    <!-- Other Buttons-->
     <ion-col
       class="ion-no-padding right-icons"
-      [size]="radioInput().hasRadioButton ? 6 : 12"
+      [size]="hasSearchBar || hasRadioButton ? 6 : 12"
     >
-      <!-- Dlear Filter-->
-      @if (clearFilterInput().hasIcon) {
+      @if (hasFilter && !hasNoButtons) {
         <app-filter-icon
-          [isDisabled]="clearFilterInput().disabled"
-          (clearFilterEvent)="clearFilterEvent.emit()"
-        />
-      }
-      <!------------------->
-
-      <!-- Excel Item-->
-      @if (hasExcel()) {
-        <app-excel-icon (exportExcelEvent)="this.exportExcelEvent.emit()" />
-      }
-      <!------------------->
-
-      <!-- Delete Item-->
-      @if (deleteInput().hasIcon) {
-        <!-- Delete icon -->
-        <div
-          class="delete-wrapper"
-          (click)="!deleteInput().disabled ? deleteEvent.emit() : null"
+          [isDisabled]="filterDisabled"
+          (clearFilterEvent)="sendFilterSignal()"
         >
-          <img
-            alt="delete"
-            class="delete-icon"
-            [src]="
-              deleteInput().disabled
-                ? 'assets/trash-red-inactive.svg'
-                : 'assets/trash-blue.svg'
-            "
-          />
-          <div
-            [class.text-disabled]="deleteInput().disabled"
-            [class.text-enabled]="!deleteInput().disabled"
-          >
-            {{ DISP_CONSTANTS.DELETE }}
-          </div>
-        </div>
+        </app-filter-icon>
       }
-      <!------------------->
-
-      <!-- Edit Item-->
-      @if (editInput().hasIcon) {
-        <!-- Edit icon -->
-        <div
-          class="edit-wrapper"
-          (click)="!editInput().disabled ? this.editEvent.emit() : null"
-        >
-          <img
-            alt="edit"
-            class="edit-icon"
-            [src]="
-              editInput().disabled ? 'assets/edit.svg' : 'assets/edit-blue.svg'
-            "
-          />
-          <div
-            [class.text-disabled]="editInput().disabled"
-            [class.text-enabled]="!editInput().disabled"
-          >
-            {{ DISP_CONSTANTS.EDIT }}
-          </div>
-        </div>
+      @if (hasExcel && !hasNoButtons) {
+        <app-excel-icon
+          [isDisabled]="excelDisabled"
+          (exportExcelEvent)="sendExportExcelSignal()"
+        ></app-excel-icon>
       }
-      <!------------------->
-
-      <!-- File Download -->
-      @if (fileDownloadInput().hasInput) {
-        <div class="file-download-wrapper" (click)="fileDownloadEvent.emit()">
-          <img
-            alt="download"
-            class="download-icon"
-            src="assets/file-save.svg"
-          />
-          <div class="text">
-            {{ fileDownloadInput().text }}
-          </div>
-        </div>
-      }
-      <!------------------->
-
-      <!-- File Upload-->
-      @if (fileUploadInput().hasInput) {
-        <app-action-button
-          buttonFill="outline"
-          class="action-button file-upload-button"
-          [requiredInputs]="{
-            src: 'assets/file-upload.svg',
-            buttonText: fileUploadInput().text,
-          }"
-          (addItem)="fileUploadEvent.emit()"
-        />
-      }
-
-      @if (addItemInput().hasIcon) {
-        @if (alternateAddItemInput().hasSingleAlternateAddItem) {
+      @if (hasAddItem && !hasNoButtons) {
+        @if (hasAlternateAddItem) {
           <app-action-button
+            alt="add-stop"
             class="action-button"
-            [requiredInputs]="{
-              src: alternateAddItemInput().alternateAddItemSrc,
-              buttonText: alternateAddItemInput().alternateAddButtonText,
-            }"
-            (addItem)="addItemEvent.emit(false)"
-          />
+            [src]="IMAGES.DELIVERY_BUTTON"
+            [buttonText]="addButtonText"
+            (addItem)="sendAddItemSignal(true)"
+          ></app-action-button>
+          <app-action-button
+            alt="add-stop"
+            class="action-button"
+            [src]="IMAGES.PICKUP_BUTTON"
+            [buttonText]="alternateAddButtonText"
+            (addItem)="sendAddItemSignal(false)"
+          ></app-action-button>
+        } @else if (hasSingleAlternateAddItem && !hasAlternateAddItem) {
+          <!-- MAKE THIS CLEANER! -->
+          <app-action-button
+            alt="add-stop"
+            class="action-button"
+            [src]="alternateAddItemSrc"
+            [buttonText]="alternateAddButtonText"
+            (addItem)="sendAddItemSignal(false)"
+          ></app-action-button>
         } @else {
           <app-new-item-icon
-            [isDisabled]="addItemInput().disabled"
-            (addItem)="addItemEvent.emit(true)"
-          />
+            [isDisabled]="addItemDisabled"
+            (addItem)="sendAddItemSignal(true)"
+          ></app-new-item-icon>
         }
       }
     </ion-col>
-    <!------------------->
   </ion-row>
 </div>

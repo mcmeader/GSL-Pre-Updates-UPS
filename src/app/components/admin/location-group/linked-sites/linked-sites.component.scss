@@ -84,7 +84,7 @@
       border: 1px solid #cccccc;
       margin: 10px 1rem;
       padding: 0 0 0 0.75rem;
-      --min-height: 2.5rem;
+      --min-height: 40px;
       --padding-start: 0;
       --inner-padding-end: 0;
 
@@ -93,7 +93,7 @@
       }
 
       .input-control {
-        height: 2.5rem;
+        height: 40px;
         width: 100%;
         font-size: 13px;
         border: none;
@@ -139,7 +139,7 @@
     width: 100%;
     border-spacing: 0 10px;
     border: 1px solid #cccccc;
-    height: 50vh;
+    height: 53.5vh;
 
     //Need these to be important to override mat-table defaults
     td {

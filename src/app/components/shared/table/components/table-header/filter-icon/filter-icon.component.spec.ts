@@ -1,6 +1,6 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { FilterIconComponent } from './filter-icon.component';
 
 describe('FilterIconComponent', () => {
@@ -8,10 +8,13 @@ describe('FilterIconComponent', () => {
   let fixture: ComponentFixture<FilterIconComponent>;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({
-      imports: [FilterIconComponent],
+    await TestBed.configureTestingModule({
+      declarations: [FilterIconComponent],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(FilterIconComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -23,14 +26,14 @@ describe('FilterIconComponent', () => {
 
   describe('clearFilter', () => {
     it('should emit event on clicking filter if not disabled', () => {
-      const filterSpy = vi.spyOn(component.clearFilterEvent, 'emit');
+      const filterSpy = spyOn(component.clearFilterEvent, 'emit');
       component.isDisabled = false;
       component.clearFilter();
       expect(filterSpy).toHaveBeenCalled();
     });
 
     it('should NOT emit event on clicking filter if disabled', () => {
-      const filterSpy = vi.spyOn(component.clearFilterEvent, 'emit');
+      const filterSpy = spyOn(component.clearFilterEvent, 'emit');
       component.isDisabled = true;
       component.clearFilter();
       expect(filterSpy).toHaveBeenCalledTimes(0);

@@ -1,0 +1,48 @@
+<div>
+  <!--Body-->
+  <ion-row class="address-form-container">
+    <ion-col size="5">
+      <app-rts-address-form
+        [formTitle]="CONSTANTS.ORIGINAL"
+        [rtsFormGroup]="originalCustomer"
+        [availableCountries]="selectableCountryList"
+      >
+      </app-rts-address-form>
+    </ion-col>
+    <ion-col size="1">
+      <div class="line-seperator"></div>
+    </ion-col>
+    <ion-col size="5">
+      <app-rts-address-form
+        [formTitle]="
+          isAddressCorrection ? CONSTANTS.CORRECTED_ADDRESS : CONSTANTS.SHIPPER
+        "
+        [rtsFormGroup]="newCustomer"
+        [availableCountries]="selectableCountryList"
+        [disableFields]="form.get('newCustomer')?.get('prefilled')?.value"
+      >
+      </app-rts-address-form>
+    </ion-col>
+  </ion-row>
+  <!------------>
+  <!-- Footer -->
+  <ion-row class="footer">
+    <ion-button
+      fill="outline"
+      class="back-btn"
+      (click)="clickButton(ButtonAction.BACK)"
+    >
+      {{ CONSTANTS.BACK }}
+    </ion-button>
+    <ion-button
+      fill="solid"
+      class="next-btn"
+      [disabled]="!form.valid"
+      [ngClass]="{ 'btn-disable': !form.valid }"
+      (click)="clickButton(ButtonAction.NEXT)"
+    >
+      {{ isNextButton ? CONSTANTS.NEXT : CONSTANTS.SUBMIT }}
+    </ion-button>
+  </ion-row>
+  <!------------>
+</div>

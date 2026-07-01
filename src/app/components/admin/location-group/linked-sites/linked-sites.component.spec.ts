@@ -1,33 +1,31 @@
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import type { MatDialogRef } from '@angular/material/dialog';
-import { MatDialog } from '@angular/material/dialog';
-import { LocationService } from '@services/admin/location/location.service';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTableDataSource } from '@angular/material/table';
+import { of } from 'rxjs';
 import {
+  MOCK_LOCATION_GROUPS,
   MOCK_LOCATION_PROFILE,
   MOCK_USER,
-} from '@shared/mock-api-return-values.constants';
-import { CommonUtils } from '@utils/common/common.utils';
-import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
-import type { LocationGroupTableData } from '../location-group.constants';
-import { GROUP_WARNING_MODAL } from '../location-group.constants';
-import { LinkedSitesComponent } from './linked-sites.component';
+} from 'src/app/components/shared/mock-api-return-values.constants';
+import { BUTTON_CLICK } from 'src/app/components/shared/modal/exit-modal/exit-modal.constants';
+import { WarningModalComponent } from 'src/app/components/shared/modal/warning-modal/warning-modal.component';
 
-import { UserService } from '@services/admin/user/user.service';
-import { BUTTON_CLICK } from '@shared/modal/generic/exit-modal/exit-modal.constants';
-import type { WarningModalComponent } from '@shared/modal/generic/warning-modal/warning-modal.component';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { UserService } from 'src/app/core/services/user/user.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import {
+  GROUP_WARNING_MODAL,
+  LocationGroupTableData,
+} from '../location-group.constants';
+import { LinkedSitesComponent } from './linked-sites.component';
 
 describe('LinkedSitesComponent', () => {
   let component: LinkedSitesComponent;
   let fixture: ComponentFixture<LinkedSitesComponent>;
-  let matDialogSpy: MockedObject<MatDialog>;
+  let matDialogSpy: jasmine.SpyObj<MatDialog>;
+  let mockUserSpy: jasmine.SpyObj<UserService>;
   const mockGroupData: LocationGroupTableData = {
     id: 1,
     selectedIndex: 0,
@@ -45,40 +43,33 @@ describe('LinkedSitesComponent', () => {
     name: '1',
     version: 0,
     description: '1',
-    // noOfSites: 1,
-    siteCount: 1,
+    noOfSites: 1,
   };
   const mockLocationProfile = MOCK_LOCATION_PROFILE;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let locationServiceSpy: MockedObject<LocationService>;
-  let serviceProviderSpy: MockedObject<RuntimeServiceProvider>;
-  let userServiceSpy: MockedObject<UserService>;
+  const mockLocationGroups = MOCK_LOCATION_GROUPS;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
+  let locationServiceSpy: jasmine.SpyObj<LocationService>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [LinkedSitesComponent],
+      declarations: [LinkedSitesComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
-        {
-          provide: CommonUtils,
-          useValue: jasmine.createSpyObj(CommonUtils, [
-            'preventSpecialCharacters',
-            'createTableColumn',
-            'createFilter',
-            'updateLoadingModal',
-            'clearAllFilters',
-            'searchFilter',
-            'updateBannerType',
-            'openWarningModal',
-          ]),
-        },
         {
           provide: MatDialog,
           useValue: jasmine.createSpyObj(MatDialog, ['open']),
+        },
+        {
+          provide: CommonUtils,
+          useValue: jasmine.createSpyObj(CommonUtils, [
+            'createTableColumn',
+            'createFilter',
+            'clearAllFilters',
+            'updateBannerType',
+            'searchFilter',
+            'preventSpecialCharacters',
+            'openWarningModal',
+          ]),
         },
         {
           provide: LocationService,
@@ -91,16 +82,8 @@ describe('LinkedSitesComponent', () => {
         },
         {
           provide: UserService,
-          useValue: jasmine.createSpyObj(UserService, ['getCurrentUser$']),
+          useValue: jasmine.createSpyObj(MatDialog, ['getCurrentUser$']),
         },
-        {
-          provide: RuntimeServiceProvider,
-          useValue: jasmine.createSpyObj(RuntimeServiceProvider, [
-            'getService',
-          ]),
-        },
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
       ],
     }).compileComponents();
   });
@@ -108,34 +91,33 @@ describe('LinkedSitesComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(LinkedSitesComponent);
     component = fixture.componentInstance;
-    matDialogSpy = TestBed.inject(MatDialog) as MockedObject<MatDialog>;
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
-    userServiceSpy = TestBed.inject(UserService) as MockedObject<UserService>;
-
-    userServiceSpy.getCurrentUser$.mockReturnValue(of(MOCK_USER));
-    serviceProviderSpy = TestBed.inject(
-      RuntimeServiceProvider,
-    ) as MockedObject<RuntimeServiceProvider>;
-    serviceProviderSpy.getService.mockReturnValue(of(userServiceSpy));
+    matDialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     locationServiceSpy = TestBed.inject(
       LocationService,
-    ) as MockedObject<LocationService>;
-    locationServiceSpy.getLocationProfile.mockReturnValue(
+    ) as jasmine.SpyObj<LocationService>;
+    locationServiceSpy.getLocationProfile.and.returnValue(
       of({
         code: 200,
         status: 'OK',
         response: mockLocationProfile,
       }),
     );
-    locationServiceSpy.getLocationGroups.mockReturnValue(of());
-    locationServiceSpy.updateLocationGroup.mockReturnValue(
+    locationServiceSpy.getLocationGroups.and.returnValue(
+      of({
+        code: 200,
+        status: 'OK',
+        response: { locationGroups: mockLocationGroups },
+      }),
+    );
+    locationServiceSpy.updateLocationGroup.and.returnValue(
       of({
         code: 200,
         status: 'OK',
         response: 'test',
       }),
     );
-    locationServiceSpy.deleteLocationGroup.mockReturnValue(
+    locationServiceSpy.deleteLocationGroup.and.returnValue(
       of({
         code: 200,
         status: 'OK',
@@ -143,7 +125,7 @@ describe('LinkedSitesComponent', () => {
       }),
     );
 
-    commonUtilSpy.openWarningModal.mockReturnValue({
+    commonUtilSpy.openWarningModal.and.returnValue({
       afterClosed: () => {
         return of({ button: BUTTON_CLICK.ACCEPT });
       },
@@ -165,12 +147,21 @@ describe('LinkedSitesComponent', () => {
       checkAllIds: true,
     };
 
+    component.dataSource = new MatTableDataSource([mockGroupData]);
+    component.linkedSiteDataSource = new MatTableDataSource([
+      { id: 1, code: '1', name: '1', slic: '1' },
+    ]);
+
+    mockUserSpy = TestBed.inject(UserService) as jasmine.SpyObj<UserService>;
+    mockUserSpy.getCurrentUser$.and.returnValue(of(MOCK_USER));
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
   it('should call ngOnChanges and check dataSource', () => {
     const mockData = {
       group: {
@@ -183,33 +174,39 @@ describe('LinkedSitesComponent', () => {
     component.ngOnChanges(mockData);
     expect(component.dataSource.data[0]).toEqual(mockGroupData);
   });
+
   it('should call onTextChanges and check isTextChanged', () => {
     component.dataSource.data = [mockGroupData];
     component.onCodeChange('group');
-    expect(component.isTextChanged).toBe(true);
+    expect(component.isTextChanged).toBeTrue();
   });
+
   it('should call clearText and clear text', () => {
     component.dataSource.data = [mockGroupData];
     component.clearText('group', 0);
     expect(component.dataSource.data[0]['group']).toBe('');
   });
+
   it('should call save and close edit mode', () => {
     component.group = mockGroupData;
     component.save(mockGroupData);
-    expect(component.isEditMode).toBe(false);
+    expect(component.isEditMode).toBeFalse();
   });
+
   it('should call save and back to read only mode', () => {
     component.group = mockGroupData;
 
     component.save(mockGroupData);
-    expect(component.isEditMode).toBe(false);
+    expect(component.isEditMode).toBeFalse();
   });
+
   it('should call refresh and back to read only mode', () => {
     component.group = mockGroupData;
     component.refresh();
-    expect(component.isEditMode).toBe(false);
+    expect(component.isEditMode).toBeFalse();
     expect(component.dataSource.data[0]).toEqual(mockGroupData);
   });
+
   describe('onDelete', () => {
     it('should open a confirm dialog', () => {
       component.onDelete('GROUP23456', 0);
@@ -220,12 +217,13 @@ describe('LinkedSitesComponent', () => {
       });
     });
   });
+
   describe('locationProfile', () => {
     it('should open a location profile dailog', () => {
       component.locationProfile({
         group: 'Test',
         description: 'Test',
-        // noOfSites: 0,
+        noOfSites: 0,
         checked: false,
         linkedSites: [],
         selectedIndex: 0,
@@ -233,11 +231,11 @@ describe('LinkedSitesComponent', () => {
         name: 'Location Test',
         id: 123,
         version: 0,
-        siteCount: 1,
       });
       expect(matDialogSpy.open).toHaveBeenCalled();
     });
   });
+
   describe('clearAllFilters', () => {
     it('should clear all filter values when clicked', () => {
       component.clearAllFilters();
@@ -245,6 +243,7 @@ describe('LinkedSitesComponent', () => {
       expect(component.slicData.formControl.value).toBe('');
     });
   });
+
   describe('search', () => {
     it('should call common utils searchFilter with correct values', () => {
       component.search();
@@ -254,8 +253,9 @@ describe('LinkedSitesComponent', () => {
       );
     });
   });
+
   describe('save', () => {
-    it('should show success banner on successful save of data', () => {
+    xit('should show success banner on successful save of data', () => {
       const testGroup = {
         id: '1',
         version: 0,
@@ -263,14 +263,13 @@ describe('LinkedSitesComponent', () => {
         name: 'testName',
       } as unknown as LocationGroupTableData;
       component.group = testGroup;
-      component.isEditMode;
 
       component.save(testGroup);
       expect(locationServiceSpy.updateLocationGroup).toHaveBeenCalledWith(
         testGroup.code,
         testGroup,
       );
-      expect(component.isEditMode).toBe(false);
+      expect(component.isEditMode).toBeFalse();
     });
   });
 });

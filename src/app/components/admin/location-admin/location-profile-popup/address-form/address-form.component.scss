@@ -1,0 +1,72 @@
+.address-form-container {
+  padding-right: 41px;
+
+  .form-group {
+    &.small-input-group {
+      width: 115px;
+      margin-right: 19px;
+
+      &.mr-9 {
+        margin-right: 9px;
+      }
+    }
+    &.large-input-group {
+      width: 339px;
+      margin-right: 19px;
+    }
+    &.medium-input-group {
+      width: 215px;
+      margin-right: 19px;
+    }
+    &.city-input-group {
+      width: 197px;
+      margin-right: 19px;
+    }
+    &.currency-input-group {
+      width: 88px;
+    }
+
+    &.small-input-group,
+    &.medium-input-group,
+    &.large-input-group,
+    &.city-input-group,
+    &.currency-input-group {
+      ::ng-deep {
+        .input-label {
+          color: #212121;
+          font-size: 14px;
+        }
+        .form-control {
+          height: 40px;
+          border-radius: 2px;
+        }
+        .required-field {
+          font-size: 14px;
+          bottom: 0;
+          left: -4px;
+        }
+      }
+    }
+  }
+
+  .pl-32 {
+    padding-left: 32px;
+  }
+
+  .border-b-gray {
+    border-bottom: 1px solid #cccccc;
+  }
+
+  .m-lr-32 {
+    margin: 0 2rem;
+  }
+
+  .address-footer {
+    margin-top: 0.5rem;
+    padding-left: 34px;
+    padding-right: 24px;
+  }
+}
+.lat-long-required-info {
+  margin: 1rem auto 0 0.313rem;
+}

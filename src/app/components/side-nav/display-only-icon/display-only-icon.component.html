@@ -1,16 +1,13 @@
 <span
   class="menuitems"
-  [class]="{ hastext: hasDisplayText() }"
-  (click)="this.emitClick.emit()"
+  (click)="handleClick()"
+  [ngClass]="{ hastext: hasDisplayText }"
 >
-  <ion-icon
-    class="sidebar-icon"
-    [class]="{ active: isActive }"
-    [src]="icon()"
-  />
-  @if (hasDisplayText()) {
-    <span class="main-label" [class]="{ active: isActive }">
-      {{ displayText() }}
+  <ion-icon class="sidebar-icon" [ngClass]="{ active: isActive }" [src]="icon">
+  </ion-icon>
+  @if (hasDisplayText) {
+    <span [ngClass]="{ active: isActive }" class="main-label">
+      {{ displayText }}
     </span>
   }
 </span>

@@ -1,0 +1,14 @@
+.rts-address-form {
+  .text-heading {
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 21px;
+    color: #363636;
+  }
+}
+
+::ng-deep {
+  ion-input {
+    background-color: white;
+  }
+}

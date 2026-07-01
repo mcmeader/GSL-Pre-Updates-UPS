@@ -1,14 +1,14 @@
 <ion-card class="container ion-padding">
-  <img class="image" [src]="requiredInputs().imageSrc" />
+  <img class="image" [src]="imageSrc()" />
   <ion-card-header>
     <ion-card-title class="header">
-      {{ requiredInputs().headerText }}
+      {{ headerText() }}
     </ion-card-title>
   </ion-card-header>
   <ion-card-content>
-    {{ requiredInputs().bodyText }}
+    {{ bodyText() }}
   </ion-card-content>
   <ion-button class="button" expand="block" (click)="buttonClick.emit()">
-    {{ requiredInputs().buttonText }}
+    {{ buttonText() }}
   </ion-button>
 </ion-card>

@@ -5,8 +5,8 @@
     type: BUTTON_TYPES.TEXT_BUTTON,
     disable: messageForm.invalid || messageForm.pristine,
   }"
-  (emitExit)="clickExit()"
   (emitRightClick)="clickSave()"
+  (emitExit)="clickExit()"
 >
   <div class="container">
     <form [formGroup]="messageForm">
@@ -17,19 +17,16 @@
             {{ CONSTS.HEADER.NOTIFICATION }}
           </div>
           <div class="NgxEditor__Wrapper">
-            <ngx-editor-menu
-              [editor]="headerEditor"
-              [toolbar]="customToolbar"
-            />
+            <ngx-editor-menu [editor]="headerEditor" [toolbar]="customToolbar">
+            </ngx-editor-menu>
             <ngx-editor
               formControlName="headerText"
               [editor]="headerEditor"
               [placeholder]="CONSTS.HEADER.PLACEHOLDER"
-            />
+            ></ngx-editor>
           </div>
         </ion-col>
       </ion-row>
-
       <!-- Body RTF Input -->
       <ion-row class="ion-margin-bottom">
         <ion-col>
@@ -37,40 +34,34 @@
             {{ CONSTS.BODY.NOTIFICATION }}
           </div>
           <div class="NgxEditor__Wrapper">
-            <ngx-editor-menu [editor]="bodyEditor" [toolbar]="customToolbar" />
+            <ngx-editor-menu [editor]="bodyEditor" [toolbar]="customToolbar">
+            </ngx-editor-menu>
             <ngx-editor
               formControlName="bodyText"
               [editor]="bodyEditor"
               [placeholder]="CONSTS.BODY.PLACEHOLDER"
-            />
+            ></ngx-editor>
           </div>
         </ion-col>
       </ion-row>
-
       <ion-row class="ion-margin-bottom">
         <!-- Display Type Input -->
         <ion-col>
           <app-form-select
-            formControlName="displayType"
-            [requiredInputs]="{
-              label: CONSTS.DISPLAY_TYPE,
-              options: DISPLAY_OPTIONS,
-            }"
-          />
+            [formControlName]="'displayType'"
+            [label]="CONSTS.DISPLAY_TYPE"
+            [options]="DISPLAY_OPTIONS"
+          ></app-form-select>
         </ion-col>
-
         <!-- Has Date Time Checkbox -->
         <ion-col>
           {{ CONSTS.LABEL_TEXT }}
           <app-form-checkbox
             formControlName="hasDateTime"
-            [isDisabled]="false"
-            [label]="''"
             (valueChanged)="toggleDateTime()"
-          />
+          ></app-form-checkbox>
         </ion-col>
       </ion-row>
-
       @if (messageForm.get("hasDateTime")?.value) {
         <!-- Date Selectors -->
         <ion-row class="ion-margin-bottom">
@@ -81,14 +72,10 @@
             </div>
             <app-form-date-picker
               formControlName="startDate"
-              [requiredInputs]="{
-                minDate: defaultDate,
-                maxDate: defaultDate,
-                value: messageForm.get('startDate')?.value ?? defaultDate,
-              }"
-            />
+              [minDate]="defaultDate"
+              [maxDate]="defaultDate"
+            ></app-form-date-picker>
           </ion-col>
-
           <!-- End Date Selector -->
           <ion-col>
             <div class="label">
@@ -96,37 +83,33 @@
             </div>
             <app-form-date-picker
               formControlName="endDate"
-              [requiredInputs]="{
-                minDate: defaultDate,
-                maxDate: defaultDate,
-                value: messageForm.get('endDate')?.value ?? defaultDate,
-              }"
-            />
+              [minDate]="defaultDate"
+              [maxDate]="defaultDate"
+            ></app-form-date-picker>
           </ion-col>
+          <!-- Time Selectors -->
         </ion-row>
-
         <!-- Time Selectors -->
         <ion-row class="ion-margin-bottom">
           <!-- Start Time Selector-->
           <ion-col class="ion-margin-end">
             <app-form-time-picker
-              formControlName="startTime"
-              [requiredInputs]="{
-                headerText: CONSTS.START_TIME,
-                defaultStartTime: defaultTime,
-              }"
-            />
+              [headerText]="CONSTS.START_TIME"
+              [defaultStartTime]="defaultTime"
+              [form]="messageForm"
+              [control]="'startTime'"
+              [required]="true"
+            ></app-form-time-picker>
           </ion-col>
-
           <!-- End Time Selector-->
           <ion-col>
             <app-form-time-picker
-              formControlName="endTime"
-              [requiredInputs]="{
-                headerText: CONSTS.END_TIME,
-                defaultStartTime: defaultTime,
-              }"
-            />
+              [headerText]="CONSTS.END_TIME"
+              [defaultStartTime]="defaultTime"
+              [form]="messageForm"
+              [control]="'endTime'"
+              [required]="true"
+            ></app-form-time-picker>
           </ion-col>
         </ion-row>
       }

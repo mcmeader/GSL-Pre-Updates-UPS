@@ -1,90 +1,86 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+  ComponentFixture,
+  TestBed,
+  fakeAsync,
+  tick,
+} from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { Reports } from '@enums/role-permissions.enum';
-import { UserService } from '@services/admin/user/user.service';
-import { EdiReportsService } from '@services/reports/edi/edi-reports.service';
-import { ErrorReportsService } from '@services/reports/error/error-reports.service';
-import { InventoryReportsService } from '@services/reports/inventory/inventory-reports.service';
-import { ReportsUtils } from '@utils/reports/reports.utils';
 import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+import { Reports } from 'src/app/core/enums/role-permissions.enum';
+import { GroupError } from 'src/app/core/models/reports/error-reports.model';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { ErrorReportsService } from 'src/app/core/services/reports/error/error-reports.service';
 import {
-  MOCK_USER,
-  mockEDIReport,
-  mockEdiErrorReports,
-  mockEdiGroupReports,
-  mockErrorReports,
   mockGroupError,
-  mockGroupInventoryReport,
   mockLocationError,
+} from 'src/app/core/services/reports/error/error-reports.service.spec';
+import { InventoryReportsService } from 'src/app/core/services/reports/inventory/inventory-reports.service';
+import {
+  mockGroupInventoryReport,
   mockLocationInventoryReport,
+} from 'src/app/core/services/reports/inventory/inventory-reports.service.spec';
+import { OtherReportsService } from 'src/app/core/services/reports/other/other-reports.service';
+import {
+  mockAgedStatusReport,
+  mockPackageNotFoundReport,
+} from 'src/app/core/services/reports/other/other-reports.service.spec';
+import { UserService } from 'src/app/core/services/user/user.service';
+import { ReportsUtils } from 'src/app/core/utils/reports/reports.utils';
+import {
+  MOCK_LOCATION_PROFILE,
+  MOCK_USER,
 } from '../shared/mock-api-return-values.constants';
-import { InboundExtractComponent } from './report-popups/groups/inbound/inbound-extract/inbound-extract.component';
-import { WarehouseScanComponent } from './report-popups/groups/inbound/warehouse-scan/warehouse-scan.component';
-import { ExceptionsScansComponent } from './report-popups/groups/other/exceptions-scans/exceptions-scans.component';
-import { HeavygoodsForecastComponent } from './report-popups/groups/other/heavygoods-forecast/heavygoods-forecast.component';
-import { ManifestComponent } from './report-popups/groups/position-based/manifest/manifest.component';
-import { OutboundExtractComponent } from './report-popups/groups/position-based/outbound-extract/outbound-extract.component';
-import { OutboundScanComponent } from './report-popups/groups/position-based/outbound-scan/outbound-scan.component';
-import { UldExtractComponent } from './report-popups/groups/position-based/uld-extract/uld-extract.component';
-import { RevenueRecoveryAuditComponent } from './report-popups/groups/revenue-recovery/revenue-recovery-audit/revenue-recovery-audit.component';
+import { CollectedComponent } from './report-popups/groups/cods/collected/collected.component';
+import { GroupCodExtractComponent } from './report-popups/groups/cods/group-cod-extract/group-cod-extract.component';
+import { OutForDeliveryComponent } from './report-popups/groups/cods/out-for-delivery/out-for-delivery.component';
+import { ReconcileReportComponent } from './report-popups/groups/cods/reconcile-report/reconcile-report.component';
+import { ReconcileComponent } from './report-popups/groups/cods/reconcile/reconcile.component';
+import { BuildingScanReportComponent } from './report-popups/groups/exceptions-reports/building-scan-report/building-scan-report.component';
+import { ExceptionProcessingReportComponent } from './report-popups/groups/exceptions-reports/exception-processing-report/exception-processing-report.component';
+import { HandoverScanReportComponent } from './report-popups/groups/exceptions-reports/handover-scan-report/handover-scan-report.component';
+import { GroupEdwComponent } from './report-popups/groups/ido/group-edw/group-edw.component';
+import { GroupForecastComponent } from './report-popups/groups/ido/group-forecast/group-forecast.component';
+import { LocationEdwComponent } from './report-popups/groups/ido/location-edw/location-edw.component';
+import { LocationForecastComponent } from './report-popups/groups/ido/location-forecast/location-forecast.component';
+import { DeliveryManifestComponent } from './report-popups/groups/on-road-operation/delivery-manifest/delivery-manifest.component';
+import { DriverLoadReportComponent } from './report-popups/groups/on-road-operation/driver-load-report/driver-load-report.component';
+import { LoadDiscrepenancyReportComponent } from './report-popups/groups/on-road-operation/load-discepenancy-report/load-discepenancy-report.component';
+import { PickupManifestComponent } from './report-popups/groups/on-road-operation/pickup-manifest/pickup-manifest.component';
+import { SendAgainComponent } from './report-popups/groups/on-road-operation/send-again/send-again.component';
+import { AgedPackageStatusComponent } from './report-popups/groups/other/aged-package-status/aged-package-status.component';
+import { NonUpsBarcodeExtractComponent } from './report-popups/groups/other/non-ups-barcode-extract/non-ups-barcode-extract.component';
+import { RetailActivityReportComponent } from './report-popups/groups/other/retail-activity-report/retail-activity-report.component';
+import { GroupSummaryComponent } from './report-popups/groups/summaries/group-summary/group-summary.component';
+import { LocationSummaryComponent } from './report-popups/groups/summaries/location-summary/location-summary.component';
 import { ReportsComponent } from './reports.component';
-import { EDI, ERRORS, INVENTORY } from './reports.constants';
+import { ERRORS, INVENTORY, OTHER } from './reports.constants';
 
 describe('ReportsComponent', () => {
+  const mockDialog = jasmine.createSpyObj(MatDialog, ['open']);
+  const modalParams = {
+    minWidth: '25rem',
+    disableClose: true,
+    autoFocus: false,
+  };
+
   let component: ReportsComponent;
   let fixture: ComponentFixture<ReportsComponent>;
-  // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-  const mockDialog = jasmine.createSpyObj(MatDialog, ['open']);
-  let ediReportsService: MockedObject<EdiReportsService>;
-  let userServiceSpy: MockedObject<UserService>;
-  let inventoryReportsService: MockedObject<InventoryReportsService>;
-  let errorReportsService: MockedObject<ErrorReportsService>;
-  let dialogSpy: MockedObject<MatDialog>;
-  let serviceProviderSpy: MockedObject<RuntimeServiceProvider>;
+  let inventoryReportsService: jasmine.SpyObj<InventoryReportsService>;
+  let otherReportsService: jasmine.SpyObj<OtherReportsService>;
+  let errorReportsService: jasmine.SpyObj<ErrorReportsService>;
+  let userServiceSpy: jasmine.SpyObj<UserService>;
+  let reportUtilSpy: jasmine.SpyObj<ReportsUtils>;
+  let mockLocSpy: jasmine.SpyObj<LocationService>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [ReportsComponent],
+      declarations: [ReportsComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: MatDialog,
           useValue: mockDialog,
-        },
-        {
-          provide: ReportsUtils,
-          useValue: jasmine.createSpyObj(ReportsUtils, ['exportCSVReport']),
-        },
-        {
-          provide: EdiReportsService,
-          useValue: jasmine.createSpyObj(EdiReportsService, [
-            'getEdiReport',
-            'getEdiGroupReport',
-            'getEdiErrorReport',
-            'getGroupErrorReport',
-          ]),
-        },
-        {
-          provide: UserService,
-          useValue: jasmine.createSpyObj(UserService, ['getCurrentUser$']),
-        },
-        {
-          provide: RuntimeServiceProvider,
-          useValue: jasmine.createSpyObj(RuntimeServiceProvider, [
-            'getService',
-          ]),
         },
         {
           provide: InventoryReportsService,
@@ -94,256 +90,375 @@ describe('ReportsComponent', () => {
           ]),
         },
         {
+          provide: ReportsUtils,
+          useValue: jasmine.createSpyObj(ReportsUtils, [
+            'exportCSVReport',
+            'exportPdfReport',
+          ]),
+        },
+        {
+          provide: LocationService,
+          useValue: jasmine.createSpyObj(MatDialog, ['getCurrentLocation$']),
+        },
+        {
+          provide: OtherReportsService,
+          useValue: jasmine.createSpyObj(OtherReportsService, [
+            'getAgedRetailStatusReport',
+            'getPackageNotFoundReport',
+          ]),
+        },
+        {
           provide: ErrorReportsService,
           useValue: jasmine.createSpyObj(ErrorReportsService, [
             'getLocationErrorReport',
             'getGroupErrorReport',
           ]),
         },
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
+        {
+          provide: UserService,
+          useValue: jasmine.createSpyObj(UserService, ['getCurrentUser$']),
+        },
       ],
     }).compileComponents();
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(ReportsComponent);
     component = fixture.componentInstance;
-    ediReportsService = TestBed.inject(
-      EdiReportsService,
-    ) as MockedObject<EdiReportsService>;
-
-    userServiceSpy = TestBed.inject(UserService) as MockedObject<UserService>;
-
-    userServiceSpy.getCurrentUser$.mockReturnValue(of(MOCK_USER));
-    serviceProviderSpy = TestBed.inject(
-      RuntimeServiceProvider,
-    ) as MockedObject<RuntimeServiceProvider>;
-    serviceProviderSpy.getService.mockReturnValue(of(userServiceSpy));
     inventoryReportsService = TestBed.inject(
       InventoryReportsService,
-    ) as MockedObject<InventoryReportsService>;
+    ) as jasmine.SpyObj<InventoryReportsService>;
+    inventoryReportsService.getLocationInventoryReport.and.returnValue(
+      of({
+        response: {
+          locationInventory: mockLocationInventoryReport,
+        },
+      }),
+    );
+    inventoryReportsService.getGroupInventoryReport.and.returnValue(
+      of({
+        response: {
+          inventory: mockGroupInventoryReport,
+        },
+      }),
+    );
+    otherReportsService = TestBed.inject(
+      OtherReportsService,
+    ) as jasmine.SpyObj<OtherReportsService>;
+    otherReportsService.getAgedRetailStatusReport.and.returnValue(
+      of({
+        response: mockAgedStatusReport,
+      }),
+    );
+    otherReportsService.getPackageNotFoundReport.and.returnValue(
+      of({
+        response: mockPackageNotFoundReport,
+      }),
+    );
+
+    userServiceSpy = TestBed.inject(UserService) as jasmine.SpyObj<UserService>;
+    userServiceSpy.getCurrentUser$.and.returnValue(of(MOCK_USER));
+
     errorReportsService = TestBed.inject(
       ErrorReportsService,
-    ) as MockedObject<ErrorReportsService>;
-    dialogSpy = TestBed.inject(MatDialog) as MockedObject<MatDialog>;
+    ) as jasmine.SpyObj<ErrorReportsService>;
+    errorReportsService.getLocationErrorReport.and.returnValue(
+      of({
+        response: {
+          locationError: mockLocationError,
+        },
+      }),
+    );
+    errorReportsService.getGroupErrorReport.and.returnValue(
+      of({
+        response: {
+          groupError: mockGroupError as unknown as GroupError[],
+        },
+      }),
+    );
+
+    reportUtilSpy = TestBed.inject(
+      ReportsUtils,
+    ) as jasmine.SpyObj<ReportsUtils>;
+
+    mockLocSpy = TestBed.inject(
+      LocationService,
+    ) as jasmine.SpyObj<LocationService>;
+    mockLocSpy.getCurrentLocation$.and.returnValue(
+      of({ location: MOCK_LOCATION_PROFILE, groupCode: 'TEST' }),
+    );
 
     fixture.detectChanges();
   });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
   describe('buttonGroupClicked', () => {
     it('should open modal when a non-download-only button is clicked', () => {
-      const openModalSpy = vi.spyOn(component, 'openModal');
+      const openModalSpy = spyOn(component, 'openModal');
       component.buttonGroupClick({ text: 'test', downloadOnly: false });
       expect(openModalSpy).toHaveBeenCalled();
     });
-    it('should get EDI Report in excel file when a EDI_REPORT download button is clicked', () => {
-      ediReportsService.getEdiReport.mockReturnValue(
-        of({
-          code: 200,
-          status: 'OK',
-          response: {
-            ediReport: mockEDIReport,
-          },
-        }),
-      );
-      component.buttonGroupClick({
-        text: EDI.buttons[0].text,
-        downloadOnly: true,
-        enum: Reports.EDI_REPORT,
-      });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
-    });
-    it('should get EDI group Report in excel file when a EDI_GROUP_REPORT download button is clicked', () => {
-      ediReportsService.getEdiGroupReport.mockReturnValue(
-        of({
-          code: 200,
-          status: 'OK',
-          response: {
-            ediGroupReport: mockEdiGroupReports,
-          },
-        }),
-      );
-      component.buttonGroupClick({
-        text: EDI.buttons[1].text,
-        downloadOnly: true,
-        enum: Reports.EDI_GROUP_REPORT,
-      });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
-    });
-    it('should get EDI error Report in excel file when a EDI_ERROR_REPORT download button is clicked', () => {
-      ediReportsService.getEdiErrorReport.mockReturnValue(
-        of({
-          code: 200,
-          status: 'OK',
-          response: {
-            ediErrorReport: mockEdiErrorReports,
-          },
-        }),
-      );
-      component.buttonGroupClick({
-        text: EDI.buttons[2].text,
-        downloadOnly: true,
-        enum: Reports.EDI_ERROR_REPORT,
-      });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
-    });
-    it('should get EDI error Report in excel file when a EDI_GROUP_ERROR_REPORT download button is clicked', () => {
-      ediReportsService.getGroupErrorReport.mockReturnValue(
-        of({
-          code: 200,
-          status: 'OK',
-          response: {
-            ediGroupErrorReport: mockErrorReports,
-          },
-        }),
-      );
-      component.buttonGroupClick({
-        text: EDI.buttons[3].text,
-        downloadOnly: true,
-        enum: Reports.EDI_GROUP_ERROR_REPORT,
-      });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
-    });
 
     it('should get LocationInventory Report in excel file when a LOCATION_INVENTORY download button is clicked', () => {
-      inventoryReportsService.getLocationInventoryReport.mockReturnValue(
-        of({
-          response: {
-            locationInventory: mockLocationInventoryReport,
-          },
-        }),
-      );
       component.buttonGroupClick({
         text: INVENTORY.buttons[0].text,
         downloadOnly: true,
         enum: Reports.LOCATION_INVENTORY,
       });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
+      expect(reportUtilSpy.exportCSVReport).toHaveBeenCalled();
     });
+
     it('should get GroupInventory Report in excel file when a GROUP_INVENTORY download button is clicked', () => {
-      inventoryReportsService.getGroupInventoryReport.mockReturnValue(
-        of({
-          response: {
-            groupInventory: mockGroupInventoryReport,
-          },
-        }),
-      );
       component.buttonGroupClick({
-        text: INVENTORY.buttons[1].text,
+        text: INVENTORY.buttons[0].text,
         downloadOnly: true,
         enum: Reports.GROUP_INVENTORY,
       });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
+      expect(reportUtilSpy.exportCSVReport).toHaveBeenCalled();
     });
-    it('should get LocationError Report in excel file when a LOCATION_ERROR download button is clicked', () => {
-      errorReportsService.getLocationErrorReport.mockReturnValue(
-        of({
-          response: {
-            errorReports: mockLocationError,
-          },
-        }),
-      );
+
+    it('should get AgedRetailStatus Report in excel file when a AGED_RETAIL_STATUS download button is clicked', fakeAsync(() => {
       component.buttonGroupClick({
-        text: ERRORS.buttons[0].text,
+        text: OTHER.buttons[3].text,
         downloadOnly: true,
-        enum: Reports.LOCATION_ERROR,
+        enum: Reports.AGED_RETAIL_STATUS,
       });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
-    });
-    it('should get GroupError Report in excel file when a GROUP_ERROR download button is clicked', () => {
-      errorReportsService.getGroupErrorReport.mockReturnValue(
-        of({
-          response: {
-            errorReports: mockGroupError,
-          },
-        }),
-      );
+      tick(0);
+      expect(component['reportUtils'].exportPdfReport).toHaveBeenCalled();
+    }));
+
+    it('should get Package not found Report in excel file when a PACKAGE_NOT_FOUND download button is clicked', () => {
       component.buttonGroupClick({
-        text: ERRORS.buttons[1].text,
+        text: OTHER.buttons[4].text,
         downloadOnly: true,
-        enum: Reports.GROUP_ERROR,
+        enum: Reports.PACKAGE_NOT_FOUND,
       });
-      expect(component['reportUtils'].exportCSVReport).toHaveBeenCalled();
+      expect(reportUtilSpy.exportCSVReport).toHaveBeenCalled();
     });
   });
+
   describe('openModal', () => {
-    const defaultOption = {
-      disableClose: true,
-      autoFocus: false,
-    };
-    it('should open OutboundExtractComponent when buttonType is OUTBOUND_EXTRACT', () => {
-      component.openModal(Reports.OUTBOUND_EXTRACT);
-      expect(dialogSpy.open).toHaveBeenCalledWith(OutboundExtractComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
-    });
-
-    it('should open OutboundScanComponent when buttonType is OUTBOUND_SCAN', () => {
-      component.openModal(Reports.OUTBOUND_SCAN);
-      expect(dialogSpy.open).toHaveBeenCalledWith(OutboundScanComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
-    });
-
-    it('should open ManifestComponent when buttonType is MANIFEST', () => {
-      component.openModal(Reports.MANIFEST);
-      expect(dialogSpy.open).toHaveBeenCalledWith(ManifestComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
-    });
-
-    it('should open UldExtractComponent when buttonType is ULD_EXTRACT', () => {
-      component.openModal(Reports.ULD_EXTRACT);
-      expect(dialogSpy.open).toHaveBeenCalledWith(UldExtractComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
-    });
-
-    it('should open RevenueRecoveryAuditComponent when buttonType is REVENUE_RECOVERY_AUDIT', () => {
-      component.openModal(Reports.REVENUE_RECOVERY_AUDIT);
-      expect(dialogSpy.open).toHaveBeenCalledWith(
-        RevenueRecoveryAuditComponent,
-        {
-          minWidth: '350px',
-          ...defaultOption,
-        },
+    it('should open the driver load report modal', () => {
+      component.openModal(Reports.DRIVER_LOAD_REPORT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        DriverLoadReportComponent,
+        modalParams,
       );
     });
 
-    it('should open InboundExtractComponent when buttonType is INBOUND_EXTRACT', () => {
-      component.openModal(Reports.INBOUND_EXTRACT);
-      expect(dialogSpy.open).toHaveBeenCalledWith(InboundExtractComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
+    it('should open the delivery manifest modal', () => {
+      component.openModal(Reports.DELIVERY_MANIFEST);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        DeliveryManifestComponent,
+        modalParams,
+      );
     });
 
-    it('should open WarehouseScanComponent when buttonType is WAREHOUSE_SCAN', () => {
-      component.openModal(Reports.WAREHOUSE_SCAN);
-      expect(dialogSpy.open).toHaveBeenCalledWith(WarehouseScanComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
+    it('should open the pickup manifest modal', () => {
+      component.openModal(Reports.PICKUP_MANIFEST);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        PickupManifestComponent,
+        modalParams,
+      );
     });
 
-    it('should open ExceptionsScansComponent when buttonType is EXCEPTIONS_SCANS', () => {
-      component.openModal(Reports.EXCEPTIONS_SCANS);
-      expect(dialogSpy.open).toHaveBeenCalledWith(ExceptionsScansComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
+    it('should open the load discrepancy modal', () => {
+      component.openModal(Reports.LOAD_DISCREPANCY_REPORT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        LoadDiscrepenancyReportComponent,
+        modalParams,
+      );
     });
 
-    it('should open HeavygoodsForecastComponent when buttonType is HEAVYGOODS_FORECAST', () => {
-      component.openModal(Reports.HEAVYGOODS_FORECAST);
-      expect(dialogSpy.open).toHaveBeenCalledWith(HeavygoodsForecastComponent, {
-        minWidth: '350px',
-        ...defaultOption,
-      });
+    it('should open the send again modal', () => {
+      component.openModal(Reports.SEND_AGAIN);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        SendAgainComponent,
+        modalParams,
+      );
     });
+
+    it('should open the cod out for delivery modal', () => {
+      component.openModal(Reports.COD_OUT_FOR_DELIVERY);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        OutForDeliveryComponent,
+        modalParams,
+      );
+    });
+
+    it('should open the cod reconcile modal', () => {
+      const modalOption = {
+        ...modalParams,
+        minWidth: '350px',
+      };
+      component.openModal(Reports.COD_RECONCILE);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        ReconcileComponent,
+        modalOption,
+      );
+    });
+
+    it('should open the cod reconcile report modal', () => {
+      component.openModal(Reports.COD_RECONCILE_REPORT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        ReconcileReportComponent,
+        modalParams,
+      );
+    });
+
+    it('should open the cod collected cleared modal', () => {
+      component.openModal(Reports.COD_COLLECTED_CLEARED);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        CollectedComponent,
+        modalParams,
+      );
+    });
+
+    it('should open the group cod extract modal', () => {
+      const modalOption = {
+        ...modalParams,
+        minWidth: '350px',
+      };
+      component.openModal(Reports.GROUP_COD_EXTRACT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        GroupCodExtractComponent,
+        modalOption,
+      );
+    });
+
+    it('should open the handover scan report modal', () => {
+      const modalOption = {
+        ...modalParams,
+        minWidth: '350px',
+      };
+      component.openModal(Reports.HANDOVER_SCAN_REPORT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        HandoverScanReportComponent,
+        modalOption,
+      );
+    });
+
+    it('should open the exception processing report modal', () => {
+      const modalOption = {
+        ...modalParams,
+        minWidth: '350px',
+      };
+      component.openModal(Reports.EXCEPTION_PROCESSING_REPORT);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        ExceptionProcessingReportComponent,
+        modalOption,
+      );
+    });
+  });
+
+  it('should open the building scan report modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '350px',
+    };
+    component.openModal(Reports.BUILDING_SCAN_EXPORT);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      BuildingScanReportComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the location summary modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '302px',
+    };
+    component.openModal(Reports.LOCATION_SUMMARY);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      LocationSummaryComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the group summary modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '302px',
+    };
+    component.openModal(Reports.GROUP_SUMMARY);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      GroupSummaryComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the aged package status modal', () => {
+    component.openModal(Reports.AGED_PACKAGE_STATUS);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      AgedPackageStatusComponent,
+      modalParams,
+    );
+  });
+
+  it('should open the retail activity report modal', () => {
+    component.openModal(Reports.RETAIL_ACTIVITY_REPORT);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      RetailActivityReportComponent,
+      modalParams,
+    );
+  });
+
+  it('should open the non-ups barcode extract modal', () => {
+    component.openModal(Reports.NON_UPS_BARCODE_EXTRACT);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      NonUpsBarcodeExtractComponent,
+      modalParams,
+    );
+  });
+
+  it('should open the location forecast modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '337px',
+    };
+    component.openModal(Reports.LOCATION_FORECAST);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      LocationForecastComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the group forecast modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '337px',
+    };
+    component.openModal(Reports.GROUP_FORECAST);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      GroupForecastComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the location edw modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '337px',
+    };
+    component.openModal(Reports.LOCATION_EDW);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      LocationEdwComponent,
+      modalOption,
+    );
+  });
+
+  it('should open the group edw modal', () => {
+    const modalOption = {
+      ...modalParams,
+      minWidth: '337px',
+    };
+    component.openModal(Reports.GROUP_EDW);
+    expect(mockDialog.open).toHaveBeenCalledWith(
+      GroupEdwComponent,
+      modalOption,
+    );
   });
 });

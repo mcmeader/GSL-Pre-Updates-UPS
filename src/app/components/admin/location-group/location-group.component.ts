@@ -1,51 +1,24 @@
-import { SlicePipe } from '@angular/common';
-import type { OnInit } from '@angular/core';
 import {
   Component,
   DestroyRef,
   inject,
-  signal,
-  viewChild,
+  OnInit,
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { catchError, finalize, forkJoin, map, of, take } from 'rxjs';
 import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatNoDataRow,
-  MatRow,
-  MatRowDef,
-  MatTable,
-  MatTableDataSource,
-} from '@angular/material/table';
-import { SpecialCharacters } from '@enums/special-characters.enum';
-import { IonButton, IonIcon, IonRow } from '@ionic/angular/standalone';
-import type {
   GetLinkedSitesByGroup,
   LocationGroup,
-} from '@models/admin/location-admin.model';
-import { LocationService } from '@services/admin/location/location.service';
-import { UserService } from '@services/admin/user/user.service';
-import { NoResultsFoundComponent } from '@shared/no-results-found/no-results-found.component';
-import { STATUS_OPTIONS } from '@shared/shared-constants';
-import { TableHeaderComponent } from '@table-components/table-header/table-header.component';
-import { TablePaginationComponent } from '@table-components/table-pagination/table-pagination.component';
-import { TableSearchComponent } from '@table-components/table-search-component/table-search.component';
-import { CommonUtils } from '@utils/common/common.utils';
-import { catchError, forkJoin, map, of, take } from 'rxjs';
+} from 'src/app/core/models/admin';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { BANNER_TYPE } from '../../banner/banner.constants';
+import { IMAGE_SRC, STATUS_OPTIONS } from '../../shared/shared-constants';
 import { AddGroupComponent } from './add-group/add-group.component';
-import { LinkedSitesComponent } from './linked-sites/linked-sites.component';
-import type {
-  LocationGroupExcelDataType,
-  LocationGroupTableData,
-} from './location-group.constants';
 import {
   ColumnIds,
   ColumnText,
@@ -53,90 +26,50 @@ import {
   DISPLAYED_COLUMNS,
   EXCEL_COLUMNS,
   EXCEL_FILE_NAME,
+  LocationGroupExcelDataType,
+  LocationGroupTableData,
 } from './location-group.constants';
 
 @Component({
   selector: 'app-location-group',
   templateUrl: './location-group.component.html',
   styleUrls: ['./location-group.component.scss'],
-  imports: [
-    IonButton,
-    IonIcon,
-    IonRow,
-    LinkedSitesComponent,
-    MatCell,
-    MatCellDef,
-    MatColumnDef,
-    MatHeaderCell,
-    MatHeaderCellDef,
-    MatHeaderRow,
-    MatHeaderRowDef,
-    MatNoDataRow,
-    MatRow,
-    MatRowDef,
-    MatSort,
-    MatTable,
-    NoResultsFoundComponent,
-    SlicePipe,
-    TableHeaderComponent,
-    TablePaginationComponent,
-    TableSearchComponent,
-  ],
+  standalone: false,
 })
 export class LocationGroupComponent implements OnInit {
-  readonly commonUtils = inject(CommonUtils);
-  private readonly destroy = inject(DestroyRef);
-  private readonly dialog = inject(MatDialog);
-  private readonly locationService = inject(LocationService);
-  private readonly userService = inject(UserService);
+  @ViewChild(MatSort, { static: false }) sort!: MatSort;
 
-  readonly sort = viewChild.required(MatSort);
-
-  readonly COLUMNTEXT = ColumnText;
   readonly CONSTANTS = DISPLAY_TEXT;
-  readonly displayedColumns = DISPLAYED_COLUMNS;
+  readonly COLUMNTEXT = ColumnText;
+  readonly IMAGE_SRC = IMAGE_SRC;
   readonly SELECT_ALL_TEXT = STATUS_OPTIONS.ALL_SELECTED;
-  readonly SPECIAL_CHARACTERS = SpecialCharacters;
+  readonly displayedColumns = DISPLAYED_COLUMNS;
 
-  selectedGroup = signal<LocationGroupTableData | undefined>(undefined);
-
-  locationGroups!: LocationGroup[];
-  selectedIndex!: number;
   dataSource = new MatTableDataSource<LocationGroupTableData>([]);
-  isDeleteDisabled = true;
-  originalLocationGroupTable: LocationGroup[] = [];
 
-  descriptionData = this.commonUtils.createTableColumn(ColumnIds.DESCRIPTION);
+  // Column Search Variables
   groupData = this.commonUtils.createTableColumn(ColumnIds.GROUP);
+  descriptionData = this.commonUtils.createTableColumn(ColumnIds.DESCRIPTION);
   noOfSiteData = this.commonUtils.createTableColumn(ColumnIds.NOOFSITES);
 
+  selectedGroup!: LocationGroupTableData;
+  originalLocationGroupTable: LocationGroup[] = [];
+  locationGroups!: LocationGroup[];
+  selectedIndex!: number;
+  destroy = inject(DestroyRef);
+  isDeleteDisabled = true;
+
+  constructor(
+    public readonly commonUtils: CommonUtils,
+    private locationService: LocationService,
+    private dialog: MatDialog,
+  ) {}
+
   ngOnInit(): void {
-    this.userService
-      .getCurrentUser$()
-      .pipe(
-        takeUntilDestroyed(this.destroy),
-        map(() => {
-          this.getLocationGroup();
-          this.clearAllFilters();
-        }),
-      )
-      .subscribe();
+    this.getLocationGroup();
   }
 
-  addGroup(): void {
-    this.dialog
-      .open(AddGroupComponent, {
-        minWidth: '16.125rem',
-      })
-      .afterClosed()
-      .subscribe((value) => {
-        if (value) {
-          this.getLocationGroup();
-        }
-      });
-  }
-
-  clearAllFilters(): void {
+  clearAllFilters() {
     this.commonUtils.clearAllFilters(
       this.dataSource,
       this.originalLocationGroupTable as unknown as LocationGroupTableData[],
@@ -148,7 +81,63 @@ export class LocationGroupComponent implements OnInit {
     );
   }
 
+  getLocationGroup() {
+    //Since this call takes a while on initial page load, make sure loading modal shows the whole time
+    this.commonUtils.updateLoadingModal(true);
+    this.commonUtils.lockUpdateLoadingModal(true);
+
+    this.locationService
+      .getLocationGroups()
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        map((data) => {
+          const locationData = data?.response?.locationGroups;
+          locationData.sort((a, b) => a.code.localeCompare(b.code));
+          this.locationGroups = locationData.map((group: LocationGroup) => {
+            return {
+              ...group,
+              checked: false,
+            };
+          });
+
+          this.originalLocationGroupTable = this.locationGroups;
+          this.setTableData(this.locationGroups);
+          this.sort.sort({
+            id: 'numberOfSites',
+            start: 'asc',
+            disableClear: true,
+          });
+        }),
+      )
+      .subscribe(() => {
+        this.dataSource.filteredData[0].checked = true;
+        //Unlock loading modals
+        this.commonUtils.lockUpdateLoadingModal(false);
+        this.commonUtils.updateLoadingModal(false);
+      });
+  }
+
+  setTableData(locationGroups: LocationGroup[]) {
+    this.dataSource.data =
+      locationGroups as unknown as LocationGroupTableData[];
+    this.dataSource.filterPredicate = this.commonUtils.createFilter();
+  }
+
+  getLinkedSite(locationGroup: LocationGroupTableData, index: number) {
+    this.selectedIndex = index;
+    this.locationService
+      .getLinkedSitesByGroup(locationGroup.code)
+      .pipe(take(1))
+      .subscribe((resp) => {
+        this.selectedGroup = {
+          ...locationGroup,
+          linkedSites: resp.response?.locations,
+        };
+      });
+  }
+
   exportExcel(): void {
+    this.commonUtils.updateLoadingModal(true);
     const excelData: LocationGroupExcelDataType[] = [];
     const codes$ = this.dataSource.filteredData.map(
       (value: LocationGroupTableData) =>
@@ -161,12 +150,15 @@ export class LocationGroupComponent implements OnInit {
           this.commonUtils.updateBannerType(BANNER_TYPE.DOWNLOAD_UNSUCCESSFUL);
           return of(false);
         }),
+        finalize(() => {
+          this.commonUtils.updateLoadingModal(false);
+        }),
       )
       .subscribe((values) => {
         if (values !== false) {
           (values as GetLinkedSitesByGroup[]).forEach(
             (linkedSites, index: number) => {
-              linkedSites.response.linkedSitesPerGroup.forEach((linkedSite) => {
+              linkedSites.response.locations.forEach((linkedSite) => {
                 excelData.push({
                   [ColumnText.GROUP]: this.dataSource.filteredData[index]?.code,
                   [ColumnText.DESCRIPTION_COL]:
@@ -188,64 +180,29 @@ export class LocationGroupComponent implements OnInit {
       });
   }
 
-  getLinkedSite(locationGroup: LocationGroupTableData, index: number): void {
-    this.selectedIndex = index;
-    this.locationService
-      .getLinkedSitesByGroup(locationGroup.code)
-      .pipe(take(1))
-      .subscribe((resp) => {
-        this.selectedGroup.set({
-          ...locationGroup,
-          linkedSites: resp.response?.linkedSitesPerGroup,
-        });
-      });
-  }
-
-  getLocationGroup(): void {
-    //Since this call takes a while on initial page load, make sure loading modal shows the whole time
-
-    this.locationService
-      .getLocationGroups()
-      .pipe(
-        takeUntilDestroyed(this.destroy),
-        map((data) => {
-          this.locationGroups = data?.response?.map((group: LocationGroup) => {
-            return {
-              ...group,
-              checked: false,
-            };
-          });
-
-          this.originalLocationGroupTable = this.locationGroups;
-          this.setTableData(this.locationGroups);
-          this.sort().sort({
-            id: 'siteCount',
-            start: 'asc',
-            disableClear: true,
-          });
-        }),
-      )
-      .subscribe(() => {
-        if (this.dataSource.filteredData[0]) {
-          this.dataSource.filteredData[0].checked = true;
-        }
-      });
-  }
-
-  search(): void {
+  search() {
     this.commonUtils.searchFilter(
       [this.groupData, this.descriptionData, this.noOfSiteData],
       this.dataSource,
     );
   }
 
-  setTableData(locationGroups: LocationGroup[]): void {
-    this.dataSource.data =
-      locationGroups as unknown as LocationGroupTableData[];
-    this.dataSource.filterPredicate = this.commonUtils.createFilter();
+  addGroup() {
+    this.dialog
+      .open(AddGroupComponent, {
+        minWidth: '16.125rem',
+        disableClose: true,
+        autoFocus: false,
+      })
+      .afterClosed()
+      .subscribe((value) => {
+        if (value) {
+          this.getLocationGroup();
+        }
+      });
   }
 
-  get isFilterEnabled(): any {
+  get isFilterEnabled() {
     return (
       this.groupData.formControl.value ||
       this.noOfSiteData.formControl.value ||

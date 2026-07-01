@@ -1,3 +1,4 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
   "compileOnSave": false,
   "compilerOptions": {
@@ -10,39 +11,21 @@
     "strict": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
     "sourceMap": true,
     "declaration": false,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve",
-    "moduleResolution": "bundler",
-    "types": ["@angular/localize"],
-    "useDefineForClassFields": false,
-    "paths": {
-      "@shared/*": ["src/app/components/shared/*"],
-      "@auth/*": ["src/app/core/auth/*"],
-      "@custom-validators/*": ["src/app/core/validators/*"],
-      "@directives/*": ["src/app/core/directives/*"],
-      "@enums/*": ["src/app/core/enums/*"],
-      "@popup/*": ["src/app/core/modal/*"],
-      "@models/*": ["src/app/core/models/*"],
-      "@common-models/*": ["src/app/core/models/common/*"],
-      "@table-components/*": ["src/app/components/shared/table/components/*"],
-      "@services/*": ["src/app/core/services/*"],
-      "@utils/*": ["src/app/core/utils/*"],
-      "@sci-service/*": ["src/app/SCI/core/services/*"],
-      "@sci-model/*": ["src/app/SCI/core/model/*"]
-    }
+    "module": "ES2022",
+    "lib": ["ES2022", "dom"],
+    "types": ["@angular/localize", "jasmine"],
+    "useDefineForClassFields": false
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
-    "strictTemplates": true,
-    "extendedDiagnostics": {
-      "defaultCategory": "warning"
-    }
+    "strictTemplates": true
   }
 }

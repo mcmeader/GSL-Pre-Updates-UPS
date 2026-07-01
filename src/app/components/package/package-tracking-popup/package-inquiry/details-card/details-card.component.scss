@@ -1,0 +1,33 @@
+.custom-card {
+  background: #ffffff;
+  border: 1px solid #d9d9d9;
+  border-left: 8px solid rgba(114, 114, 114, 0.4);
+  padding: 1rem;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  line-height: 100%;
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    // height: 5rem; removed for dynamic address field
+    margin-bottom: 0.5rem;
+
+    .title {
+      font-weight: 300;
+      font-size: 12px;
+      letter-spacing: 0px;
+      vertical-align: middle;
+      color: #212121;
+      margin-bottom: 0.25rem;
+      text-wrap: stable;
+    }
+
+    .desc {
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0px;
+      text-transform: uppercase;
+      color: #000000;
+    }
+  }
+}

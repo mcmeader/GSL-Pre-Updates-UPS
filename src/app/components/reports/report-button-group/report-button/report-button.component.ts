@@ -1,15 +1,17 @@
-import { Component, input, output } from '@angular/core';
-import { IonCard, IonCol, IonIcon, IonRow } from '@ionic/angular/standalone';
-import type { RequiredInputs } from './report-button.model';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { IMAGE_SRC } from '../../../shared/shared-constants';
 
 @Component({
   selector: 'app-report-button',
   templateUrl: './report-button.component.html',
   styleUrls: ['./report-button.component.scss'],
-  imports: [IonCard, IonRow, IonCol, IonIcon],
+  standalone: false,
 })
 export class ReportButtonComponent {
-  readonly requiredInputs = input.required<RequiredInputs>();
+  readonly IMAGES = IMAGE_SRC;
+  @Input() buttonText!: string;
+  @Input() hasDownloadIcon = false;
+  @Input() hasArrowIcon = false;
 
-  readonly emitButtonClick = output<Event>();
+  @Output() emitButtonClick = new EventEmitter<Event>();
 }

@@ -1,35 +1,23 @@
-<ion-row
-  [class.align-header-right]="requiredInputs().rightAlign"
-  class="th-text"
->
-  {{ requiredInputs().columnName }}
-  @if (isSort()) {
-    <ion-button
-      class="sorting-btn"
-      fill="clear"
-      size="small"
-      (click)="onSortChange()"
-    >
-      <ion-icon class="btn-icon" src="assets/sort-up-down.svg" />
-    </ion-button>
-  }
+<ion-row class="th-text" [ngClass]="{ 'align-header-right': rightAlign }">
+  {{ columnName }}
 </ion-row>
 <ion-row
-  [class.align-search-right]="requiredInputs().rightAlign"
   class="search-wrapper"
+  [ngClass]="{ 'align-search-right': rightAlign }"
 >
   <ion-col size="11">
     <ion-input
       class="input-container"
       fill="outline"
-      [autocapitalize]="autoCapitalizeCharacters()"
-      [formControl]="requiredInputs().control"
-      [maxlength]="requiredInputs().max"
-      [placeholder]="requiredInputs().placeholder"
-      [type]="InputType.text"
-      (keypress)="preventSpecialCharacters($event)"
+      [type]="inputType === InputType.time ? InputType.text : inputType"
+      [maxlength]="maxLength"
+      [formControl]="control"
+      [placeholder]="placeholder"
+      [autocapitalize]="autoCapitalizeCharacters"
       (keyup)="search($event)"
-    />
+      (keypress)="preventSpecialCharacters($event)"
+    >
+    </ion-input>
     <div
       class="clear-search-text-icons"
       onkeypress="clearText()"
@@ -37,12 +25,8 @@
     >
       <img
         alt="cancel"
-        [src]="
-          requiredInputs().control.value.length > 0
-            ? 'assets/clear-text-field.svg'
-            : 'assets/search.svg'
-        "
-        [class.active-click]="requiredInputs().control.value.length > 0"
+        [src]="control.value.length > 0 ? IMAGE_SRC.CLEAR : IMAGE_SRC.SEARCH"
+        [ngClass]="{ 'active-click': control.value.length > 0 }"
       />
     </div>
   </ion-col>

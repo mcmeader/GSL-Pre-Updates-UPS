@@ -1,23 +1,22 @@
 import { Location } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { MsalService } from '@azure/msal-angular';
-import { BUTTON_CLICK } from '@shared/modal/generic/exit-modal/exit-modal.constants';
-import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
-import { from, mergeMap, of, take } from 'rxjs';
+import { from, mergeMap, take } from 'rxjs';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { BUTTON_CLICK } from '../../shared/modal/exit-modal/exit-modal.constants';
 import { CONSTS } from './logout.constants';
 
 @Component({
   selector: 'app-logout',
-  standalone: true,
   templateUrl: './logout.component.html',
 })
 export class LogoutComponent implements OnInit {
   readonly msalService = inject(MsalService);
-  private readonly commonPopupUtils = inject(CommonPopupUtils);
-  private readonly location = inject(Location);
+  private location = inject(Location);
+  private commonUtils = inject(CommonUtils);
 
   ngOnInit(): void {
-    this.commonPopupUtils
+    this.commonUtils
       .openWarningModal({
         header: CONSTS.HEADER,
         body: CONSTS.CONFIRMATION,
@@ -33,7 +32,7 @@ export class LogoutComponent implements OnInit {
       });
   }
 
-  private handleAcceptClick(): void {
+  private handleAcceptClick() {
     from(this.msalService.instance.initialize())
       .pipe(
         take(1),
@@ -44,25 +43,22 @@ export class LogoutComponent implements OnInit {
 
           localStorage.clear();
           sessionStorage.clear();
-          if (activeAccount) {
-            this.msalService.instance.logoutRedirect({
-              account: activeAccount,
-            });
+          this.msalService.instance.logoutRedirect({
+            account: activeAccount,
+          });
 
-            return from(
-              this.msalService.instance.clearCache({
-                correlationId: 'test-clear-cache',
-                account: activeAccount,
-              }),
-            );
-          }
-          return of();
+          return from(
+            this.msalService.instance.clearCache({
+              correlationId: 'test-clear-cache',
+              account: activeAccount,
+            }),
+          );
         }),
       )
       .subscribe();
   }
 
-  private handleBackClick(): void {
+  private handleBackClick() {
     this.location.back();
   }
 }

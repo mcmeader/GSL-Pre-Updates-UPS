@@ -1,0 +1,186 @@
+.add-pickup-wrapper {
+  hr {
+    width: 968px;
+  }
+
+  .content {
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    & .required-field {
+      color: #cc0000;
+      font-size: 12px;
+    }
+
+    & .checkbox-container-col {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    & .days-assigned-wrapper {
+      display: flex;
+      align-items: baseline;
+      font-weight: 500;
+
+      & .disabled {
+        color: #aaaaaa;
+      }
+    }
+
+    & .ssc-description {
+      cursor: default !important;
+      background-color: #f9f9f9 !important;
+    }
+
+    & .scheduling,
+    .customer-information,
+    .notes {
+      margin: 10px 0;
+      padding: 28px;
+
+      & .section-header {
+        font-weight: 700;
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      ion-input {
+        height: 40px;
+        min-height: 0;
+        border: 1px solid #cccccc;
+      }
+    }
+
+    label {
+      font-weight: 500;
+    }
+
+    .disabled-input {
+      background-color: #f9f9f9;
+    }
+  }
+
+  .footer {
+    height: 50px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    margin-right: 40px;
+
+    & button {
+      width: 107px;
+      height: 35px;
+
+      &.save-button {
+        color: #fafafb;
+
+        &.enabled {
+          background-color: #2196f3;
+        }
+
+        &.disabled {
+          background-color: #aeaeae;
+        }
+
+        & img {
+          margin-right: 5px;
+        }
+      }
+    }
+  }
+
+  .validation-section {
+    & .validate-button-col {
+      padding-bottom: 0;
+    }
+    & .validate-button {
+      background-color: #fafafb;
+
+      &.enabled {
+        border: 1px solid #2196f3;
+        color: #2196f3;
+      }
+
+      &.disabled {
+        border: 1px solid #aeaeae;
+        color: #aeaeae;
+      }
+    }
+
+    & .validate-error-text {
+      color: #cc0000;
+    }
+    & .validate-success-text {
+      color: #339900;
+    }
+  }
+
+  ::ng-deep {
+    ng-select {
+      .ng-select-container {
+        height: 40px !important;
+      }
+    }
+
+    & app-form-time-picker {
+      .form-control {
+        width: 100% !important;
+      }
+
+      & div.time-picker-container {
+        margin-top: 3px;
+        padding-left: 0 !important;
+
+        & .input-label {
+          font-weight: 500 !important;
+          font-size: 14px !important;
+        }
+
+        ion-input {
+          height: 40px !important;
+          width: 110px !important;
+        }
+      }
+    }
+
+    & app-form-date-picker {
+      & div.date-picker-wrapper {
+        width: 167px;
+        height: 40px !important;
+      }
+    }
+
+    & ion-item {
+      --background-hover: #fafafb !important;
+      --padding-start: 0;
+      font-size: 14px;
+    }
+
+    .is-disabled {
+      .ng-value-label {
+        opacity: 0.4 !important;
+      }
+
+      .ng-select-container {
+        cursor: initial;
+      }
+    }
+  }
+}
+
+.notes-section {
+  .form-group {
+    display: flex;
+    flex-direction: column;
+
+    label {
+      margin-bottom: 2px;
+    }
+
+    textarea {
+      resize: none;
+    }
+  }
+}

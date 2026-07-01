@@ -6,7 +6,6 @@ import {
   IonCardHeader,
   IonCardTitle,
 } from '@ionic/angular/standalone';
-import type { RequiredInputs } from './home-card.model';
 
 @Component({
   selector: 'app-home-card',
@@ -15,7 +14,9 @@ import type { RequiredInputs } from './home-card.model';
   styleUrl: './home-card.component.scss',
 })
 export class HomeCardComponent {
-  readonly requiredInputs = input.required<RequiredInputs>();
-
+  buttonText = input.required<string>();
+  imageSrc = input.required<string>();
+  bodyText = input.required<string>();
+  headerText = input.required<string>();
   buttonClick = output<void>();
 }

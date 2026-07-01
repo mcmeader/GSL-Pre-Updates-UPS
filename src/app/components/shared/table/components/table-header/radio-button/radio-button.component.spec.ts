@@ -1,6 +1,6 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { RadioButtonComponent } from './radio-button.component';
 
 describe('RadioButtonComponent', () => {
@@ -9,9 +9,12 @@ describe('RadioButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RadioButtonComponent],
+      declarations: [RadioButtonComponent],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(RadioButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -23,7 +26,7 @@ describe('RadioButtonComponent', () => {
 
   describe('valueChange', () => {
     it('should emit event on radio button value change', () => {
-      const radioSpy = vi.spyOn(component.buttonChange, 'emit');
+      const radioSpy = spyOn(component.buttonChange, 'emit');
       const event = 'test' as unknown as Event;
       component.valueChange(event);
       expect(radioSpy).toHaveBeenCalledWith(event);

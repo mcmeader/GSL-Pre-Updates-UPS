@@ -1,15 +1,20 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { AbstractControl } from '@angular/forms';
-import { FormControl } from '@angular/forms';
+import { AbstractControl, FormControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
-import type { TableColumn } from '@common-models/table-column.model';
-import { LATITUDE_LONGITUDE } from '@enums/lat-long.enum';
+import { STATUS } from 'src/app/components/admin/access-point/access-point.constants';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+import { WarningModalComponent } from 'src/app/components/shared/modal/warning-modal/warning-modal.component';
 import { SpecialCharacters } from '../../enums';
+import { LATITUDE_LONGITUDE } from '../../enums/lat-long.enum';
+import { UapLocation } from '../../models/admin/adl.model';
+import { TableColumn } from '../../models/common/table-column.model';
 import { CommonUtils } from './common.utils';
 
 describe('CommonUtils', () => {
   let utils: CommonUtils;
+  let dialogSpy: jasmine.SpyObj<MatDialog>;
 
   const mockFilterData = {
     id: '1',
@@ -18,8 +23,17 @@ describe('CommonUtils', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [CommonUtils],
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        CommonUtils,
+        {
+          provide: MatDialog,
+          useValue: jasmine.createSpyObj(MatDialog, ['open']),
+        },
+      ],
     });
+
+    dialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
     utils = TestBed.inject(CommonUtils);
   });
 
@@ -40,7 +54,7 @@ describe('CommonUtils', () => {
         const event = new KeyboardEvent('keydown', {
           key: field.key,
         });
-        vi.spyOn(event, 'preventDefault');
+        spyOn(event, 'preventDefault');
         if (specialChars) {
           expect(utils.preventSpecialCharacters(event, specialChars)).toBe(
             field.expectedValue,
@@ -57,6 +71,7 @@ describe('CommonUtils', () => {
         }
       });
     }
+
     it('should default regex to alphabet-number if not provided', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -64,6 +79,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues);
     });
+
     it('should only allow numbers, letters, . and - when Special Characters is DOT', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -86,6 +102,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.DOT_SPACE_ALLOW);
     });
+
     it('should only allow numbers, letters, +, -, _, and @ when Special Characters is SOME', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -96,7 +113,8 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.SOME);
     });
-    it('should only allow numbers, letters, space, ., , \\, and -  when Special Characters is ADDRESS', () => {
+
+    it('should only allow numbers, letters, space, ., ,, \\, and -  when Special Characters is ADDRESS', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
         { key: '2', expectedValue: true },
@@ -108,6 +126,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.ADDRESS);
     });
+
     it('should only allow numbers when Special Characters is NUMBER_ONLY', () => {
       const expectedValues = [
         { key: '2', expectedValue: true },
@@ -115,6 +134,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.NUMBER_ONLY);
     });
+
     it('should only allow letters when Special Characters is ALPHABET_ONLY', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -122,6 +142,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.ALPHABET_ONLY);
     });
+
     it('should only allow numbers, ., and - when Special Characters is LAT_LONG', () => {
       const expectedValues = [
         { key: '2', expectedValue: true },
@@ -131,6 +152,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.LAT_LONG);
     });
+
     it('should only allow numbers and . when Special Characters is SPECIAL_WITH_PERIOD', () => {
       const expectedValues = [
         { key: '2', expectedValue: true },
@@ -142,6 +164,7 @@ describe('CommonUtils', () => {
         SpecialCharacters.SPECIAL_WITH_PERIOD,
       );
     });
+
     it('should only allow numbers and letters when Special Characters is ALPHABET_NUMBER', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -150,6 +173,7 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.ALPHABET_NUMBER);
     });
+
     it('should only allow alphabets, numbers and commas when Special Characters is COMMA', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
@@ -163,13 +187,14 @@ describe('CommonUtils', () => {
     it('should only allow alphabets, numbers and some special characters when Special Characters is EMAIL', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
+        { key: 'A', expectedValue: true },
         { key: '8', expectedValue: true },
-        { key: '@', expectedValue: true },
         { key: '_', expectedValue: true },
         { key: '+', expectedValue: true },
         { key: '-', expectedValue: true },
+        { key: '@', expectedValue: true },
         { key: '!', expectedValue: false },
-        { key: 'A', expectedValue: false },
+        { key: ' ', expectedValue: false },
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.EMAIL);
     });
@@ -193,18 +218,8 @@ describe('CommonUtils', () => {
       ];
       testSpecialCharacters(expectedValues, SpecialCharacters.TIME);
     });
-    it('should only allow characters with uppercase', () => {
-      const expectedValues = [
-        { key: 'A', expectedValue: true },
-        { key: 'b', expectedValue: false },
-        { key: '2', expectedValue: false },
-        { key: ',', expectedValue: false },
-        { key: '!', expectedValue: false },
-      ];
-      testSpecialCharacters(expectedValues, SpecialCharacters.CURRENCY);
-    });
 
-    it('should only allow letters and spaces', () => {
+    it('should only allow letters and spaces when Special Characters is ALPHA_SPACE_ONLY', () => {
       const expectedValues = [
         { key: 'a', expectedValue: true },
         { key: '2', expectedValue: false },
@@ -214,18 +229,47 @@ describe('CommonUtils', () => {
 
       testSpecialCharacters(expectedValues, SpecialCharacters.ALPHA_SPACE_ONLY);
     });
+
+    it('should only allow letters, spaces and dashes when Special Characters is ALPHA_SPACE_DASH', () => {
+      const expectedValues = [
+        { key: 'a', expectedValue: true },
+        { key: 'A', expectedValue: true },
+        { key: '2', expectedValue: false },
+        { key: ',', expectedValue: false },
+        { key: ' ', expectedValue: true },
+        { key: '-', expectedValue: true },
+      ];
+
+      testSpecialCharacters(expectedValues, SpecialCharacters.ALPHA_SPACE_DASH);
+    });
+
+    it('should only allow letters and numbers with no spaces when Special Characters is ALPHABET_NUMBER_NO_SPACE', () => {
+      const expectedValues = [
+        { key: 'a', expectedValue: true },
+        { key: 'A', expectedValue: true },
+        { key: '2', expectedValue: true },
+        { key: ',', expectedValue: false },
+        { key: ' ', expectedValue: false },
+        { key: '-', expectedValue: false },
+      ];
+
+      testSpecialCharacters(
+        expectedValues,
+        SpecialCharacters.ALPHABET_NUMBER_NO_SPACE,
+      );
+    });
   });
 
   describe('createFilter', () => {
     it('should check createFilter value', () => {
       const filterQuery = JSON.stringify({ name: 'Test' });
       const result = utils.createFilter()(mockFilterData, filterQuery);
-      expect(result).toBe(true);
+      expect(result).toBeTrue();
     });
     it('should check createFilter empty value', () => {
       const filterQuery = JSON.stringify({ name: '' });
       const result = utils.createFilter()(mockFilterData, filterQuery);
-      expect(result).toBe(true);
+      expect(result).toBeTrue();
     });
     it('should check createFilter array value', () => {
       const mockData = {
@@ -234,23 +278,49 @@ describe('CommonUtils', () => {
       };
       const filterQuery = JSON.stringify({ name: ['Test'] });
       const result = utils.createFilter()(mockData, filterQuery);
-      expect(result).toBe(true);
+      expect(result).toBeTrue();
     });
   });
 
   describe('updateLoadingModal', () => {
     it('should update loading modal behavior subject value', () => {
-      utils['showLoadingModal'].set(false);
       utils.updateLoadingModal(true);
-      expect(utils['showLoadingModal']).toBe(true);
+      expect(utils.showLoadingModal.toString()).toBe('[Signal: true]');
     });
   });
 
   describe('updateBanner', () => {
     it('should update show banner behavior subject value', () => {
-      utils['showBanner'].set(false);
       utils.updateBanner(true);
-      expect(utils['showBanner']).toBe(true);
+      expect(utils.showBanner.toString()).toBe('[Signal: true]');
+    });
+  });
+
+  describe('updateBannerType400Error', () => {
+    it('should update show banner behavior subject value if NOT locked flag', () => {
+      const bannerUpdateSpy = spyOn(utils, 'updateBannerType');
+      utils.unknownBannerText.set('');
+      utils.showLoadingModal.set(false);
+      utils['lockLoadingModalUpdate'] = false;
+
+      utils.updateBannerType400Error('test');
+
+      expect(utils.unknownBannerText()).toEqual('test');
+      expect(utils.showLoadingModal()).toEqual(true);
+      expect(bannerUpdateSpy).toHaveBeenCalledWith(BANNER_TYPE.API_400_ERROR);
+    });
+
+    it('should NOTupdate show banner behavior subject value if NOT locked flag', () => {
+      const bannerUpdateSpy = spyOn(utils, 'updateBannerType');
+      utils.unknownBannerText.set('');
+      utils.showLoadingModal.set(false);
+      utils['lockLoadingModalUpdate'] = true;
+
+      utils.updateBannerType400Error('test');
+
+      expect(utils.unknownBannerText()).toEqual('');
+      expect(utils.showLoadingModal()).toEqual(false);
+      expect(bannerUpdateSpy).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -413,107 +483,131 @@ describe('CommonUtils', () => {
 
   describe('exportExcel', () => {
     it('should export the excel file', () => {
-      vi.spyOn(utils, 'updateBannerType');
-      utils.exportExcel(['test'], 'test_file', [{ testdata: 1 }]);
-      expect(utils.updateBannerType).toHaveBeenCalled();
+      spyOn(utils, 'updateBannerType');
+      spyOn(utils, 'downloadCSV').and.stub();
+      utils.exportExcel(['test'], 'test_file', [{ testdata: '1' }]);
+      expect(utils.downloadCSV).toHaveBeenCalledWith(
+        [['test'], ['1']],
+        'test_file',
+      );
+      expect(utils.updateBannerType).toHaveBeenCalledWith(
+        BANNER_TYPE.DOWNLOAD_SUCCESSFUL,
+      );
     });
   });
 
   describe('lockUpdateLoadingModal', () => {
     it('should lock the updating modal', () => {
       utils.lockUpdateLoadingModal(false);
-      expect(utils['lockLoadingModalUpdate']).toBe(false);
+      expect(utils['lockLoadingModalUpdate']).toBeFalse();
     });
   });
 
   describe('updateBannerType', () => {
-    it('should update the banner type', async () => {
+    it('should update the banner type', (done) => {
       utils.updateBannerType(BANNER_TYPE.API_ERROR);
       setTimeout(() => {
-        expect(utils['bannerType']).toBe(3);
-        expect(utils['showBanner']).toBe(true);
+        expect(utils['bannerType'].toString()).toBe('[Signal: 6]');
+        expect(utils['showBanner'].toString()).toBe('[Signal: true]');
+        done();
       }, 500);
-    });
-  });
-
-  describe('generatePdfFromHtml', () => {
-    it('should generate pdf from html', () => {
-      const source = window.document.getElementsByTagName('body')[0].innerHTML;
-      vi.spyOn(utils, 'updateBannerType');
-      utils.generatePdfFromHtml(
-        source,
-        'test title',
-        'test file',
-        'p',
-        'letter',
-      );
-      // expect something
     });
   });
 
   describe('convertBase64toPdf', () => {
     it('should convert 64 to pdf', () => {
-      vi.spyOn(utils, 'updateBannerType');
+      spyOn(utils, 'updateBannerType');
       utils.convertBase64toPdf('123232324234', 'test file');
     });
   });
 
-  describe('CSV file reader', () => {
-    // Mock a simple CSV file
-    const csvContent = 'header1,header2,header3\nvalue1,value2,value3';
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const mockFile = new File([blob], 'mock.csv', { type: 'text/csv' });
-
-    it('should convert CSV file to JSON', async () => {
-      const jsonData = await utils.csvFileToJSON(mockFile);
-      expect(jsonData).toEqual([]);
+  describe('openWarningModal', () => {
+    it('should return correct configurations', () => {
+      utils.openWarningModal('test');
+      expect(dialogSpy.open).toHaveBeenCalledWith(WarningModalComponent, {
+        width: '24.375rem',
+        minHeight: '15.2rem',
+        disableClose: true,
+        autoFocus: false,
+        data: 'test',
+      });
     });
   });
-  describe('getSort', () => {
-    it('should get appropriate sort from SUNRISE accronym', () => {
-      const sortType = 'Sunrise - S';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('S');
+
+  describe('convertStatus', () => {
+    function testConvertStatus(code: string, expectedVal: string) {
+      const returnVal = utils.convertStatus(code);
+      expect(returnVal).toEqual(expectedVal);
+    }
+
+    it('should return Active for 01', () => {
+      testConvertStatus('01', STATUS.ACTIVE.toUpperCase());
     });
-    it('should get appropriate sort from MORNING accronym', () => {
-      const sortType = 'Morning - M';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('M');
+
+    it('should return Inactive for 02', () => {
+      testConvertStatus('02', STATUS.INACTIVE.toUpperCase());
     });
-    it('should get appropriate sort from DAY accronym', () => {
-      const sortType = 'Day - D';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('D');
+
+    it('should return Cancelled for 03', () => {
+      testConvertStatus('03', STATUS.CANCELLED.toUpperCase());
     });
-    it('should get appropriate sort from TWILIGHT accronym', () => {
-      const sortType = 'Twilight - T';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('T');
+
+    it('should return Pending for 04', () => {
+      testConvertStatus('04', STATUS.PENDING.toUpperCase());
     });
-    it('should get appropriate sort from NIGHT accronym', () => {
-      const sortType = 'Night - N';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('N');
+
+    it('should return Incomplete for 05', () => {
+      testConvertStatus('05', STATUS.INCOMPLETE.toUpperCase());
     });
-    it('should get appropriate sort from PRELOAD accronym', () => {
-      const sortType = 'Preload - P';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('P');
+
+    it('should return SUspended for 06', () => {
+      testConvertStatus('06', STATUS.SUSPENDED.toUpperCase());
     });
-    it('should get appropriate sort from SUNRISE accronym', () => {
-      const sortType = 'Local - L';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('L');
+
+    it('should return Active Unavailable for 07', () => {
+      testConvertStatus('07', STATUS.ACTIVE_UNAVAILABLE.toUpperCase());
     });
-    it('should get appropriate sort from Afternoon accronym', () => {
-      const sortType = 'Afternoon - A';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('A');
+
+    it('should return Terminated for 08', () => {
+      testConvertStatus('08', STATUS.TERMINATED.toUpperCase());
     });
-    it('should get nothing if not an existing sort ', () => {
-      const sortType = '1232432';
-      const result = utils.getSort(sortType);
-      expect(result).toBe('');
+
+    it('should return Unknown for default val', () => {
+      testConvertStatus('', STATUS.UNKNOWN.toUpperCase());
+    });
+  });
+
+  describe('filterOutInvalidAccessPoints', () => {
+    it('should correctly filter out null and terminated values', () => {
+      const testVals: UapLocation[] = [
+        {
+          code: 'test',
+          uapPublicId: 'test',
+          name: 'good val',
+          uapStatus: '07',
+        },
+        {
+          code: 'test',
+          uapPublicId: 'test',
+          name: 'terminated val',
+          uapStatus: '08',
+        },
+        {
+          code: 'test',
+          uapPublicId: 'test',
+          name: 'invalid value',
+          uapStatus: null,
+        },
+      ];
+      const result = utils.filterOutInvalidAccessPoints(testVals);
+      expect(result).toEqual([
+        {
+          code: 'test',
+          uapPublicId: 'test',
+          name: 'good val',
+          uapStatus: '07',
+        },
+      ]);
     });
   });
 });

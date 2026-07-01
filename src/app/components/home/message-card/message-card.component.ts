@@ -1,4 +1,5 @@
-import { Component, inject, input, output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { AfterViewInit, Component, inject, input, output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import {
   IonButton,
@@ -7,57 +8,46 @@ import {
   IonIcon,
   IonRow,
 } from '@ionic/angular/standalone';
-import type { HomeMessage } from '@models/home/message.model';
-import { MESSAGE_TYPE } from '@models/home/message.model';
-import { HomeMessageService } from '@services/home/home-message.service';
-import { BUTTON_CLICK } from '@shared/modal/generic/exit-modal/exit-modal.constants';
-import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
 import { take } from 'rxjs';
+import {
+  HomeMessage,
+  MESSAGE_TYPE,
+} from 'src/app/core/models/home/message.model';
+import { HomeMessageService } from 'src/app/core/services/home/home-message.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { BUTTON_CLICK } from '../../shared/modal/warning-modal/warning-modal.constants';
+import { IMAGE_SRC } from '../../shared/shared-constants';
 import { EditMessageModalComponent } from '../edit-message-modal/edit-message-modal.component';
-import { CONSTS } from './message-card.constants';
-import type { RequiredInputs } from './message-card.model';
+import { MESSAGE_CARD_CONSTS } from './message-card.constant';
 
 @Component({
   selector: 'app-message-card',
-  imports: [IonCard, IonRow, IonCol, IonIcon, IonButton],
+  imports: [IonCard, IonRow, IonCol, IonIcon, IonButton, CommonModule],
   templateUrl: './message-card.component.html',
   styleUrl: './message-card.component.scss',
 })
-export class MessageCardComponent {
-  private readonly commonPopupUtils = inject(CommonPopupUtils);
-  private readonly dialog = inject(MatDialog);
-  private readonly homeService = inject(HomeMessageService);
+export class MessageCardComponent implements AfterViewInit {
+  index = input.required<number>();
+  messageInput = input.required<HomeMessage>();
+  canSeeButtons = input.required<boolean>();
+  reload = output();
 
-  readonly requiredInputs = input.required<RequiredInputs>();
+  private dialog = inject(MatDialog);
+  private homeService = inject(HomeMessageService);
+  private commonUtils = inject(CommonUtils);
 
-  reload = output<void>();
-
-  readonly CONSTS = CONSTS;
   readonly MESSAGE_TYPE = MESSAGE_TYPE;
+  readonly IMAGE = IMAGE_SRC;
+  readonly CONSTS = MESSAGE_CARD_CONSTS;
 
-  clickDelete(message: HomeMessage): void {
-    this.commonPopupUtils
-      .openWarningModal({
-        header: CONSTS.DELETE_MODAL.HEADER,
-        body: CONSTS.DELETE_MODAL.BODY.replace('%s', message.header),
-        confirmButtonText: CONSTS.DELETE_MODAL.CONFIRM_BUTTON,
-        rejectButtonText: CONSTS.DELETE_MODAL.REJECT_BUTTON,
-      })
-      .afterClosed()
-      .subscribe((resp) => {
-        if (resp.button === BUTTON_CLICK.ACCEPT) {
-          this.homeService
-            .deleteMessage(message.id as number)
-            .subscribe((value) => {
-              if (value) {
-                this.reload.emit();
-              }
-            });
-        }
-      });
+  ngAfterViewInit(): void {
+    document.getElementsByClassName('header-text')[this.index()].innerHTML =
+      this.messageInput().header;
+    document.getElementsByClassName('body-text')[this.index()].innerHTML =
+      this.messageInput().body;
   }
 
-  clickEdit(message: HomeMessage): void {
+  clickEdit(message: HomeMessage) {
     this.dialog
       .open(EditMessageModalComponent, {
         disableClose: true,
@@ -72,6 +62,31 @@ export class MessageCardComponent {
       .subscribe((value) => {
         if (value) {
           this.reload.emit();
+        }
+      });
+  }
+
+  clickDelete(message: HomeMessage) {
+    this.commonUtils
+      .openWarningModal({
+        header: MESSAGE_CARD_CONSTS.DELETE_MODAL.HEADER,
+        body: MESSAGE_CARD_CONSTS.DELETE_MODAL.BODY.replace(
+          '%s',
+          message.header,
+        ),
+        confirmButtonText: MESSAGE_CARD_CONSTS.DELETE_MODAL.CONFIRM_BUTTON,
+        rejectButtonText: MESSAGE_CARD_CONSTS.DELETE_MODAL.REJECT_BUTTON,
+      })
+      .afterClosed()
+      .subscribe((resp) => {
+        if (resp.button === BUTTON_CLICK.ACCEPT) {
+          this.homeService
+            .deleteMessage(message.id as number)
+            .subscribe((value) => {
+              if (value) {
+                this.reload.emit();
+              }
+            });
         }
       });
   }

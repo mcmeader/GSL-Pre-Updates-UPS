@@ -1,17 +1,17 @@
-import type { FormGroup } from '@angular/forms';
-import type {
-  GetAllRolesResponse,
-  UserAdmin,
-} from '@models/admin/user-admin.model';
-import { DEFAULT_LANGUAGE, Language } from '@models/languages.model';
-import type { IOption } from '../../form/form-select/form-select.model';
+import { FormGroup } from '@angular/forms';
+import { GetAllRolesResponse, UserAdmin } from 'src/app/core/models/admin';
+import {
+  DEFAULT_LANGUAGE,
+  Language,
+} from 'src/app/core/models/languages.model';
+import { IOption } from '../../form/components/form-select/form-select.component';
 import { STATUS_OPTIONS } from '../../shared-constants';
 
 export const CONSTANTS = {
   HEADER: $localize`User Profile`,
   LABELS: {
     USERID: $localize`User Id`,
-    HH_SUPERVISOR: $localize`Handheld Supervisor`,
+    LANGUAGE: $localize`Language`,
     EMAIL: $localize`Email`,
     LAST_NAME: $localize`Last Name`,
     FIRST_NAME: $localize`First Name`,
@@ -19,7 +19,7 @@ export const CONSTANTS = {
     GROUP: $localize`Group`,
     LOCATION: $localize`Location`,
     ACTIVE: $localize`Active User`,
-    EMPLOYEE_ID: $localize`Employee ID`,
+    EMPLOYEE_ID: $localize`Employee Id`,
   },
   BUTTONS: {
     RESET: $localize`Reset`,
@@ -27,10 +27,10 @@ export const CONSTANTS = {
   },
   PLACEHOLDER: {
     USERID: $localize`Enter User Id`,
-    EMAIL: $localize`Enter Email`,
+    EMPLOYEE_ID: $localize`Enter Employee Id`,
+    EMAIL: $localize`Email`,
     LAST_NAME: $localize`Enter Last Name`,
     FIRST_NAME: $localize`Enter First Name`,
-    EMPLOYEE_ID: $localize`Enter Employee ID`,
   },
 };
 
@@ -50,13 +50,13 @@ export const LANGUAGES: IOption[] = [
   { label: $localize`French - FR`, value: Language.FRENCH },
   { label: $localize`German - DE`, value: Language.GERMAN },
   { label: $localize`Spanish - ES`, value: Language.SPANISH },
-  { label: $localize`Turkish - TE`, value: Language.TURKISH },
+  { label: $localize`Turkish - TR`, value: Language.TURKISH },
 ];
 
 export const IDS = {
   USER_ID: 'userId',
   EMPLOYEE_ID: 'employeeId',
-  HH_SUPERVISOR: 'handHeld',
+  LANGUAGE: 'lang',
   EMAIL: 'email',
   LAST_NAME: 'lastName',
   FIRST_NAME: 'firstName',
@@ -81,6 +81,7 @@ export type ProfileData = {
   showButton?: boolean;
   modalHeader?: string;
   form?: FormGroup;
+  isReOpened?: boolean;
 };
 
 export enum SubmitFormService {

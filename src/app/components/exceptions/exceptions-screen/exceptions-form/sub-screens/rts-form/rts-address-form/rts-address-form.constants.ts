@@ -1,0 +1,16 @@
+export const RTS_FORM_LABEL = {
+  NAME: $localize`Customer Name`,
+  NAME_PLACEHOLDER: $localize`Enter Customer Name`,
+  STREET: $localize`Street`,
+  STREET_PLACEHOLDER: $localize`Enter Street`,
+  CITY: $localize`City`,
+  CITY_PLACEHOLDER: $localize`Enter City`,
+  PROVINCE: $localize`Province/State`,
+  COUNTRY: $localize`Country`,
+  TOWN: $localize`Town`,
+  TOWN_PLACEHOLDER: $localize`Enter Town`,
+  POSTAL_CODE: $localize`Postal Code`,
+  POSTAL_CODE_PLACEHOLDER: $localize`Enter Postal Code`,
+  COUNTRY_PLACEHOLDER: $localize`Select Country`,
+  PROVINCE_PLACEHOLDER: $localize`Enter Province/State`,
+};

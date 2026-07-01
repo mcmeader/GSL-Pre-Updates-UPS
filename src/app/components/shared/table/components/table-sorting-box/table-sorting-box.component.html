@@ -1,28 +1,19 @@
-<ion-row class="th-text" [class.align-header-right]="rightAlign()">
-  {{ title() }}
+<ion-row class="th-text" [ngClass]="{ 'align-header-right': rightAlign }">
+  {{ title }}
 </ion-row>
 <ion-row class="sorting-box-container">
-  <ion-col class="sort-column" [class.align-dropdown-right]="rightAlign()">
+  <ion-col
+    class="sort-column"
+    [ngClass]="{ 'align-dropdown-right': rightAlign }"
+  >
     <div class="sort-box">
-      @if (sortAddedAsc()) {
-        <img
-          class="sort-icon"
-          alt="sort-ascending"
-          src="assets/sort-desc.svg"
-        />
+      @if (sortAddedAsc) {
+        <img class="sort-icon" alt="sort-ascending" [src]="IMAGE_SRC.DESC" />
       }
-      @if (!sortAddedAsc()) {
-        <img
-          class="sort-icon"
-          alt="sort-descending"
-          src="assets/sort-asc.svg"
-        />
+      @if (!sortAddedAsc) {
+        <img class="sort-icon" alt="sort-descending" [src]="IMAGE_SRC.ASC" />
       }
-      <img
-        class="sort-dropdown"
-        alt="dropdown"
-        src="assets/arrow-dropdown.svg"
-      />
+      <img class="sort-dropdown" alt="dropdown" [src]="IMAGE_SRC.CHEVRON" />
     </div>
   </ion-col>
 </ion-row>

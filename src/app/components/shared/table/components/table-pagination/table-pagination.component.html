@@ -1,11 +1,13 @@
 <mat-paginator
   #paginator
-  [class.hide]="datasource().data.length === 0"
   class="paginator"
-  [length]="datasource().data.length"
+  [ngClass]="{ hide: datasource.data.length === 0 }"
+  [length]="datasource.data.length"
   [pageSize]="pageSize"
-  [showFirstLastButtons]="window.innerWidth > 375"
+  [showFirstLastButtons]="
+    window.innerWidth > 375 ? showFirstLastButtons : false
+  "
   [hidePageSize]="window.innerWidth < 376"
   [pageSizeOptions]="pageSizeOptions"
   [pageIndex]="pageIndex"
-/>
+></mat-paginator>

@@ -1,19 +1,19 @@
-<span [class]="{ active: isActive }">
+<span [ngClass]="{ active: isActive }">
   <a
-    routerLinkActive="selectedmenu"
     class="menuitems"
-    [class]="{ hastext: hasDisplayText() }"
-    [routerLink]="link"
+    [ngClass]="{ hastext: hasDisplayText }"
+    routerLinkActive="selectedmenu"
     [routerLinkActiveOptions]="{ exact: true }"
+    [routerLink]="link"
   >
     <ion-icon
       class="sidebar-icon"
-      [class]="{ active: isActive }"
-      [src]="icon()"
-    />
-    @if (hasDisplayText()) {
-      <span class="main-label" [class]="{ active: isActive }">
-        {{ displayText() }}
+      [ngClass]="{ active: isActive }"
+      [src]="icon"
+    ></ion-icon>
+    @if (hasDisplayText) {
+      <span [ngClass]="{ active: isActive }" class="main-label">
+        {{ displayText }}
       </span>
     }
   </a>

@@ -1,39 +1,38 @@
-import { DatePipe } from '@angular/common';
 import {
   Component,
-  CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
   inject,
-  viewChild,
+  OnInit,
+  ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Items } from '@common-models/items.model';
-import { TableColumn } from '@common-models/table-column.model';
-import { SpecialCharacters } from '@enums/special-characters.enum';
-import { UserRoles } from '@enums/user-roles.enum';
-import { IonRow } from '@ionic/angular/standalone';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import {
+  BehaviorSubject,
+  filter,
+  mergeMap,
+  Observable,
+  switchMap,
+  take,
+  tap,
+} from 'rxjs';
+import { SpecialCharacters, UserRoles } from 'src/app/core/enums';
+import { UserAdmin } from 'src/app/core/models/admin';
+import { Items } from 'src/app/core/models/common/items.model';
+import { DeviceService } from 'src/app/core/services/admin/device/device.service';
+import { UserService } from 'src/app/core/services/user/user.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
 import {
   AddDeviceReturn,
   DeviceAdmin,
   GetAllDevices,
-} from '@models/admin/device-admin.model';
-import { UserAdmin } from '@models/admin/user-admin.model';
-import { UserService } from '@services/admin/user/user.service';
-import { DeviceService } from '@services/device/device.service';
-import { NoResultsFoundComponent } from '@shared/no-results-found/no-results-found.component';
-import { STATUS_OPTIONS } from '@shared/shared-constants';
-import { TableActionCellComponent } from '@table-components/table-action-cell/table-action-cell.component';
-import { TableDropdownStatusComponent } from '@table-components/table-dropdown-status/table-dropdown-status.component';
-import { TableHeaderComponent } from '@table-components/table-header/table-header.component';
-import { TablePaginationComponent } from '@table-components/table-pagination/table-pagination.component';
-import { TableSearchComponent } from '@table-components/table-search-component/table-search.component';
-import { TableSortingBoxComponent } from '@table-components/table-sorting-box/table-sorting-box.component';
-import { CommonUtils } from '@utils/common/common.utils';
-import { DevicePersmissionsUtilsService } from '@utils/permissions/device-permissions/device-persmissions.utils.service';
-import { BehaviorSubject, filter, mergeMap, Observable, take, tap } from 'rxjs';
+} from '../../../core/models/admin/device-admin.model';
+import { TableColumn } from '../../../core/models/common/table-column.model';
+import { BANNER_TYPE } from '../../banner/banner.constants';
+import { IMAGE_SRC, STATUS_OPTIONS } from '../../shared/shared-constants';
 import { AddDeviceComponent } from './add-device/add-device.component';
 import { DeleteDeviceComponent } from './delete-device/delete-device.component';
 import {
@@ -44,42 +43,30 @@ import {
   EXCEL_FILE_NAME,
   STATUS_ICONS,
 } from './device-admin.constants';
+
 @Component({
   selector: 'app-device-admin',
   templateUrl: './device-admin.component.html',
   styleUrls: ['./device-admin.component.scss'],
-  imports: [
-    MatTableModule,
-    MatSortModule,
-    TableHeaderComponent,
-    TableSearchComponent,
-    TableSortingBoxComponent,
-    IonRow,
-    NoResultsFoundComponent,
-    TablePaginationComponent,
-    TableActionCellComponent,
-    TableDropdownStatusComponent,
-    DatePipe,
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  standalone: false,
 })
-export class DeviceAdminComponent {
-  readonly sort = viewChild.required(MatSort);
+export class DeviceAdminComponent implements OnInit {
+  @ViewChild(MatSort, { static: true }) sort!: MatSort;
 
   readonly CONSTANTS = DISPLAY_TEXT;
   readonly displayedColumns = Object.values(ColumnIds);
   readonly COLUMNTEXT = ColumnText;
   readonly STATUS_OPTIONS = STATUS_OPTIONS;
+  readonly IMAGE_SRC = IMAGE_SRC;
   readonly statusIcons = STATUS_ICONS;
   readonly SPECIAL_CHARS = SpecialCharacters;
   readonly destroy = inject(DestroyRef);
 
   public commonUtils = inject(CommonUtils);
-  public devicePermissionsUtils = inject(DevicePersmissionsUtilsService);
+  public rolesUtils = inject(RolePermissionsUtils);
   private userService = inject(UserService);
-  private deviceService = inject(DeviceService);
-
   private readonly dialog = inject(MatDialog);
+  private readonly deviceService = inject(DeviceService);
   private destroyRef = inject(DestroyRef);
 
   tableRowElement!: HTMLCollection;
@@ -100,6 +87,9 @@ export class DeviceAdminComponent {
   employeeIdData: TableColumn = this.commonUtils.createTableColumn(
     ColumnIds.EMPLOYEE_ID,
   );
+  driverIdData: TableColumn = this.commonUtils.createTableColumn(
+    ColumnIds.DRIVER_ID,
+  );
   emailData: TableColumn = this.commonUtils.createTableColumn(ColumnIds.EMAIL);
   lastNameData: TableColumn = this.commonUtils.createTableColumn(
     ColumnIds.LAST_NAME,
@@ -114,6 +104,11 @@ export class DeviceAdminComponent {
   addedByData: TableColumn = this.commonUtils.createTableColumn(
     ColumnIds.ADDED_BY,
   );
+  osData: TableColumn = this.commonUtils.createTableColumn(ColumnIds.OS);
+  buildData: TableColumn = this.commonUtils.createTableColumn(
+    ColumnIds.BUILD_VERSION,
+  );
+  modelData: TableColumn = this.commonUtils.createTableColumn(ColumnIds.MODEL);
   enabledData: TableColumn = this.commonUtils.createTableColumn(
     ColumnIds.ENABLED,
   );
@@ -130,7 +125,7 @@ export class DeviceAdminComponent {
         tap((user) => {
           this.currentUser = user;
           this.currentUserRole = user.roleName;
-          this.userLocation = user.locationCode;
+          this.userLocation = user.location;
           this.clearAllFilters();
         }),
         mergeMap(() => this.getDevices()),
@@ -143,15 +138,7 @@ export class DeviceAdminComponent {
       EXCEL_COLUMNS,
       EXCEL_FILE_NAME,
       this.dataSource.filteredData,
-      [
-        'id',
-        'driverId',
-        'locationCode',
-        'driverId',
-        'os',
-        'buildVersion',
-        'model',
-      ],
+      ['id', 'locationCode'],
     );
   }
 
@@ -159,6 +146,7 @@ export class DeviceAdminComponent {
     this.commonUtils.searchFilter(
       [
         this.employeeIdData,
+        this.driverIdData,
         this.emailData,
         this.lastNameData,
         this.firstNameData,
@@ -166,6 +154,9 @@ export class DeviceAdminComponent {
         this.addedData,
         this.lastUsedData,
         this.addedByData,
+        this.osData,
+        this.buildData,
+        this.modelData,
       ],
       this.dataSource,
       [this.enabledData],
@@ -183,12 +174,16 @@ export class DeviceAdminComponent {
   clearAllFilters() {
     this.commonUtils.clearAllFilters(this.dataSource, this.dataSource.data, [
       this.employeeIdData.formControl,
+      this.driverIdData.formControl,
       this.emailData.formControl,
       this.lastNameData.formControl,
       this.firstNameData.formControl,
       this.lastUsedData.formControl,
       this.addedData.formControl,
       this.addedByData.formControl,
+      this.osData.formControl,
+      this.buildData.formControl,
+      this.modelData.formControl,
       this.enabledData.formControl,
     ]);
     this.sortAddedAsc = false;
@@ -209,9 +204,19 @@ export class DeviceAdminComponent {
         width: '50vw',
       })
       .afterClosed()
-      .subscribe((_newValue: AddDeviceReturn) => {
-        // TODO: Integrate addDeviceByLocation API when backend is ready
-        // this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+      .subscribe((newValue: AddDeviceReturn) => {
+        if (newValue?.callApi) {
+          this.deviceService
+            .addDeviceByLocation(newValue.data)
+            .pipe(
+              take(1),
+              switchMap(() => {
+                this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+                return this.getDevices();
+              }),
+            )
+            .subscribe();
+        }
       });
   }
 
@@ -231,8 +236,19 @@ export class DeviceAdminComponent {
             width: '50vw',
           })
           .afterClosed()
-          .subscribe((_newValue: AddDeviceReturn) => {
-            // TODO: Integrate addDeviceByLocation API when backend is ready
+          .subscribe((newValue: AddDeviceReturn) => {
+            if (newValue?.callApi) {
+              this.deviceService
+                .editDeviceByLocation(newValue.data)
+                .pipe(
+                  take(1),
+                  switchMap(() => {
+                    this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+                    return this.getDevices();
+                  }),
+                )
+                .subscribe();
+            }
           });
       });
   }
@@ -243,14 +259,28 @@ export class DeviceAdminComponent {
         disableClose: true,
         data: {
           id: device?.id,
+          driverId: device?.driverId,
           emailId: device?.email,
+          modelNo: device?.model,
         },
         width: '20rem',
       })
       .afterClosed()
       .subscribe((resp) => {
         if (resp) {
-          // TODO: Integrate deleteDevice API when backend is ready
+          const data = this.dataSource.data.find((value) => value.id === resp);
+          if (data) {
+            this.deviceService
+              .deleteDevice(data.id.toString())
+              .pipe(
+                take(1),
+                switchMap(() => {
+                  this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+                  return this.getDevices();
+                }),
+              )
+              .subscribe();
+          }
         }
       });
   }
@@ -290,12 +320,16 @@ export class DeviceAdminComponent {
   get isFilterEnabled() {
     return (
       this.employeeIdData.formControl.value !== '' ||
+      this.driverIdData.formControl.value !== '' ||
       this.emailData.formControl.value !== '' ||
       this.lastNameData.formControl.value !== '' ||
       this.firstNameData.formControl.value !== '' ||
       this.sortLastUsedAsc === true ||
       this.sortAddedAsc === true ||
       this.addedByData.formControl.value !== '' ||
+      this.osData.formControl.value !== '' ||
+      this.buildData.formControl.value !== '' ||
+      this.modelData.formControl.value !== '' ||
       this.enabledData.ids.length > 0
     );
   }
@@ -312,7 +346,7 @@ export class DeviceAdminComponent {
 
   private getDevices() {
     return this.deviceService
-      .getAllDevicesByLocation(this.currentUser.locationCode)
+      .getAllDevicesByLocation(this.currentUser.location)
       .pipe(
         take(1),
         tap((getDevices) => {
@@ -320,18 +354,24 @@ export class DeviceAdminComponent {
             getDevices?.response?.devices.map((val) => {
               return {
                 employeeId: val.employeeId?.toUpperCase(),
+                driverId: val.driverId?.toUpperCase(),
                 email: val.email?.toUpperCase(),
                 lastName: val.lastName?.toUpperCase(),
                 firstName: val.firstName?.toUpperCase(),
                 lastLoggedIn: val.lastLoggedIn,
                 insertTime: val.insertTime,
                 addedBy: val.addedBy?.toUpperCase(),
+                os: val.os?.toUpperCase(),
+                buildVersion: val.buildVersion?.toUpperCase(),
+                model: val.model?.toUpperCase(),
                 enabled: val.enabled,
                 id: val.id,
+                locationCode: val.locationCode?.toUpperCase(),
               };
             }) || [];
-          this.dataSource.sort = this.sort();
+          this.dataSource.sort = this.sort;
           this.dataSource.filterPredicate = this.commonUtils.createFilter();
+
           this.sortData(ColumnIds.ADDED, false);
         }),
       );

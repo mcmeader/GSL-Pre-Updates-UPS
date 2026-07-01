@@ -1,0 +1,29 @@
+.days-assigned-wrapper {
+  display: flex;
+  align-items: center;
+  margin-top: -5px;
+
+  &.disabled {
+    color: #aaaaaa;
+  }
+
+  & .availability-data {
+    display: flex;
+    font-weight: 500;
+    margin: 0 10px;
+  }
+
+  & .day {
+    padding: 7px;
+    margin-right: 15px;
+
+    &.active {
+      cursor: pointer;
+    }
+
+    &.available-day {
+      background-color: rgba(49, 49, 49, 0.15);
+      border-radius: 100%;
+    }
+  }
+}

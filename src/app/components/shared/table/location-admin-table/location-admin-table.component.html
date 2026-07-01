@@ -1,56 +1,47 @@
-<div class="location-admin">
+<body class="location-admin">
   <app-table-header
-    [addItemInput]="{
-      hasIcon: requiredInputs().isAdminSearch && canAddLocations,
-      disabled: false,
-    }"
-    [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
-    [headerInput]="{
-      hasHeader: true,
-      headerText: requiredInputs().headerText,
-    }"
-    [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 7 }"
-    [radioInput]="{
-      hasRadioButton: requiredInputs().hasRadioButton,
-      firstOptionValue: firstOption()?.value ?? '',
-      firstOptionName: firstOption()?.name ?? '',
-      secondOptionValue: secondOption()?.value ?? '',
-      secondOptionName: secondOption()?.name ?? '',
-      radioHeader: radioInput()?.header ?? '',
-      radioModel: radioInput()?.model ?? '',
-    }"
-    (addItemEvent)="addLocation()"
+    [headerText]="headerText"
+    [hasRadioButton]="hasRadioButton"
+    [radioHeader]="radioHeader"
+    [firstOptionValue]="firstOptionValue"
+    [firstOptionName]="firstOptionName"
+    [secondOptionValue]="secondOptionValue"
+    [secondOptionName]="secondOptionName"
+    [radioModel]="radioModel"
+    [filterDisabled]="!isFilterEnabled"
+    [hasAddItem]="isAdminSearch"
+    [addItemDisabled]="!canAddLocations"
+    [rightPadding]="7"
+    (exportRadioButtonChange)="emitRadioButtonChange($event)"
     (clearFilterEvent)="clearAllFilters()"
     (exportExcelEvent)="exportExcel()"
-    (exportRadioButtonChange)="emitRadioButtonChange($event)"
-  />
-  <div class="location-admin-table-container">
+    (addItemEvent)="addLocation()"
+  ></app-table-header>
+  <div
+    class="location-admin-table-container"
+    [ngClass]="{ 'admin-search-screen': isAdminSearch }"
+  >
     <!-- Table -->
-    <table class="location-admin-table" mat-table [dataSource]="dataSource">
+    <table mat-table [dataSource]="dataSource" class="location-admin-table">
       <caption>
         Location Admin
       </caption>
       <!-- Location Code -->
       <ng-container matColumnDef="locationCode">
-        <th *matHeaderCellDef class="location-code-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef class="location-code-headers">
           <app-table-search-component
-            [autoCapitalizeCharacters]="true"
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LOCATION_CODE,
-              control: locationCodeData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 10,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
+            [columnName]="COLUMNTEXT.LOCATION_CODE"
+            [control]="locationCodeData.formControl"
+            [maxLength]="10"
+            [allowedSpecialChars]="SPECIAL_CHARS.ALPHABET_NUMBER"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
         <td
-          *matCellDef="let admin; let i = index"
-          class="left-data-column"
-          headers="location-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="location-headers"
+          class="left-data-column"
         >
           {{ admin.locationCode }}
         </td>
@@ -58,110 +49,132 @@
 
       <!-- Location Name -->
       <ng-container matColumnDef="locationName">
-        <th *matHeaderCellDef class="location-name-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef class="location-name-headers">
           <app-table-search-component
-            [autoCapitalizeCharacters]="true"
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LOCATION_NAME,
-              control: locationNameData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 30,
-              allowedSpecialChars: SPECIAL_CHARS.SPACE,
-            }"
+            [columnName]="COLUMNTEXT.LOCATION_NAME"
+            [control]="locationNameData.formControl"
+            [maxLength]="30"
+            [allowedSpecialChars]="SPECIAL_CHARS.SPACE"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin; let i = index"
-          class="left-data-column"
-          headers="location-name-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="location-name-headers"
+          class="left-data-column"
         >
           {{ admin.locationName }}
         </td>
       </ng-container>
 
-      <!-- Port Code -->
-      <ng-container matColumnDef="portCode">
-        <th
-          *matHeaderCellDef
-          class="portCode-headers"
-          id="header"
-          mat-header-cell
-        >
-          <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.PORT_CODE,
-              control: portCodeData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 5,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
-            (emitSearch)="search()"
-          />
-        </th>
-
-        <td
-          *matCellDef="let admin; let i = index"
-          headers="portCode-headers"
-          mat-cell
-        >
-          {{ admin.portCode }}
-        </td>
-      </ng-container>
-
       <!-- PKG SLIC -->
       <ng-container matColumnDef="pkgSlic">
-        <th *matHeaderCellDef id="header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-search-component
-            [autoCapitalizeCharacters]="true"
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.PACKAGE_SLIC,
-              control: packageSlicData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 5,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
+            [columnName]="COLUMNTEXT.PACKAGE_SLIC"
+            [control]="packageSlicData.formControl"
+            [maxLength]="5"
+            [allowedSpecialChars]="SPECIAL_CHARS.ALPHABET_NUMBER"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin; let i = index"
-          class="left-data-column"
-          headers="pkg-slic-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="pkg-slic-headers"
+          class="left-data-column"
         >
           {{ admin.pkgSlic }}
         </td>
       </ng-container>
 
-      <!-- Country -->
-      <ng-container matColumnDef="country">
-        <th *matHeaderCellDef id="small-header" mat-header-cell>
+      <!-- HUB SLIC -->
+      <ng-container matColumnDef="hubSlic">
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-search-component
-            [autoCapitalizeCharacters]="true"
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.COUNTRY,
-              control: countryData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 2,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_ONLY,
-            }"
+            [columnName]="COLUMNTEXT.HUB_SLIC"
+            [control]="hubSlicData.formControl"
+            [maxLength]="5"
+            [allowedSpecialChars]="SPECIAL_CHARS.ALPHABET_NUMBER"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin; let i = index"
-          class="left-data-column"
-          headers="country-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="hub-slic-headers"
+          class="left-data-column"
+        >
+          {{ admin.hubSlic }}
+        </td>
+      </ng-container>
+
+      <!-- Mnemonic -->
+      <ng-container matColumnDef="mnemonic">
+        <th mat-header-cell *matHeaderCellDef id="header">
+          <app-table-search-component
+            [columnName]="COLUMNTEXT.MNEMONIC"
+            [control]="mnemonicData.formControl"
+            [maxLength]="5"
+            [allowedSpecialChars]="SPECIAL_CHARS.ALPHABET_NUMBER"
+            (emitSearch)="search()"
+          ></app-table-search-component>
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="mnemonic-headers"
+          class="left-data-column"
+        >
+          {{ admin.mnemonic }}
+        </td>
+      </ng-container>
+
+      <!--Group Code-->
+      <ng-container matColumnDef="locationGroups">
+        <th mat-header-cell *matHeaderCellDef class="location-group-headers">
+          <app-table-search-component
+            [columnName]="COLUMNTEXT.LOCATION_GROUPS_CODE"
+            [control]="locationGroupsData.formControl"
+            [maxLength]="5"
+            [textInputWidth]="100"
+            [searchIconOffset]="17"
+            (emitSearch)="search()"
+          ></app-table-search-component>
+        </th>
+
+        <td
+          class="groups"
+          mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="group-code-headers"
+        >
+          {{ admin.locationGroups.toString() }}
+        </td>
+      </ng-container>
+
+      <!-- Country -->
+      <ng-container matColumnDef="country">
+        <th mat-header-cell *matHeaderCellDef id="header">
+          <app-table-search-component
+            [columnName]="COLUMNTEXT.COUNTRY"
+            [control]="countryData.formControl"
+            [maxLength]="2"
+            [allowedSpecialChars]="SPECIAL_CHARS.ALPHABET_ONLY"
+            (emitSearch)="search()"
+          ></app-table-search-component>
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="country-headers"
+          class="left-data-column"
         >
           {{ admin.country }}
         </td>
@@ -169,25 +182,21 @@
 
       <!-- Region -->
       <ng-container matColumnDef="region">
-        <th *matHeaderCellDef id="small-header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.REGION,
-              control: regionData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 2,
-              allowedSpecialChars: SPECIAL_CHARS.NUMBER_ONLY,
-            }"
+            [columnName]="COLUMNTEXT.REGION"
+            [control]="regionData.formControl"
+            [maxLength]="2"
+            [allowedSpecialChars]="SPECIAL_CHARS.NUMBER_ONLY"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin; let i = index"
-          class="right-data-column"
-          headers="region-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="region-headers"
+          class="left-data-column"
         >
           {{ admin.region }}
         </td>
@@ -195,186 +204,237 @@
 
       <!-- District -->
       <ng-container matColumnDef="district">
-        <th *matHeaderCellDef id="small-header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.DISTRICT,
-              control: districtData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 2,
-              allowedSpecialChars: SPECIAL_CHARS.NUMBER_ONLY,
-            }"
+            [columnName]="COLUMNTEXT.DISTRICT"
+            [control]="districtData.formControl"
+            [maxLength]="2"
+            [allowedSpecialChars]="SPECIAL_CHARS.NUMBER_ONLY"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin; let i = index"
-          class="right-data-column"
-          headers="district-headers"
           mat-cell
+          *matCellDef="let admin; let i = index"
+          headers="district-headers"
+          class="left-data-column"
         >
           {{ admin.district }}
         </td>
       </ng-container>
 
-      <!--Time Zone-->
-      <ng-container matColumnDef="timeZone">
-        <th *matHeaderCellDef class="timezone-headers" mat-header-cell>
+      <!-- Setup -->
+      <ng-container matColumnDef="locationSetup">
+        <th mat-header-cell *matHeaderCellDef class="setup-headers">
           <app-table-header-dropdown
-            [popoverStyle]="{ maxWidth: 225, offsetX: -175 }"
-            [requiredInputs]="{
-              columnText: COLUMNTEXT.TIME_ZONE,
-              searchResults: timeZoneDropDown,
-              resetData: resetSelectDropdowns,
-              textInputWidth: 220,
-            }"
-            (checkboxesUpdated)="
-              onStatusChangeForDropdowns($event, timeZoneData)
-            "
+            [columnText]="COLUMNTEXT.SETUP"
+            [itemId]="setupData.itemId"
+            [searchResults]="setup"
+            [resetData]="resetSelectDropdowns"
+            [showDropdown]="dropdownOpen[0]"
             (dropdownChange)="
               dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
             "
-          />
+            (checkboxesUpdated)="onStatusChangeForDropdowns($event, setupData)"
+          >
+          </app-table-header-dropdown>
         </th>
         <td
+          mat-cell
           *matCellDef="let location"
-          class="timezone-column-data"
-          headers="timezone-headers"
-          mat-cell
+          headers="setup-headers"
+          class="left-data-column"
         >
-          {{ location.timeZone }}
-        </td>
-      </ng-container>
-
-      <!--Group Code-->
-      <ng-container matColumnDef="locationGroups">
-        <th *matHeaderCellDef class="location-group-headers" mat-header-cell>
-          <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LOCATION_GROUPS_CODE,
-              control: locationGroupsData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 5,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
-            (emitSearch)="search()"
-          />
-        </th>
-
-        <td
-          *matCellDef="let admin; let i = index"
-          class="groups"
-          headers="group-code-headers"
-          mat-cell
-        >
-          {{ admin.locationGroups.toString() }}
+          {{ location.locationSetup }}
         </td>
       </ng-container>
 
       <!-- Messaging -->
       <ng-container matColumnDef="messaging">
-        <th *matHeaderCellDef id="header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-dropdown-status
+            [header]="COLUMNTEXT.MESSAGING"
+            [data]="messagingData"
+            [resetData]="resetSelectDropdowns"
             [dropdownWidth]="72"
-            [requiredInputs]="{
-              header: COLUMNTEXT.MESSAGING,
-              data: messagingData,
-              resetData: resetSelectDropdowns,
-              showDropdown: dropdownOpen[1] ?? false,
-            }"
+            [showDropdown]="dropdownOpen[1]"
             (dropdownChange)="
               dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
             "
             (emitStatusChange)="
               onStatusChangeForDropdowns($event, messagingData)
             "
-          />
+          >
+          </app-table-dropdown-status>
         </th>
         <td
+          mat-cell
           *matCellDef="let location; let i = index"
           headers="messaging-headers"
-          mat-cell
         >
           @if (location.messaging === true) {
-            <img alt="true" src="assets/check-circle.svg" />
+            <img [src]="IMAGES.ACTIVE" alt="true" />
           } @else {
-            <img alt="false" src="assets/cancel.svg" />
+            <img alt="false" [src]="IMAGES.CANCEL" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- GIO -->
+      <ng-container matColumnDef="gioEnabled">
+        <th mat-header-cell *matHeaderCellDef id="header">
+          <app-table-dropdown-status
+            [header]="COLUMNTEXT.GIO"
+            [data]="gioData"
+            [resetData]="resetSelectDropdowns"
+            [dropdownWidth]="72"
+            [showDropdown]="dropdownOpen[2]"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, gioData)"
+          >
+          </app-table-dropdown-status>
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let location; let i = index"
+          headers="gio-headers"
+        >
+          @if (location.gioEnabled === true) {
+            <img [src]="IMAGES.ACTIVE" alt="true" />
+          } @else {
+            <img alt="false" [src]="IMAGES.CANCEL" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- BYOD -->
+      <ng-container matColumnDef="byod">
+        <th mat-header-cell *matHeaderCellDef id="header">
+          <app-table-dropdown-status
+            [header]="COLUMNTEXT.BYOD"
+            [data]="byodData"
+            [resetData]="resetSelectDropdowns"
+            [dropdownWidth]="72"
+            [showDropdown]="dropdownOpen[3]"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 3)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, byodData)"
+          >
+          </app-table-dropdown-status>
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let location; let i = index"
+          headers="byod-headers"
+        >
+          @if (location.byod === true) {
+            <img [src]="IMAGES.ACTIVE" alt="true" />
+          } @else {
+            <img alt="false" [src]="IMAGES.CANCEL" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- IDO -->
+      <ng-container matColumnDef="ido">
+        <th mat-header-cell *matHeaderCellDef id="header">
+          <app-table-dropdown-status
+            [header]="COLUMNTEXT.IDO"
+            [data]="idoData"
+            [resetData]="resetSelectDropdowns"
+            [dropdownWidth]="72"
+            [showDropdown]="dropdownOpen[4]"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 4)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, idoData)"
+          >
+          </app-table-dropdown-status>
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let location; let i = index"
+          headers="ido-headers"
+        >
+          @if (location.ido === true) {
+            <img [src]="IMAGES.ACTIVE" alt="true" />
+          } @else {
+            <img alt="false" [src]="IMAGES.CANCEL" />
           }
         </td>
       </ng-container>
 
       <!-- API key -->
       <ng-container matColumnDef="apiKey">
-        <th *matHeaderCellDef id="header" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="header">
           <app-table-dropdown-status
+            [header]="COLUMNTEXT.API_KEY"
+            [data]="apiKeyData"
+            [resetData]="resetSelectDropdowns"
             [dropdownWidth]="72"
-            [requiredInputs]="{
-              header: COLUMNTEXT.API_KEY,
-              data: apiKeyData,
-              resetData: resetSelectDropdowns,
-              showDropdown: dropdownOpen[2] ?? false,
-            }"
+            [showDropdown]="dropdownOpen[5]"
             (dropdownChange)="
-              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 5)
             "
             (emitStatusChange)="onStatusChangeForDropdowns($event, apiKeyData)"
-          />
+          >
+          </app-table-dropdown-status>
         </th>
         <td
+          mat-cell
           *matCellDef="let location; let i = index"
           headers="api-key-headers"
-          mat-cell
         >
           @if (location.apiKey === true) {
-            <img alt="true" src="assets/check-circle.svg" />
-          } @else if (location.apiKey === false) {
-            <img alt="false" src="assets/cancel.svg" />
+            <img [src]="IMAGES.ACTIVE" alt="true" />
+          } @else {
+            <img alt="false" [src]="IMAGES.CANCEL" />
           }
         </td>
       </ng-container>
 
-      <!-- Actions -->
-      <ng-container matColumnDef="actions">
-        <th *matHeaderCellDef class="action-headers" mat-header-cell>
-          <ion-row class="th-text"> {{ CONSTS.ACTIONS }} </ion-row>
+      <!-- Action -->
+      <ng-container matColumnDef="action">
+        <th mat-header-cell *matHeaderCellDef class="action-headers">
+          <ion-row class="th-text"> {{ COLUMNTEXT.ACTION }} </ion-row>
           <ion-row class="search-wrapper">
             <div class="search-header-labels"></div>
           </ion-row>
         </th>
         <td
+          mat-cell
           *matCellDef="let admin; let i = index"
           headers="action-headers"
-          mat-cell
         >
+          <!-- delete operation is still a WIP for back-end and will be disabled until work is completed -->
+          <!-- will be set by role from this context -->
           <app-table-action-cell
-            [requiredInputs]="{
-              data: admin,
-              hasEditButton: true,
-              editButtonDisabled: !canEditDeleteLocation,
-              hasDeleteButton: false,
-              deleteButtonDisabled: true,
-            }"
-            (emitEditButton)="editLocation(admin, i)"
-          />
+            [data]="admin"
+            [hasDeleteButton]="true"
+            [hasEditButton]="true"
+            [editButtonDisabled]="!canEditDeleteLocation"
+            [deleteButtonDisabled]="true"
+            (emitEditButton)="editLocation(admin)"
+            (emitDeleteButton)="removeLocationDialog(admin, i)"
+          ></app-table-action-cell>
         </td>
       </ng-container>
-      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
       <tr
-        *matRowDef="let row; columns: displayedColumns; let i = index"
         mat-row
+        *matRowDef="let row; columns: displayedColumns; let i = index"
       ></tr>
-      <tr *matNoDataRow class="mat-row no-data-row">
-        <td
-          [attr.colspan]="displayedColumns.length"
-          class="mat-cell no-border message"
-        >
-          <app-no-results-found />
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell no-border" [attr.colspan]="displayedColumns.length">
+          <app-no-results-found></app-no-results-found>
         </td>
       </tr>
     </table>
   </div>
-  <app-table-pagination [datasource]="dataSource" />
-</div>
+  <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+</body>

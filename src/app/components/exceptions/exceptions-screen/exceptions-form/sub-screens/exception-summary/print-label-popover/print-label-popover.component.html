@@ -1,0 +1,7 @@
+<ion-list lines="none" class="action-list">
+  @for (item of availableOptions; track item) {
+    <ion-item class="action-item" (click)="printLabel(item)">
+      <ion-label class="item-label">{{ item.label }} </ion-label>
+    </ion-item>
+  }
+</ion-list>

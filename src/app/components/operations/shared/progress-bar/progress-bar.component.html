@@ -1,0 +1,11 @@
+<div class="progress-bar">
+  <div
+    class="progress-status"
+    [style.width]="progress + '%'"
+    [ngClass]="{
+      'in-progress': status === uploadStatus.IN_PROGRESS,
+      completed: status === uploadStatus.SUCCESS,
+      fail: status === uploadStatus.FAILED,
+    }"
+  ></div>
+</div>

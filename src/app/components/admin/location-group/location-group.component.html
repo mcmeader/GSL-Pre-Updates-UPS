@@ -1,52 +1,43 @@
-<div class="location-group-page">
+<body class="location-group-page">
   <!-- Table header -->
   <app-table-header
-    [addItemInput]="{ hasIcon: false, disabled: true }"
-    [clearFilterInput]="{ hasIcon: false, disabled: true }"
-    [hasExcel]="false"
-    [headerInput]="{
-      hasHeader: true,
-      headerText: CONSTANTS.WELCOME_TEXT,
-    }"
-    [radioInput]="{ hasRadioButton: false }"
-  />
+    [headerText]="CONSTANTS.WELCOME_TEXT"
+    [hasNoButtons]="true"
+  ></app-table-header>
   <div class="location-table">
     <div class="left-container">
       <!-- Table Header-->
       <app-table-header
-        [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
-        [paddingInput]="{ hasCollapsedPadding: false }"
-        (addItemEvent)="addGroup()"
-        (clearFilterEvent)="clearAllFilters()"
+        [hasHeader]="false"
+        [filterDisabled]="!isFilterEnabled"
+        [hasCollapsedPadding]="false"
         (exportExcelEvent)="exportExcel()"
-      />
+        (clearFilterEvent)="clearAllFilters()"
+        (addItemEvent)="addGroup()"
+      ></app-table-header>
 
       <!-- Table -->
-      <div #webview class="left-table-container">
-        <table matSort class="left-table" mat-table [dataSource]="dataSource">
+      <div class="left-table-container" #webview>
+        <table mat-table matSort class="left-table" [dataSource]="dataSource">
           <caption>
             Location Group
           </caption>
           <!-- Group -->
           <ng-container matColumnDef="code">
-            <th *matHeaderCellDef class="group-header" mat-header-cell>
+            <th mat-header-cell *matHeaderCellDef class="group-header">
               <app-table-search-component
-                [requiredInputs]="{
-                  columnName: COLUMNTEXT.GROUP,
-                  control: groupData.formControl,
-                  rightAlign: false,
-                  placeholder: CONSTANTS.SEARCH_GROUP_PLACEHOLDER,
-                  max: 30,
-                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
-                }"
+                [columnName]="COLUMNTEXT.GROUP"
+                [control]="groupData.formControl"
+                [maxLength]="30"
+                [placeholder]="CONSTANTS.SEARCH_GROUP_PLACEHOLDER"
                 (emitSearch)="search()"
-              />
+              ></app-table-search-component>
             </th>
             <td
-              *matCellDef="let location; let i = index"
-              class="left-data-column"
-              headers="group-headers"
               mat-cell
+              *matCellDef="let location; let i = index"
+              headers="group-headers"
+              class="left-data-column"
             >
               <div class="text-container">{{ location?.code }}</div>
             </td>
@@ -54,25 +45,21 @@
 
           <!-- Description -->
           <ng-container matColumnDef="name">
-            <th *matHeaderCellDef class="description-header" mat-header-cell>
+            <th mat-header-cell *matHeaderCellDef class="description-header">
               <app-table-search-component
-                [requiredInputs]="{
-                  columnName: COLUMNTEXT.DESCRIPTION_COL,
-                  control: descriptionData.formControl,
-                  rightAlign: false,
-                  placeholder: CONSTANTS.SEARCH_DESC_PLACEHOLDER,
-                  max: 20,
-                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
-                }"
+                [columnName]="COLUMNTEXT.DESCRIPTION_COL"
+                [control]="descriptionData.formControl"
+                [maxLength]="20"
+                [placeholder]="CONSTANTS.SEARCH_DESC_PLACEHOLDER"
                 (emitSearch)="search()"
-              />
+              ></app-table-search-component>
             </th>
 
             <td
-              *matCellDef="let location; let i = index"
-              class="left-data-column"
-              headers="description-headers"
               mat-cell
+              *matCellDef="let location; let i = index"
+              headers="description-headers"
+              class="left-data-column"
             >
               <div [title]="location.name">
                 {{ location?.name | slice: 0 : 30 }}
@@ -82,89 +69,89 @@
           </ng-container>
 
           <!-- Number of Sites. -->
-          <ng-container matColumnDef="siteCount">
-            <th *matHeaderCellDef class="no-of-site-header" mat-header-cell>
+          <ng-container matColumnDef="numberOfSites">
+            <th mat-header-cell *matHeaderCellDef class="no-of-site-header">
               <app-table-search-component
-                [requiredInputs]="{
-                  columnName: COLUMNTEXT.SITE_COUNT,
-                  control: noOfSiteData.formControl,
-                  rightAlign: true,
-                  placeholder: CONSTANTS.ENTER,
-                  max: 20,
-                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
-                }"
+                [columnName]="COLUMNTEXT.NUMBER_OF_SITES"
+                [control]="noOfSiteData.formControl"
+                [maxLength]="20"
+                [placeholder]="CONSTANTS.ENTER"
+                [rightAlign]="true"
                 (emitSearch)="search()"
-              />
+              ></app-table-search-component>
             </th>
 
             <td
-              *matCellDef="let location; let i = index"
-              class="align-right"
-              headers="noOfSites-headers"
               mat-cell
+              *matCellDef="let location; let i = index"
+              headers="noOfSites-headers"
+              class="align-right"
             >
-              {{ location?.siteCount }}
+              {{ location?.numberOfSites }}
             </td>
           </ng-container>
 
           <!-- Action -->
           <ng-container matColumnDef="action">
-            <th *matHeaderCellDef mat-header-cell>
+            <th mat-header-cell *matHeaderCellDef>
               <ion-row class="action-header">
                 {{ COLUMNTEXT.ACTION }}
               </ion-row>
-              <ion-row class="empty-block" />
+              <ion-row class="empty-block"></ion-row>
             </th>
             <td
-              *matCellDef="let location; let i = index"
-              class="action-data"
-              headers="action-headers"
               mat-cell
+              *matCellDef="let location; let i = index"
+              headers="action-headers"
+              class="action-data"
             >
               <ion-button
                 class="view-btn"
                 fill="clear"
-                onkeypress="getLinkedSite(location, i)"
                 (click)="getLinkedSite(location, i)"
+                onkeypress="getLinkedSite(location, i)"
               >
                 <span class="btn-text">{{ CONSTANTS.VIEW_SITE }}</span>
-                <ion-icon class="icon" src="assets/arrow-right.svg" />
+                <ion-icon
+                  class="icon"
+                  src="assets\right-arrows!.svg"
+                ></ion-icon>
               </ion-button>
             </td>
           </ng-container>
 
           <tr
-            *matHeaderRowDef="displayedColumns; sticky: true"
             mat-header-row
+            *matHeaderRowDef="displayedColumns; sticky: true"
           ></tr>
           <tr
-            *matRowDef="let row; columns: displayedColumns; let i = index"
             mat-row
-            [class]="{
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            [ngClass]="{
               'selected-row': i === selectedIndex,
             }"
           ></tr>
 
-          <tr *matNoDataRow class="mat-row no-data-row">
+          <tr class="mat-row no-data-row" *matNoDataRow>
             <td
-              [attr.colspan]="displayedColumns.length"
               class="mat-cell no-border"
+              [attr.colspan]="displayedColumns.length"
             >
-              <app-no-results-found />
+              <app-no-results-found></app-no-results-found>
             </td>
           </tr>
         </table>
       </div>
-      <app-table-pagination [datasource]="dataSource" />
+      <app-table-pagination [datasource]="dataSource"></app-table-pagination>
     </div>
     <div class="right-container">
-      @if (selectedGroup()) {
+      @if (selectedGroup) {
         <app-linked-sites
-          [group]="selectedGroup()"
+          [group]="selectedGroup"
           [isDeleteDisabled]="isDeleteDisabled"
           (linkSiteChanges)="getLocationGroup()"
-        />
+        ></app-linked-sites>
       }
     </div>
   </div>
-</div>
+</body>

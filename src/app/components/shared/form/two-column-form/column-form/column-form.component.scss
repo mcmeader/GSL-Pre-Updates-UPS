@@ -1,0 +1,114 @@
+.access-point-container {
+  width: 100%;
+  margin-right: 20px;
+
+  .header-text {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 21px;
+    color: #212121;
+    height: fit-content;
+    margin-left: 1rem;
+  }
+
+  .card-container {
+    box-shadow: none;
+    background: transparent;
+    border: 1px solid #cccccc;
+    .header {
+      .search-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: left;
+        padding: 16px 20px;
+
+        .input-container {
+          text-align: left;
+          --border-color: #cccccc;
+          --placeholder-color: #aeaeae;
+          --placeholder-font-weight: 300;
+          --placeholder-opacity: 1;
+          font-size: 16px;
+          color: #212121;
+          font-weight: 400;
+        }
+
+        .input-container:focus-within {
+          --border-color: #2196f3;
+        }
+
+        .clear-search-text-icons {
+          display: flex;
+          justify-content: flex-end;
+
+          .active-click {
+            cursor: pointer;
+            position: absolute;
+            z-index: 2;
+            min-width: 18px;
+            min-height: 18px;
+            bottom: 8px;
+            right: 4px;
+          }
+
+          :not(.active-click) {
+            cursor: default;
+            position: absolute;
+            z-index: 2;
+            min-width: 18px;
+            min-height: 18px;
+            bottom: 16px;
+            right: 10px;
+          }
+        }
+      }
+    }
+
+    .card-content {
+      overflow-y: auto;
+      min-height: 250px;
+      border-top: 1px solid #cccccc;
+      height: 389px;
+      ion-list {
+        background: transparent;
+      }
+      .item {
+        --background: transparent;
+
+        .checkbox {
+          --checkbox-background-checked: #2196f3;
+          --border-color-checked: #2196f3;
+        }
+      }
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px #cccccc solid;
+      margin-top: 5px;
+
+      .button {
+        display: flex;
+        align-items: center;
+        align-self: flex-end;
+        text-transform: none;
+        margin: 0.5rem 1.25rem;
+        font-size: 16px;
+        line-height: 36px;
+        text-align: center;
+        --background: #2196f3;
+
+        &.disabled {
+          --background: #aeaeae;
+        }
+      }
+    }
+  }
+}
+
+//Modify base ionic components
+.input-fill-outline.sc-ion-input-md-h {
+  min-height: 40px;
+}

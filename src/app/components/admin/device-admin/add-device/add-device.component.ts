@@ -1,47 +1,20 @@
-import {
-  CUSTOM_ELEMENTS_SCHEMA,
-  Component,
-  OnInit,
-  inject,
-} from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatSortModule } from '@angular/material/sort';
-import { MatTableModule } from '@angular/material/table';
-import { SpecialCharacters } from '@enums/special-characters.enum';
-import { IonButton, IonCol, IonRow } from '@ionic/angular/standalone';
-import { AddDeviceAdmin, DeviceAdmin } from '@models/admin/device-admin.model';
-import { FormSelectComponent } from '@shared/form/form-select/form-select.component';
-import { DropdownPosition } from '@shared/form/form-select/form-select.constants';
-import { FormTextFieldComponent } from '@shared/form/form-text-field/form-text-field.component';
-import { ModalFrameComponent } from '@shared/modal/modal-frame/modal-frame.component';
-import { BUTTON_TYPES } from '@shared/modal/modal-frame/modal-frame.constants';
-import { VALIDATION_MESSAGE } from '@shared/shared-constants';
-import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
-import { CommonUtils } from '@utils/common/common.utils';
+import { distinctUntilChanged } from 'rxjs';
+import { DropdownPosition } from 'src/app/components/shared/form/components/form-select/form-select.constants';
+import { BUTTON_TYPES } from 'src/app/components/shared/modal/components/modal-frame/modal-frame.constants';
+import { VALIDATION_MESSAGE } from 'src/app/components/shared/shared-constants';
+import { SpecialCharacters } from 'src/app/core/enums';
+import { AddDeviceAdmin, DeviceAdmin } from 'src/app/core/models/admin';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { CONSTS, DEVICE_IDS, ENABLED_OPTIONS } from './add-device.constants';
 
 @Component({
   selector: 'app-add-device',
   templateUrl: './add-device.component.html',
   styleUrls: ['./add-device.component.scss'],
-  imports: [
-    ModalFrameComponent,
-    MatTableModule,
-    MatSortModule,
-    ReactiveFormsModule,
-    IonButton,
-    IonCol,
-    IonRow,
-    FormSelectComponent,
-    FormTextFieldComponent,
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  standalone: false,
 })
 export class AddDeviceComponent implements OnInit {
   deviceForm!: FormGroup;
@@ -49,7 +22,6 @@ export class AddDeviceComponent implements OnInit {
 
   inputData = inject<AddDeviceAdmin>(MAT_DIALOG_DATA);
   commonUtils = inject(CommonUtils);
-  private readonly commonPopupUtils = inject(CommonPopupUtils);
   private dialogRef = inject(MatDialogRef<AddDeviceComponent>);
   private fb = inject(FormBuilder);
 
@@ -62,6 +34,7 @@ export class AddDeviceComponent implements OnInit {
 
   ngOnInit() {
     this.initiateForm(this.inputData?.editData);
+    this.subscribeToFields();
   }
 
   initiateForm(returnData?: DeviceAdmin): void {
@@ -82,10 +55,13 @@ export class AddDeviceComponent implements OnInit {
       this.initialForm.getRawValue() as DeviceAdmin,
     );
     this.deviceForm.updateValueAndValidity();
+
+    // Re-subscribe to employeeId after resetting
+    this.subscribeToFields();
   }
 
   clickExit() {
-    this.commonPopupUtils.openExitModal(this.deviceForm.dirty);
+    this.commonUtils.openExitModal(this.deviceForm.dirty);
   }
 
   trim(id: string) {
@@ -93,31 +69,68 @@ export class AddDeviceComponent implements OnInit {
     control?.setValue(control.value.trim());
   }
 
+  subscribeToFields() {
+    const employeeIdControl = this.deviceForm.get(DEVICE_IDS.EMPLOYEE_ID);
+    const driverIdControl = this.deviceForm.get(DEVICE_IDS.DRIVER_ID);
+
+    employeeIdControl?.valueChanges
+      .pipe(distinctUntilChanged((prev, curr) => prev?.trim() === curr?.trim()))
+      .subscribe((currentValue: string) => {
+        const trimmed = currentValue?.trim();
+
+        if (!trimmed) {
+          // Only clear Driver ID if the user hasn't typed anything into it
+          if (!driverIdControl?.value?.trim()) {
+            driverIdControl?.reset('', { emitEvent: false });
+            driverIdControl?.updateValueAndValidity({ emitEvent: false });
+          }
+          return;
+        }
+
+        // Only auto-fill if Driver ID is currently empty
+        const last10 = trimmed.slice(-10);
+        if (driverIdControl?.value !== last10) {
+          driverIdControl?.setValue(last10, { emitEvent: false });
+          driverIdControl?.updateValueAndValidity({ emitEvent: false });
+        }
+      });
+  }
+
   private getInitialForm(returnData?: DeviceAdmin) {
     return this.fb.group({
-      [DEVICE_IDS.EMPLOYEE_ID]: [returnData?.employeeId?.toUpperCase() ?? ''],
+      [DEVICE_IDS.EMPLOYEE_ID]: [
+        returnData?.employeeId?.toUpperCase() ?? '',
+        Validators.compose([Validators.required]),
+      ],
+      [DEVICE_IDS.DRIVER_ID]: [
+        returnData?.driverId?.toUpperCase() ?? '',
+        Validators.compose([Validators.required]),
+      ],
       [DEVICE_IDS.EMAIL]: [
         returnData?.email?.toUpperCase() ?? '',
-        [Validators.required],
+        Validators.compose([Validators.required, Validators.email]),
       ],
       [DEVICE_IDS.LAST_NAME]: [
         returnData?.lastName?.toUpperCase() ?? '',
-        [Validators.required],
+        Validators.compose([Validators.required]),
       ],
       [DEVICE_IDS.FIRST_NAME]: [
         returnData?.firstName?.toUpperCase() ?? '',
-        [Validators.required],
+        Validators.compose([Validators.required]),
       ],
       [DEVICE_IDS.LOCATION]: [this.inputData.currLocation],
       [DEVICE_IDS.ENABLED]: [
         returnData?.enabled ?? true,
-        [Validators.required],
+        Validators.compose([Validators.required]),
       ],
       //Non-editable
       [DEVICE_IDS.ID]: [returnData?.id],
       [DEVICE_IDS.LAST_LOGGED_IN]: [returnData?.lastLoggedIn],
       [DEVICE_IDS.INSERT_TIME]: [returnData?.insertTime],
       [DEVICE_IDS.ADDED_BY]: [returnData?.addedBy?.toUpperCase()],
+      [DEVICE_IDS.OS]: [returnData?.os],
+      [DEVICE_IDS.BUILD_VERSION]: [returnData?.buildVersion],
+      [DEVICE_IDS.MODEL]: [returnData?.model],
     });
   }
 }

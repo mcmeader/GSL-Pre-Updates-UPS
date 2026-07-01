@@ -1,14 +1,14 @@
 .th-text {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   background-color: #e4e4e4;
   border: 1px solid #9b9b9b;
   border-left: none;
   white-space: nowrap;
   font-size: 12px;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-  height: 1.875rem;
+  height: 30px;
   font-weight: 500;
   min-width: 100px;
   padding-left: 1rem;
@@ -43,7 +43,7 @@
     position: relative;
 
     .custom-filter-container {
-      height: 2.5rem;
+      height: 40px;
       border: 1px solid #cccccc;
       border-radius: 3px;
       display: flex;

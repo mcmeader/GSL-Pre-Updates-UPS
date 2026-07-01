@@ -1,22 +1,18 @@
-import type {
+import {
   HttpEvent,
   HttpHandler,
   HttpInterceptor,
   HttpRequest,
 } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import type { AuthenticationResult } from '@azure/msal-browser';
-import { LoadingTrackerService } from '@services/tracker/loading-tracker.service';
-import type { Observable } from 'rxjs';
-import { finalize, switchMap } from 'rxjs';
-import { SKIP_LOADING } from 'src/app/app.config';
-import { environment } from 'src/app/environments/environment';
-import { AuthenticationService } from './authentication.service';
+import { inject, Injectable } from '@angular/core';
+import { AuthenticationResult } from '@azure/msal-browser';
+import { Observable, switchMap } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { AuthenticationService } from './authentication/authentication.service';
 
 @Injectable()
 export class OutgoingInterceptor implements HttpInterceptor {
   private authService = inject(AuthenticationService);
-  private trackerService = inject(LoadingTrackerService);
 
   intercept(
     request: HttpRequest<unknown>,
@@ -31,18 +27,7 @@ export class OutgoingInterceptor implements HttpInterceptor {
             `Bearer ${result.accessToken}`,
           );
           const requestClone = request.clone({ headers });
-
-          if (request.headers.has('X-Skip-Loading')) {
-            return next.handle(requestClone);
-          }
-
-          if (!request.context.get(SKIP_LOADING)) {
-            this.trackerService.inc();
-          }
-
-          return next
-            .handle(requestClone)
-            .pipe(finalize(() => this.trackerService.dec()));
+          return next.handle(requestClone);
         }),
       );
   }

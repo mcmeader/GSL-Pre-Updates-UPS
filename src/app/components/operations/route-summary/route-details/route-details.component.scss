@@ -1,0 +1,57 @@
+.route-details-container {
+  padding: 1.8rem;
+  min-height: 46.875rem !important;
+  margin-top: -0.625rem !important;
+  overflow: auto;
+
+  ::ng-deep {
+    .table-header {
+      display: none;
+    }
+  }
+  & .main-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    & .left-header {
+      display: flex;
+      flex-direction: column;
+      line-height: 38px;
+
+      & .back-navigation {
+        display: flex;
+        align-items: stretch;
+        align-items: baseline;
+        color: #2196f3;
+        cursor: pointer;
+
+        &:hover {
+          text-decoration: none;
+        }
+
+        & img {
+          margin-right: 10px;
+          margin-top: 7px;
+          width: 6px;
+        }
+
+        & .route-header {
+          font-size: 18px;
+          line-height: 38px;
+          margin: 0 0 15px 0;
+        }
+      }
+
+      & .operation-header {
+        font-size: 32px;
+        font-weight: 500;
+      }
+
+      & .route-details-header {
+        font-size: 32px;
+        font-weight: 500;
+      }
+    }
+  }
+}

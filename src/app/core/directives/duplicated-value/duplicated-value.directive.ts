@@ -1,14 +1,15 @@
-import { Directive, input } from '@angular/core';
-import type {
+import { Directive, Input } from '@angular/core';
+import {
   AbstractControl,
+  NG_VALIDATORS,
   ValidationErrors,
   Validator,
   ValidatorFn,
 } from '@angular/forms';
-import { NG_VALIDATORS } from '@angular/forms';
 
 @Directive({
   selector: '[appDuplicatedValueValidator]',
+  standalone: false,
   providers: [
     {
       provide: NG_VALIDATORS,
@@ -18,14 +19,11 @@ import { NG_VALIDATORS } from '@angular/forms';
   ],
 })
 export class DuplicatedValueValidatorDirective implements Validator {
-  readonly receivedData = input<string[]>([], {
-    alias: 'appDuplicatedValueValidator',
-  });
+  @Input('appDuplicatedValueValidator') receivedData: string[] = [];
 
   validate(control: AbstractControl): ValidationErrors | null {
-    const receivedData = this.receivedData();
-    return receivedData
-      ? this.duplicatedValueValidator(receivedData)(control)
+    return this.receivedData
+      ? this.duplicatedValueValidator(this.receivedData)(control)
       : null;
   }
 

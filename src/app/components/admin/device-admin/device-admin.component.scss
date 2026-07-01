@@ -1,4 +1,4 @@
-.device-admin-table {
+.device-admin {
   max-width: -webkit-fill-available;
   max-width: -moz-available;
 
@@ -90,7 +90,7 @@
         justify-content: center;
         align-items: flex-start;
         padding-left: 1rem;
-        height: 2.5rem !important;
+        height: 40px !important;
       }
     }
   }
@@ -108,7 +108,7 @@
   ::ng-deep {
     .ng-select-container {
       border-radius: 2px;
-      height: 2.5rem;
+      height: 40px;
       .ng-arrow {
         border-color: #282829 transparent transparent;
       }

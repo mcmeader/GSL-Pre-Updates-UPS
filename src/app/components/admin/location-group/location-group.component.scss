@@ -1,5 +1,6 @@
 .location-group-page {
   background-color: white;
+  padding-bottom: 4rem;
 
   .location-table {
     display: flex;
@@ -44,7 +45,7 @@
       .left-table-container {
         margin-right: 26px;
         overflow: auto;
-        max-height: 57vh;
+        height: 61vh;
         border: 1px solid #cccccc;
         border-top: none;
 

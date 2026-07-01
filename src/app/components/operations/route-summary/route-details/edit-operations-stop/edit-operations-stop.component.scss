@@ -1,0 +1,307 @@
+app-modal-frame {
+  & .popup-content {
+    height: 718px;
+
+    & .popup-header {
+      display: flex;
+      justify-content: space-evenly;
+      margin-top: 25px;
+
+      & .header-containers {
+        height: 192px;
+        border: 1px solid #cccccc;
+        background-color: #fafafb;
+      }
+
+      & .left-header {
+        width: 35rem;
+        padding: 20px;
+      }
+
+      & .right-header {
+        width: 40rem;
+        padding: 20px;
+
+        /* Row: Density / Complete Time / Clarify / Info Notice */
+        & .second-row {
+          margin-top: -15px;
+
+          /* Uniform Ionic grid gutter for this row */
+          --ion-grid-column-padding: 8px;
+
+          /* Input styling inside this row */
+          & ion-input {
+            width: 100px;
+            border: 1px solid #cccccc;
+            border-radius: 3px;
+            background-color: #fafafa;
+            height: 40px;
+            min-height: 40px !important;
+
+            ::ng-deep {
+              input {
+                height: 40px;
+
+                &:focus {
+                  border: 1px solid #2196f3 !important;
+                }
+              }
+            }
+          }
+        }
+
+        /* Enforce even gutters on that row and remove stray margins */
+        & .even-gutter > ion-col {
+          padding-left: 8px !important;
+          padding-right: 8px !important;
+          margin: 0 !important;
+        }
+
+        /* Kill left/right margins on common inner wrappers to avoid "double gutters" */
+        & .even-gutter ion-col .asterick-col,
+        & .even-gutter ion-col app-form-text-field,
+        & .even-gutter ion-col app-form-text-field ::ng-deep .mat-form-field {
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+          width: 100%;
+        }
+      }
+    }
+
+    .asterick-col {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    & .clarify-asterick {
+      position: static;
+      left: 50px;
+      font-size: 10px;
+      color: red;
+    }
+
+    /* Time picker: keep visual spacing in line with grid gutter */
+    app-form-time-picker {
+      ::ng-deep {
+        input {
+          width: 95px;
+        }
+
+        .ngx-material-timepicker-toggle {
+          margin-left: 8px; /* was 20px; align with 8px grid gutter */
+        }
+      }
+    }
+
+    .scan-code {
+      margin-top: 8px;
+    }
+
+    .scan-codes-select {
+      width: 90% !important;
+    }
+
+    app-form-date-picker {
+      ::ng-deep {
+        mat-form-field {
+          width: 162px;
+        }
+      }
+    }
+
+    & .no-package-pickup-status {
+      margin-bottom: 5px;
+    }
+
+    & .main-section {
+      background-color: #fafafb;
+      height: 438px;
+      width: 1220px;
+      border: 1px solid #cccccc;
+      margin: 27px 32px 0 32px;
+      overflow: hidden;
+
+      & > div:first-of-type {
+        margin: 25px;
+      }
+
+      & .table-subheader {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+
+        & ion-button {
+          --background: #2196f3;
+          --color: #fafafa;
+          --border-radius: 5px;
+          font-size: 16px;
+        }
+      }
+
+      & .table .table-header {
+        background-color: #e4e4e4;
+        height: fit-content;
+      }
+
+      ion-input[type="number"] {
+        display: flex;
+        align-items: baseline;
+
+        &::before {
+          content: "$";
+        }
+      }
+
+      ion-input {
+        border: 1px solid #cccccc;
+        padding-left: 15px;
+        height: 40px;
+        min-height: 40px !important;
+        --highlight-color: none !important;
+
+        &[type="text"] {
+          ::ng-deep {
+            input {
+              height: 40px;
+
+              &:focus {
+                border: 1px solid #2196f3 !important;
+              }
+            }
+          }
+        }
+      }
+
+      & .actions {
+        img {
+          cursor: pointer;
+        }
+      }
+    }
+  }
+
+  & .scan-code-select {
+    margin-top: 10px;
+  }
+
+  & .footer {
+    display: flex;
+    justify-content: flex-end;
+    margin: 10px 31px;
+
+    & button {
+      height: 35px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+
+      &.save-button {
+        width: 90px;
+
+        background-color: white;
+        margin-right: 10px;
+
+        &.dirty {
+          border: 1px solid #2196f3;
+          color: #2196f3;
+        }
+
+        &.clean {
+          border: 1px solid #aeaeae;
+          color: #aeaeae;
+        }
+      }
+    }
+
+    .complete-stop-button {
+      --background: #2196f3;
+      --color: #fafafa;
+      --border-radius: 5px;
+      height: 2.25rem;
+      margin-top: 0;
+
+      &.btn-disable {
+        --background: #aeaeae;
+      }
+    }
+  }
+}
+
+.add-warning {
+  color: #cc0000;
+  font-size: 14px;
+  width: 50vw;
+  padding-left: 5vw;
+}
+
+.required {
+  color: #cc0000;
+
+  &.small-size {
+    font-size: 12px;
+  }
+}
+
+.ion-input-text {
+  --background: white !important;
+  height: auto !important;
+}
+
+.pickup-input {
+  ::ng-deep {
+    ion-input {
+      --background: white !important;
+    }
+  }
+}
+
+::ng-deep {
+  .ng-option {
+    justify-content: flex-start !important;
+  }
+
+  & ng-select {
+    height: 42px;
+
+    .ng-select-container {
+      border-radius: 0 !important;
+      margin-top: 0 !important;
+      height: 42px !important;
+    }
+  }
+}
+
+.d-flex {
+  display: flex;
+}
+
+ion-input.amount-due-collected-field:focus-within {
+  border: 1px solid #2196f3 !important;
+}
+
+ion-input.amount-due-collected-field.has-error:not(:focus-within) {
+  border: 1px solid #cc0000 !important;
+}
+
+ion-input.amount-due-collected-field.has-error:focus-within {
+  border: 1px solid #cc0000 !important;
+}
+
+.error-text {
+  display: flex;
+  width: 15vw;
+  padding: 0;
+  color: #cc0000;
+  font-size: 14px;
+}
+
+.form-body {
+  overflow-y: auto;
+  height: 17rem;
+}
+
+.has-error {
+  border-color: #cc0000 !important;
+}

@@ -2,59 +2,74 @@
 //field if there is a null in the database, so any of these could
 //be absent from the response
 export interface OriginDetails {
-  shipperName?: string;
-  originAddress?: string;
-  postalCode?: string;
-  pickupDate?: string;
-  SDD?: string;
-  originSLIC?: string;
-  //Unused Fields in Package Inquiry
-  rdd?: string;
-  rsdd?: string;
+  trackingNo?: string | null;
+  altTracknum?: string | null;
+  infoNoticeNumber1?: string | null;
+  infoNoticeNumber2?: string | null;
+  infoNoticeNumber3?: string | null;
+  serviceTypeCode?: string | null;
+  serviceTypeMnemonic?: string | null;
+  uapPublicID: null;
+  insertTime?: string | null;
+  updateTime?: string | null;
+  messageTime?: string | null;
+  RDD?: string | null;
+  RSDD?: string | null;
+  shipperName?: string | null;
+  shipper_number?: string | null;
+  originAddress?: string | null;
+  postalCode?: string | null;
+  pickupDate?: string | null;
+  SDD?: string | null;
+  originSLIC?: string | null;
 }
 
 export interface DestinationDetails {
-  countryCode?: string;
-  destinationCenterSLIC?: string;
-  destinationHubSLIC?: string;
-  deliveryAddress?: string;
-  postalCode?: string;
-  consigneeEmail?: string;
-  consigneePhone?: string;
-  density?: string;
-  weight?: string;
-  weightUnit?: string;
-  address?: string;
-  consigneeName?: string;
-  dimensions?: string;
+  locationRole?: string | null;
+  countryCode?: string | null;
+  destinationCenterSLIC?: string | null;
+  destinationHubSLIC?: string | null;
+  deliveryAddress?: string | null;
+  postalCode?: string | null;
+  consigneeEmail?: string | null;
+  consigneePhone?: string | null;
+  density?: string | null;
+  weight?: string | null;
+  weightUnit?: string | null;
+  address?: string | null;
+  consigneeName?: string | null;
+  dimensions?: string | null;
 }
 
 export interface AccessorialsDetails {
-  packageVoid?: boolean;
-  myChoiceCustomer?: boolean;
-  signatureRequired?: boolean;
-  adultSignatureRequired?: boolean;
-  interceptActive?: boolean;
-  CODAmount?: string;
-  CODCurrency?: string;
-  ICODAmount?: string;
-  ICODCurrency?: string;
-  ADLEligible?: boolean;
-  CDIactive?: boolean;
-  PDIActive?: boolean;
+  accessorials?: string | null;
+  packageVoid?: string | null;
+  myChoiceCustomer?: string | null;
+  signatureRequired?: string | null;
+  adultSignatureRequired?: string | null;
+  interceptActive?: string | null;
+  CODAmount?: string | null;
+  CODCurrency?: string | null;
+  CODIndicator?: string | null;
+  ICODAmount?: string | null;
+  ICODCurrency?: string | null;
+  ICODIndicator?: string | null;
+  ADLEligible?: string | null;
+  CDIactive?: string | null;
+  PDIActive?: string | null;
 }
 
 export interface HazmatAccessorials {
-  HAZMAT?: string;
-  CAPackage?: string;
-  ADRPackageIndicator?: string;
-  ADRPoints?: string;
-  regQuantityCode?: string;
-  units0?: string;
-  units1?: string;
-  units2?: string;
-  units3?: string;
-  units4?: string;
+  HAZMAT?: string | null;
+  CAPackage?: string | null;
+  ADRPackageIndicator?: string | null;
+  ADRPoints?: string | null;
+  regQuantityCode?: string | null;
+  transCat0Units?: string | null;
+  transCat1Units?: string | null;
+  transCat2Units?: string | null;
+  transCat3Units?: string | null;
+  transCat4Units?: string | null;
 }
 
 export interface ManifestHistory {
@@ -167,13 +182,18 @@ export interface PackageForecast {
   ADLEligible: string;
 }
 
+export interface LatestTracknum {
+  slic?: string | null;
+  trackingNumber?: string | null;
+}
+
 export interface PackageInquiry {
   originDetails: OriginDetails[];
   destDetails: DestinationDetails[];
   accessorials: AccessorialsDetails[];
   hazmatAccessorials: HazmatAccessorials[];
-  trackingID?: string;
-  history?: object;
+  latestTracknum?: LatestTracknum[];
+  trackingID?: string | null;
   followUp?: object;
 }
 

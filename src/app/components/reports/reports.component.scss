@@ -1,9 +1,23 @@
 .container {
-  padding: 50px 185px 0px 61px;
+  padding: 50px 185px 50px 61px;
   display: flex;
   flex-direction: column;
+  overflow: scroll;
+  width: 97vw;
   background-color: #fafafb;
+
+  @media (max-width: 1199px) {
+    padding: 30px 30px 0 30px;
+    width: 100%;
+  }
+
+  @media (min-width: 431px) and (max-width: 932px) {
+    padding: 10px 10px 10px 10px;
+    width: 100%;
+    overflow-x: auto;
+  }
 }
+
 
 .header {
   font-family: Roboto, "Helvetica Neue", sans-serif;
@@ -15,95 +29,57 @@
   align-items: center;
   color: #212121;
   margin-bottom: 49px;
+
+  @media (max-width: 932px) {
+    display: none;
+}
+
+    .header-text {
+      display: block;
+  }
 }
 
 .button-group {
-  margin-right: 96px;
-}
 
-.button-group-2 {
-  background-color: red;
+  @media (max-width: 1199px) {
+    margin-right: 0;
+  }
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+
+  @media (max-width: 932px) {
+    padding-bottom: 50px;
+  }
+}
+
+.row-button-group {
+  @media (min-width: 431px) and (max-width: 932px) {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+
+    ion-col {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      margin-bottom: 16px;
+    }
+  }
+   
+}
+.row-button-group ion-col {
+  @media (min-width: 933px) {
+    display: flex;
   justify-content: flex-start;
-  width: 90vw;
-
-  .report-row-container {
-    &:nth-child(2) {
-      margin-top: 165px;
-    }
-  }
+   }
+  
 }
-
 .ido-group {
-  margin-top: 5.3rem;
-}
+  margin-top: -96px;
 
-.edi-col {
-  min-height: 400px;
-}
-
-::ng-deep {
-  app-form-date-picker {
-    .report-date-picker {
-      .date-picker-wrapper {
-        margin-bottom: 0;
-        margin-top: 0;
-      }
-      --mdc-outlined-text-field-container-shape: 2px;
-      --mdc-icon-button-state-layer-size: 40px;
-      mat-form-field {
-        margin-top: 6px;
-        width: 100%;
-      }
-      .mat-mdc-icon-button.mat-mdc-button-base {
-        padding: 6px 12px 12px 12px;
-      }
-      .mat-mdc-text-field-wrapper {
-        border-radius: 2px;
-        height: 2.5rem;
-        font-size: 14px;
-        padding-right: 0;
-        input {
-          font-size: 14px;
-        }
-      }
-      .mat-datepicker-input {
-        height: 2.5rem !important;
-      }
-    }
-  }
-  app-form-select {
-    .report-select {
-      ng-select {
-        margin-top: 6px !important;
-        .ng-select-container {
-          border-radius: 0 !important;
-        }
-      }
-      .ng-dropdown-panel-items {
-        max-height: 110px;
-      }
-    }
-  }
-  .report-form {
-    .pr-12 {
-      padding-right: 12px;
-    }
-    .pl-12 {
-      padding-left: 12px;
-    }
-    .mt-22 {
-      margin-top: 22px;
-    }
-    .mb-27 {
-      margin-bottom: 27px;
-    }
-    .mb-22 {
-      margin-bottom: 22px;
-    }
+  @media (max-width: 1199px) {
+    margin-top: 0;
   }
 }

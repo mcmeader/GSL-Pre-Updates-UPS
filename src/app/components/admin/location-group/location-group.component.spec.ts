@@ -1,59 +1,86 @@
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import type { MatDialogRef } from '@angular/material/dialog';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
-import type { GetLinkedSitesByGroup } from '@models/admin/location-admin.model';
-import { LocationService } from '@services/admin/location/location.service';
-import { CommonUtils } from '@utils/common/common.utils';
 import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+import {
+  GetLinkedSitesByGroup,
+  LocationGroup,
+} from 'src/app/core/models/admin';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { LocationGroupComponent } from './location-group.component';
-import type { LocationGroupTableData } from './location-group.constants';
 import {
   ColumnText,
   EXCEL_COLUMNS,
   EXCEL_FILE_NAME,
+  LocationGroupTableData,
 } from './location-group.constants';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 describe('LocationGroupComponent', () => {
   let component: LocationGroupComponent;
   let fixture: ComponentFixture<LocationGroupComponent>;
-  let matDialogSpy: MockedObject<MatDialog>;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let locationServiceSpy: MockedObject<LocationService>;
+  let matDialogSpy: jasmine.SpyObj<MatDialog>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
+  let locationServiceSpy: jasmine.SpyObj<LocationService>;
+  const mockLocationGroup: LocationGroup[] = [
+    {
+      id: 1,
+      code: 'Code1',
+      name: 'Name1',
+      slic: 'Slic1',
+      version: 1,
+      numberOfSites: 1,
+    },
+    {
+      id: 2,
+      code: 'Code2',
+      name: 'Name2',
+      slic: 'Slic2',
+      version: 1,
+      numberOfSites: 1,
+    },
+    {
+      id: 3,
+      code: 'Code3',
+      name: 'Name3',
+      slic: 'Slic3',
+      version: 1,
+      numberOfSites: 1,
+    },
+    {
+      id: 4,
+      code: 'Code4',
+      name: 'Name4',
+      slic: 'Slic4',
+      version: 1,
+      numberOfSites: 1,
+    },
+  ];
 
   const mockFilteredData: LocationGroupTableData[] = [
     {
       group: '1',
       description: '1',
-      // noOfSites: 1,
+      noOfSites: 1,
       checked: true,
       linkedSites: [],
       code: '1',
       name: '1',
       id: 1,
       version: 0,
-      siteCount: 1,
     },
     {
       group: '2',
       description: '2',
-      // noOfSites: 2,
+      noOfSites: 2,
       checked: true,
       linkedSites: [],
       code: '2',
       name: '2',
       id: 2,
       version: 0,
-      siteCount: 1,
     },
   ];
 
@@ -61,7 +88,7 @@ describe('LocationGroupComponent', () => {
     code: 200,
     status: 'OK',
     response: {
-      linkedSitesPerGroup: [
+      locations: [
         {
           id: 1,
           code: '1',
@@ -75,7 +102,7 @@ describe('LocationGroupComponent', () => {
   const expectedNewData: LocationGroupTableData = {
     group: '1',
     description: '1',
-    // noOfSites: 1,
+    noOfSites: 1,
     checked: true,
     linkedSites: [
       {
@@ -89,16 +116,13 @@ describe('LocationGroupComponent', () => {
     name: '1',
     id: 1,
     version: 0,
-    siteCount: 1,
   };
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [MatSort, LocationGroupComponent],
+      declarations: [LocationGroupComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+      imports: [MatSort],
       providers: [
         {
           provide: CommonUtils,
@@ -128,8 +152,6 @@ describe('LocationGroupComponent', () => {
             'getLinkedSitesByGroup',
           ]),
         },
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
       ],
     }).compileComponents();
   });
@@ -137,12 +159,12 @@ describe('LocationGroupComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(LocationGroupComponent);
     component = fixture.componentInstance;
-    matDialogSpy = TestBed.inject(MatDialog) as MockedObject<MatDialog>;
+    matDialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
     locationServiceSpy = TestBed.inject(
       LocationService,
-    ) as MockedObject<LocationService>;
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
-    matDialogSpy.open.mockReturnValue({
+    ) as jasmine.SpyObj<LocationService>;
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
+    matDialogSpy.open.and.returnValue({
       afterClosed: () =>
         of({
           saved: true,
@@ -155,8 +177,16 @@ describe('LocationGroupComponent', () => {
           ],
         }),
     } as MatDialogRef<typeof component>);
-    locationServiceSpy.getLocationGroups.mockReturnValue(of());
-    locationServiceSpy.getLinkedSitesByGroup.mockReturnValue(
+    locationServiceSpy.getLocationGroups.and.returnValue(
+      of({
+        code: 200,
+        status: 'OK',
+        response: {
+          locationGroups: mockLocationGroup,
+        },
+      }),
+    );
+    locationServiceSpy.getLinkedSitesByGroup.and.returnValue(
       of(mockLinkedSite),
     );
 
@@ -223,28 +253,24 @@ describe('LocationGroupComponent', () => {
   describe('exportExcel', () => {
     it('should call getLinkedSitesByGroup once for each location group shown and then call export excel ', () => {
       component.dataSource.filteredData = mockFilteredData;
-      locationServiceSpy.getLinkedSitesByGroup.mockReturnValue(
+      locationServiceSpy.getLinkedSitesByGroup.and.returnValue(
         of(mockLinkedSite),
       );
 
-      commonUtilSpy.updateLoadingModal.mockClear();
+      commonUtilSpy.updateLoadingModal.calls.reset();
 
       const expectedData = [
         {
           [ColumnText.GROUP]: mockFilteredData[0].code,
           [ColumnText.DESCRIPTION_COL]: mockFilteredData[0].name,
-          [ColumnText.LINKED_SITES]:
-            mockLinkedSite.response.linkedSitesPerGroup[0].name,
-          [ColumnText.SLIC]:
-            mockLinkedSite.response.linkedSitesPerGroup[0].slic,
+          [ColumnText.LINKED_SITES]: mockLinkedSite.response.locations[0].name,
+          [ColumnText.SLIC]: mockLinkedSite.response.locations[0].slic,
         },
         {
           [ColumnText.GROUP]: mockFilteredData[1].code,
           [ColumnText.DESCRIPTION_COL]: mockFilteredData[1].name,
-          [ColumnText.LINKED_SITES]:
-            mockLinkedSite.response.linkedSitesPerGroup[0].name,
-          [ColumnText.SLIC]:
-            mockLinkedSite.response.linkedSitesPerGroup[0].slic,
+          [ColumnText.LINKED_SITES]: mockLinkedSite.response.locations[0].name,
+          [ColumnText.SLIC]: mockLinkedSite.response.locations[0].slic,
         },
       ];
       component.exportExcel();
@@ -269,17 +295,17 @@ describe('LocationGroupComponent', () => {
 
   describe('getLinkedSite', () => {
     it('should get linked site group data', () => {
-      locationServiceSpy.getLinkedSitesByGroup.mockReturnValue(
+      locationServiceSpy.getLinkedSitesByGroup.and.returnValue(
         of(mockLinkedSite),
       );
       component.getLinkedSite(mockFilteredData[0], 0);
       expect(component.selectedGroup).toEqual({
         ...mockFilteredData[0],
-        linkedSites: mockLinkedSite.response.linkedSitesPerGroup,
+        linkedSites: mockLinkedSite.response.locations,
       });
     });
     it('should call get linked site and successfully update selected group when succeeds', () => {
-      locationServiceSpy.getLinkedSitesByGroup.mockReturnValue(
+      locationServiceSpy.getLinkedSitesByGroup.and.returnValue(
         of(mockLinkedSite),
       );
       component.getLinkedSite(mockFilteredData[0], 0);

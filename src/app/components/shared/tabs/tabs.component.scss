@@ -1,0 +1,21 @@
+ul {
+  list-style-type: none;
+  display: flex;
+  width: fit-content;
+  padding-left: 0;
+
+  & li {
+    margin-right: 2rem;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0.3125rem;
+    font-style: normal;
+    color: #2196f3;
+
+    &.highlight {
+      border-bottom: 3px solid #212121;
+      font-weight: 600;
+      color: #212121;
+    }
+  }
+}

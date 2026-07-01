@@ -1,0 +1,38 @@
+<svg width="71" height="90" viewBox="0 0 71 90" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="blki4no9tc">
+            <stop stop-opacity="0" offset="0%"/>
+            <stop stop-opacity="0" offset="95%"/>
+            <stop stop-opacity=".04" offset="100%"/>
+        </linearGradient>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="he6lmn61od">
+            <stop stop-color="#FFF" stop-opacity=".8" offset="0%"/>
+            <stop stop-color="#FFF" stop-opacity=".4" offset="4.936%"/>
+            <stop stop-color="#FFF" stop-opacity="0" offset="20%"/>
+            <stop stop-color="#FFF" stop-opacity="0" offset="100%"/>
+        </linearGradient>
+        <filter x="-218.9%" y="-287.1%" width="537.7%" height="817.7%" filterUnits="objectBoundingBox" id="53aj4c0f6a">
+            <feOffset dy="24" in="SourceAlpha" result="shadowOffsetOuter1"/>
+            <feGaussianBlur stdDeviation="12" in="shadowOffsetOuter1" result="shadowBlurOuter1"/>
+            <feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"/>
+            <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0" in="shadowBlurOuter1" result="shadowMatrixOuter1"/>
+            <feOffset in="SourceAlpha" result="shadowOffsetOuter2"/>
+            <feGaussianBlur stdDeviation="12" in="shadowOffsetOuter2" result="shadowBlurOuter2"/>
+            <feComposite in="shadowBlurOuter2" in2="SourceAlpha" operator="out" result="shadowBlurOuter2"/>
+            <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.22 0" in="shadowBlurOuter2" result="shadowMatrixOuter2"/>
+            <feMerge>
+                <feMergeNode in="shadowMatrixOuter1"/>
+                <feMergeNode in="shadowMatrixOuter2"/>
+            </feMerge>
+        </filter>
+        <path id="oz4z9ivr9b" d="m11.222 20.162-5.2-5.2-1.77 1.759 6.97 6.97L26.184 8.728 24.426 6.97z"/>
+    </defs>
+    <g fill="none" fill-rule="evenodd">
+        <path d="M5.5 13.5h59v39h-59z" fill="#CCC" stroke="#AEAEAE"/>
+        <g transform="translate(20 18)">
+            <use fill="#000" filter="url(#53aj4c0f6a)" xlink:href="#oz4z9ivr9b"/>
+            <path stroke="url(#blki4no9tc)" stroke-width=".5" d="m24.426 7.324 1.405 1.404-14.61 14.61-6.615-6.617 1.416-1.406 5.2 5.2L24.426 7.324z" stroke-linejoin="square" fill="#FFF"/>
+            <path stroke="url(#he6lmn61od)" stroke-width=".5" d="m24.426 7.324 1.405 1.404-14.61 14.61-6.615-6.617 1.416-1.406 5.2 5.2L24.426 7.324z" stroke-linejoin="square"/>
+        </g>
+    </g>
+</svg>

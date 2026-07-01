@@ -1,57 +1,43 @@
-import type { OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { Component, DestroyRef, inject, input, output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import {
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { filter, map, take } from 'rxjs';
+import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+import { BUTTON_CLICK } from 'src/app/components/shared/modal/exit-modal/exit-modal.constants';
 import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatNoDataRow,
-  MatRow,
-  MatRowDef,
-  MatTable,
-  MatTableDataSource,
-} from '@angular/material/table';
-import { SpecialCharacters } from '@enums/special-characters.enum';
+  IMAGE_SRC,
+  VALIDATION_MESSAGE,
+} from 'src/app/components/shared/shared-constants';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SpecialCharacters } from 'src/app/core/enums';
+import { UserAdmin } from 'src/app/core/models/admin';
 import {
-  IonButton,
-  IonIcon,
-  IonInput,
-  IonItem,
-  IonRow,
-} from '@ionic/angular/standalone';
-import type {
   GetLocationProfile,
   LocationGroup,
   LocationProfile,
-} from '@models/admin/location-admin.model';
-import type { UserAdmin } from '@models/admin/user-admin.model';
-import { LocationService } from '@services/admin/location/location.service';
-import { UserService } from '@services/admin/user/user.service';
-import { BUTTON_CLICK } from '@shared/modal/generic/exit-modal/exit-modal.constants';
-import { NoResultsFoundComponent } from '@shared/no-results-found/no-results-found.component';
-import { VALIDATION_MESSAGE } from '@shared/shared-constants';
-import { TableSearchComponent } from '@table-components/table-search-component/table-search.component';
-import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
-import { CommonUtils } from '@utils/common/common.utils';
-import { map, take } from 'rxjs';
-import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+} from 'src/app/core/models/admin/location-admin.model';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { UserService } from 'src/app/core/services/user/user.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { LocationProfilePopupComponent } from '../../location-admin/location-profile-popup/location-profile-popup.component';
-import type {
-  LinkedSite,
-  LocationGroupTableData,
-} from '../location-group.constants';
 import {
   ColumnIds,
   ColumnText,
   DISPLAY_TEXT,
   GROUP_WARNING_MODAL,
+  LinkedSite,
+  LocationGroupTableData,
 } from '../location-group.constants';
 import { CONST, DISPLAYED_COLS, TABLE_COLS } from './linked-sites.constants';
 
@@ -59,68 +45,76 @@ import { CONST, DISPLAYED_COLS, TABLE_COLS } from './linked-sites.constants';
   selector: 'app-linked-sites',
   templateUrl: './linked-sites.component.html',
   styleUrls: ['./linked-sites.component.scss'],
-  imports: [
-    FormsModule,
-    IonButton,
-    IonIcon,
-    IonInput,
-    IonItem,
-    IonRow,
-    MatCell,
-    MatCellDef,
-    MatColumnDef,
-    MatHeaderCell,
-    MatHeaderCellDef,
-    MatHeaderRow,
-    MatHeaderRowDef,
-    MatNoDataRow,
-    MatRow,
-    MatRowDef,
-    MatSort,
-    MatTable,
-    NoResultsFoundComponent,
-    TableSearchComponent,
-  ],
+  standalone: false,
 })
 export class LinkedSitesComponent implements OnInit, OnChanges {
-  readonly commonUtils = inject(CommonUtils);
-  private readonly commonPopupUtils = inject(CommonPopupUtils);
-  private readonly destroy = inject(DestroyRef);
-  private readonly userService = inject(UserService);
-  private dialog = inject(MatDialog);
-  private locationService = inject(LocationService);
+  @Input() group!: LocationGroupTableData;
+  @Input() isDeleteDisabled = true;
+  @Output() linkSiteChanges = new EventEmitter();
 
-  readonly group = input.required<LocationGroupTableData | undefined>();
-  readonly isDeleteDisabled = input(true);
+  readonly destroy = inject(DestroyRef);
+  private userService = inject(UserService);
 
-  readonly linkSiteChanges = output<void>();
+  groupReturnState!: {
+    code: string;
+    name: string;
+  };
 
-  readonly COLUMNTEXT = ColumnText;
   readonly CONSTANTS = {
     ...DISPLAY_TEXT,
     ...VALIDATION_MESSAGE,
     ...GROUP_WARNING_MODAL,
     ...CONST,
   };
-  readonly DISPLAYED_COLS = DISPLAYED_COLS;
-  readonly SPECIAL_CHARS = SpecialCharacters;
-  readonly TABLE_COLUMNS = TABLE_COLS;
 
-  currentUser!: UserAdmin;
+  readonly COLUMNTEXT = ColumnText;
+  readonly IMAGES = IMAGE_SRC;
+  readonly DISPLAYED_COLS = DISPLAYED_COLS;
+  readonly TABLE_COLUMNS = TABLE_COLS;
+  readonly SpecialCharacters = SpecialCharacters;
+
+  sortAddedAsc = false;
+
   dataSource!: MatTableDataSource<LocationGroupTableData>;
-  groupReturnState!: {
-    code: string;
-    name: string;
-  };
   linkedSiteDataSource!: MatTableDataSource<LinkedSite>;
-  activeTextBox = '';
   isEditMode = false;
   isTextChanged = false;
-  originalLinkSitesTable: LinkedSite[] = [];
-  sortAddedAsc = false;
+  isUndoing = false;
+  activeTextBox = '';
 
   sitesData = this.commonUtils.createTableColumn(ColumnIds.GROUP);
   slicData = this.commonUtils.createTableColumn(ColumnIds.SLIC);
+  originalLinkSitesTable: LinkedSite[] = [];
+
+  currentUser!: UserAdmin;
+
+  constructor(
+    private dialog: MatDialog,
+    public readonly commonUtils: CommonUtils,
+    private locationService: LocationService,
+  ) {}
+
+  ngOnInit(): void {
+    this.createReturnState(this.group);
+    this.userService
+      .getCurrentUser$()
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        filter((user): user is UserAdmin => !!user),
+        map((user) => {
+          this.currentUser = user;
+          const groupData = [{ ...this.group }];
+          this.dataSource = new MatTableDataSource(groupData);
+          this.linkedSiteDataSource = new MatTableDataSource(
+            this.group?.linkedSites,
+          );
+          this.originalLinkSitesTable = this.group?.linkedSites;
+          this.linkedSiteDataSource.filterPredicate =
+            this.commonUtils.createFilter();
+        }),
+      )
+      .subscribe();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes.group?.firstChange && changes.group?.currentValue) {
@@ -134,31 +128,7 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnInit(): void {
-    this.createReturnState(this.group());
-    this.userService
-      .getCurrentUser$()
-      .pipe(
-        takeUntilDestroyed(this.destroy),
-        map((user) => {
-          this.currentUser = user;
-          const groupData = [{ ...(this.group() as LocationGroupTableData) }];
-          this.dataSource = new MatTableDataSource(groupData);
-          const group = this.group();
-          this.linkedSiteDataSource = new MatTableDataSource(
-            group?.linkedSites,
-          );
-          this.originalLinkSitesTable = (
-            group as LocationGroupTableData
-          ).linkedSites;
-          this.linkedSiteDataSource.filterPredicate =
-            this.commonUtils.createFilter();
-        }),
-      )
-      .subscribe();
-  }
-
-  clearAllFilters(): void {
+  clearAllFilters() {
     this.commonUtils.clearAllFilters(
       this.linkedSiteDataSource,
       this.originalLinkSitesTable,
@@ -166,13 +136,7 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
     );
   }
 
-  clearText(field: keyof LocationGroupTableData, index: number): void {
-    if (this.dataSource.data[index]) {
-      this.dataSource.data[index][field] = '' as never;
-    }
-  }
-
-  createReturnState(group: LocationGroupTableData | undefined): void {
+  createReturnState(group: LocationGroupTableData) {
     this.isTextChanged = false;
     this.groupReturnState = {
       code: group?.code || '',
@@ -180,23 +144,85 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
     };
   }
 
-  locationProfile(data: LocationGroupTableData): void {
-    if (data?.code) {
-      this.locationService
-        .getLocationProfile(data.code)
-        .pipe(take(1))
-        .subscribe((locationInfo: GetLocationProfile) => {
-          this.openProfile(locationInfo.response);
-        });
-    }
-  }
-
-  onCodeChange(change: string): void {
+  onCodeChange(change: string) {
     this.isTextChanged = this.groupReturnState.code != change;
   }
 
-  onDelete(groupName: string, index: number): void {
-    this.commonPopupUtils
+  onNameChange(change: string) {
+    this.isTextChanged = this.groupReturnState.name != change;
+  }
+
+  clearText(field: keyof LocationGroupTableData, index: number) {
+    this.dataSource.data[index][field] = '' as never;
+  }
+
+  save(group: LocationGroupTableData) {
+    if (this.isUndoing || !this.isTextChanged) return;
+
+    this.isEditMode = false;
+    const payload = {
+      id: group.id,
+      version: group.version,
+      code: group.code,
+      name: group.name,
+    };
+
+    this.locationService
+      .updateLocationGroup(this.group.code, payload)
+      .pipe(take(1))
+      .subscribe((res) => {
+        if (
+          res?.code === 200 &&
+          res?.response === 'Location Group updated successfully'
+        ) {
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+          this.linkSiteChanges.emit();
+
+          this.group = {
+            ...this.group,
+            code: payload.code,
+            name: payload.name,
+          };
+
+          this.dataSource = new MatTableDataSource([{ ...this.group }]);
+
+          this.createReturnState(this.group);
+          this.isTextChanged = false;
+          this.isUndoing = false;
+        }
+      });
+  }
+
+  refresh() {
+    if (this.isUndoing) return;
+    this.isEditMode = false;
+    this.dataSource.data = [{ ...this.group }];
+  }
+
+  async undo(): Promise<void> {
+    if (this.isUndoing) return;
+    this.isUndoing = true;
+
+    try {
+      const restored: LocationGroupTableData = {
+        ...this.group,
+        code: this.groupReturnState.code,
+        name: this.groupReturnState.name,
+      };
+
+      this.dataSource.data = [restored];
+      this.isTextChanged = false;
+
+      await new Promise((res) => setTimeout(res, 0));
+    } catch (e) {
+      (console.error('Undo failed'), e);
+    } finally {
+      this.isUndoing = false;
+    }
+  }
+
+  onDelete(groupName: string, index: number) {
+    this.commonUtils
       .openWarningModal({
         header: this.CONSTANTS.HEADER,
         body: this.CONSTANTS.BODY,
@@ -219,67 +245,37 @@ export class LinkedSitesComponent implements OnInit, OnChanges {
       });
   }
 
-  onNameChange(change: string): void {
-    this.isTextChanged = this.groupReturnState.name != change;
+  locationProfile(data: LocationGroupTableData) {
+    if (data?.code) {
+      this.locationService
+        .getLocationProfile(data.code)
+        .pipe(take(1))
+        .subscribe((locationInfo: GetLocationProfile) => {
+          this.openProfile(locationInfo.response);
+        });
+    }
   }
 
-  openProfile(locationProfile: LocationProfile): void {
+  openProfile(locationProfile: LocationProfile) {
     this.dialog.open(LocationProfilePopupComponent, {
       disableClose: true,
+      width: '57rem',
+      maxHeight: '95vh',
       data: { profile: locationProfile, edit: true },
     });
+  }
+
+  search() {
+    this.commonUtils.searchFilter(
+      [this.sitesData, this.slicData],
+      this.linkedSiteDataSource,
+    );
   }
 
   preventSpecialCharacters(event: KeyboardEvent): boolean {
     return this.commonUtils.preventSpecialCharacters(
       event,
       SpecialCharacters.LINKED_SITES,
-    );
-  }
-
-  refresh(): void {
-    this.isEditMode = false;
-    if (this.group) {
-      this.dataSource.data = [{ ...(this.group() as LocationGroupTableData) }];
-    }
-  }
-
-  save(group: LocationGroupTableData): void {
-    this.isEditMode = false;
-    const payload = {
-      id: group.id,
-      version: group.version,
-      code: group.code,
-      name: group.name,
-    };
-
-    this.locationService
-      .updateLocationGroup(this.group()?.code ?? '', payload)
-      .pipe(
-        take(1),
-        map((res) => {
-          if (
-            res?.code === 200 &&
-            res?.response === 'Location Group updated successfully'
-          ) {
-            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-            this.linkSiteChanges.emit();
-            this.createReturnState({
-              ...(this.group() as LocationGroupTableData),
-              code: payload.code,
-              name: payload.name,
-            });
-            this.refresh();
-          }
-        }),
-      )
-      .subscribe();
-  }
-
-  search(): void {
-    this.commonUtils.searchFilter(
-      [this.sitesData, this.slicData],
-      this.linkedSiteDataSource,
     );
   }
 }

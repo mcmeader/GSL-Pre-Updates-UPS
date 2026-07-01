@@ -1,0 +1,157 @@
+<div class="exception-table-wrapper">
+  <ion-row class="table-title">{{ CONSTANTS.TABLE_HEADER }}</ion-row>
+  <ion-row class="exception-table-container">
+    <ion-col class="exception-table">
+      <table mat-table [dataSource]="dataSource">
+        <caption>
+          Exceptions
+        </caption>
+        <!-- Tracking Number -->
+        <ng-container matColumnDef="trackingNumber">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.TRACKING_NUMBER }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="tracking-number-headers"
+            class="left-data-column"
+          >
+            {{ buildingScan.trackingNumber }}
+          </td>
+        </ng-container>
+
+        <!-- Shipper ID-->
+        <ng-container matColumnDef="shipperId">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.SHIPPER_ID }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="shipperId-headers"
+            class="left-data-column"
+          >
+            @if (buildingScan.shipperId?.trim()) {
+              <span>
+                {{ buildingScan.shipperId.trim() }}
+              </span>
+            } @else {
+              <img [src]="IMAGES.LINE" alt="line" srcset="" />
+            }
+          </td>
+        </ng-container>
+
+        <!-- Event Type -->
+        <ng-container matColumnDef="eventType">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.EVENT_TYPE }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="eventType-headers"
+            class="left-data-column"
+          >
+            @if (buildingScan.eventType?.trim()) {
+              <span>
+                {{ buildingScan.eventType.trim() }}
+              </span>
+            } @else {
+              <img [src]="IMAGES.LINE" alt="line" srcset="" />
+            }
+          </td>
+        </ng-container>
+
+        <!-- Reason -->
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.REASON }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="reason-headers"
+            class="left-data-column"
+          >
+            @if (buildingScan.reason?.trim()) {
+              <span>
+                {{ buildingScan.reason.trim() }}
+              </span>
+            } @else {
+              <img [src]="IMAGES.LINE" alt="line" srcset="" />
+            }
+          </td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.STATUS }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="status-headers"
+            class="left-data-column"
+          >
+            @if (buildingScan.status?.trim()) {
+              <span>
+                {{ buildingScan.status.trim() }}
+              </span>
+            } @else {
+              <img [src]="IMAGES.LINE" alt="line" srcset="" />
+            }
+          </td>
+        </ng-container>
+
+        <!-- Resolution -->
+        <ng-container matColumnDef="resolution">
+          <th mat-header-cell *matHeaderCellDef>
+            <ion-row class="table-heading">
+              {{ COLUMNTEXT.RESOLUTION }}
+            </ion-row>
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let buildingScan"
+            headers="resolution-headers"
+            class="left-data-column"
+          >
+            @if (buildingScan.resolution?.trim()) {
+              <span>
+                {{ buildingScan.resolution.trim() }}
+              </span>
+            } @else {
+              <img [src]="IMAGES.LINE" alt="line" srcset="" />
+            }
+          </td>
+        </ng-container>
+
+        <tr class="mat-row no-results" *matNoDataRow>
+          <td class="mat-cell no-border" [attr.colspan]="6">
+            <app-no-results-found></app-no-results-found>
+          </td>
+        </tr>
+
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"
+        ></tr>
+
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </ion-col>
+  </ion-row>
+  <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+</div>

@@ -1,5 +1,5 @@
-import type { Configuration } from '@azure/msal-browser';
-import { environment } from 'src/app/environments/environment';
+import { Configuration } from '@azure/msal-browser';
+import { environment } from '../../../environments/environment';
 
 const b2eConfig = {
   authority:

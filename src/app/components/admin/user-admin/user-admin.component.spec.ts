@@ -1,6 +1,6 @@
-import type { ComponentFixture } from '@angular/core/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { UserAdminComponent } from './user-admin.component';
 
 describe('UserAdminComponent', () => {
@@ -9,8 +9,12 @@ describe('UserAdminComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserAdminComponent],
+      declarations: [UserAdminComponent],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(UserAdminComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

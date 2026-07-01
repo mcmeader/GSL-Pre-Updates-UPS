@@ -1,34 +1,59 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import type { AbstractControl } from '@angular/forms';
-import { FormControl, NG_VALIDATORS } from '@angular/forms';
+import { FormControl } from '@angular/forms';
 import { DuplicatedValueValidatorDirective } from './duplicated-value.directive';
 
 describe('DuplicatedValueValidatorDirective', () => {
   let directive: DuplicatedValueValidatorDirective;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [DuplicatedValueValidatorDirective],
-      providers: [
-        {
-          provide: NG_VALIDATORS,
-          useExisting: DuplicatedValueValidatorDirective,
-          multi: true,
-        },
-        DuplicatedValueValidatorDirective,
-      ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
-    directive = TestBed.inject(DuplicatedValueValidatorDirective);
-    directive.receivedData = ['12345', '98765'];
+  beforeEach(() => {
+    directive = new DuplicatedValueValidatorDirective();
   });
 
-  describe('validate', () => {
-    it('should validate the value', () => {
-      const value: AbstractControl = new FormControl('12345');
-      const result = directive.validate(value);
+  describe('duplicatedValueValidator()', () => {
+    it('should return error if value is duplicated', () => {
+      const validatorFn = directive.duplicatedValueValidator(['abc', 'xyz']);
+      const control = new FormControl('abc');
+
+      const result = validatorFn(control);
+
       expect(result).toEqual({ duplicatedValue: true });
+    });
+
+    it('should return null if value is not duplicated', () => {
+      const validatorFn = directive.duplicatedValueValidator(['abc', 'xyz']);
+      const control = new FormControl('123');
+
+      const result = validatorFn(control);
+
+      expect(result).toBeNull();
+    });
+
+    it('should return null for empty receivedData', () => {
+      const validatorFn = directive.duplicatedValueValidator([]);
+      const control = new FormControl('abc');
+
+      const result = validatorFn(control);
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('validate()', () => {
+    it('should call duplicatedValueValidator when receivedData is provided', () => {
+      directive.receivedData = ['foo', 'bar'];
+      const control = new FormControl('bar');
+
+      const result = directive.validate(control);
+
+      expect(result).toEqual({ duplicatedValue: true });
+    });
+
+    it('should return null when receivedData is not set', () => {
+      directive.receivedData = [];
+      const control = new FormControl('anything');
+
+      const result = directive.validate(control);
+
+      expect(result).toBeNull();
     });
   });
 });

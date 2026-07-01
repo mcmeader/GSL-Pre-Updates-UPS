@@ -1,72 +1,48 @@
-<div class="container">
-  <ion-grid class="grid">
-    <ion-row class="header"> {{ CONSTS.HEADER }}</ion-row>
-    <div class="content">
-      @for (
-        reportRow of REPORT_BUTTON_GROUPS;
-        track reportRow;
-        let rowIndex = $index
-      ) {
-        <ion-row class="report-row-container">
-          @for (
-            reportGroup of reportRow;
-            track reportGroup;
-            let groupIndex = $index
-          ) {
-            <ion-col
-              [class]="{
-                'ido-group': rowIndex === 1 && groupIndex === 0,
-                'edi-col': reportGroup.enum === ReportCluster.EDI,
-              }"
-            >
-              @if (
-                reportPermissionsUtils.showReportGroup(
-                  reportGroup.enum,
-                  userRole,
-                  currentLocation.location,
-                  sciIndicator
-                )
-              ) {
-                <app-report-button-group
-                  class="button-group"
-                  [requiredInputs]="{
-                    sectionHeader: reportGroup.header,
-                    buttons: reportGroup.buttons,
-                    hasAltSpacing: reportGroup.hasAltSpacing,
-                    userRole: userRole,
-                    sciIndicator: sciIndicator,
-                  }"
-                  (emitButtonGroupClick)="buttonGroupClick($event)"
-                />
-              }
-            </ion-col>
-          }
-        </ion-row>
-      }
-
-      <!-- SCI -->
-      <div class="report-row-container">
-        @if (
-          reportPermissionsUtils.showReportGroup(
-            ReportCluster.SCI,
-            userRole,
-            currentLocation.location,
-            sciIndicator
-          )
+<body class="container">
+  <ion-row class="header">
+    <span class="header-text">{{ CONSTS.HEADER }}</span>
+  </ion-row>
+  <div class="content">
+    @for (
+      reportRow of REPORT_BUTTON_GROUPS;
+      track reportRow;
+      let rowIndex = $index
+    ) {
+      <ion-row class="row-button-group">
+        @for (
+          reportGroup of reportRow;
+          track reportGroup;
+          let groupIndex = $index
         ) {
-          <app-report-button-group
-            class="button-group"
-            [requiredInputs]="{
-              sectionHeader: SCI_REPORTS.header,
-              buttons: SCI_REPORTS.buttons,
-              hasAltSpacing: SCI_REPORTS.hasAltSpacing,
-              userRole: userRole,
-              sciIndicator: sciIndicator,
-            }"
-            (emitButtonGroupClick)="buttonGroupClick($event)"
-          />
+          <ion-col size="12" size-sm="6" size-xl="3">
+            @if (roleUtils.showReportGroup(reportGroup.enum, isIDO, userRole)) {
+              <app-report-button-group
+                class="button-group"
+                [ngClass]="{ 'ido-group': rowIndex === 1 && groupIndex === 3 }"
+                [sectionHeader]="reportGroup.header"
+                [buttons]="reportGroup.buttons"
+                [hasAltSpacing]="reportGroup.hasAltSpacing"
+                [locationIdo]="isIDO"
+                [userRole]="userRole"
+                (emitButtonGroupClick)="buttonGroupClick($event)"
+              ></app-report-button-group>
+            }
+          </ion-col>
         }
-      </div>
-    </div>
-  </ion-grid>
-</div>
+      </ion-row>
+    }
+  </div>
+</body>
+
+<app-pdf-report-generator
+  #pdfContainer
+  [hidden]="true"
+  [columns]="AGED_RETAIL_STATUS_PDF_REPORT.COLUMNS"
+  [columnsData]="agedRetailStatusReport"
+  [dataFields]="AGED_RETAIL_STATUS_PDF_REPORT.DATA_FIELDS"
+  [dataRowHeight]="29"
+>
+  <ng-container sub-header>
+    <p>Location: {{ locationCode }}</p>
+  </ng-container>
+</app-pdf-report-generator>

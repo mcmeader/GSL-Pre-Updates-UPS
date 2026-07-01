@@ -1,4 +1,5 @@
 import {
+  HttpErrorResponse,
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
@@ -6,29 +7,67 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  mockGroupError,
-  mockHttpErrorResponse,
-  mockLocationError,
-} from '@shared/mock-api-return-values.constants';
-import { CommonUtils } from '@utils/common/common.utils';
 import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+import {
+  LocationError,
+  LocationErrorReportRequest,
+} from 'src/app/core/models/reports/error-reports.model';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { ErrorhandleService } from '../../error-handling/error-handle/errorhandle.service';
 import { ErrorReportsService } from './error-reports.service';
 
+export const mockLocationError: LocationError[] = [
+  {
+    timeStamp: new Date('2023/12/01 07:05:00 AM'),
+    location: 'SESTO6',
+    loop: '001',
+    errorMessage: 'trackNum.value.invalid',
+    deviceName: 'LBS',
+    trackNo: '1Z0024X803999429',
+    scanCode: 'MY',
+  },
+  {
+    timeStamp: new Date('2023/12/01 07:05:00 AM'),
+    location: 'SESTO6',
+    loop: '001',
+    errorMessage: 'trackNum.value.invalid',
+    deviceName: 'LBS',
+    trackNo: '1Z0024X803998958',
+    scanCode: 'MY',
+  },
+  {
+    timeStamp: new Date('2023/12/01 03:08:00 AM'),
+    location: 'SESTO6',
+    loop: '001',
+    errorMessage: 'stop.fd.time.future',
+    deviceName: 'LBS',
+    trackNo: '1Z53769F6842102988',
+    scanCode: '2Q',
+  },
+];
+
+export const mockGroupError = [
+  {
+    timeStamp: new Date('7/16/2023  8:00:00 PM'),
+    location: 'IESLI',
+    loop: 'TLE',
+    errorMessage: 'stop.fd.bcdn.invalid',
+    deviceName: '1',
+    trackNo: '1ZW210946698723749',
+    scanCode: '5R',
+  },
+];
 describe('ErrorReportsService', () => {
   let service: ErrorReportsService;
 
   let httpMock: HttpTestingController;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let errorHandleSpy: MockedObject<ErrorhandleService>;
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
+  let errorHandleSpy: jasmine.SpyObj<ErrorhandleService>;
   beforeEach(() => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     TestBed.configureTestingModule({
-      imports: [],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         ErrorReportsService,
         {
@@ -49,11 +88,11 @@ describe('ErrorReportsService', () => {
     service = TestBed.inject(ErrorReportsService);
   });
   beforeEach(() => {
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     errorHandleSpy = TestBed.inject(
       ErrorhandleService,
-    ) as MockedObject<ErrorhandleService>;
-    errorHandleSpy.handleError.mockReturnValue(of(true));
+    ) as jasmine.SpyObj<ErrorhandleService>;
+    errorHandleSpy.handleError.and.returnValue(of(true));
     httpMock = TestBed.inject(HttpTestingController);
     service = TestBed.inject(ErrorReportsService);
   });
@@ -63,16 +102,21 @@ describe('ErrorReportsService', () => {
 
   describe('getLocationErrorReport', () => {
     it('should get Location Error Report', () => {
-      service.getLocationErrorReport().subscribe((event) => {
-        expect(event.response.errorReports).toEqual(mockLocationError);
+      const locationRequest: LocationErrorReportRequest = {
+        locationCode: 'IDOODO',
+        fromDate: '',
+        toDate: '',
+      };
+      service.getLocationErrorReport(locationRequest).subscribe((event) => {
+        expect(event.response.locationError).toEqual(mockLocationError);
       });
       const request = httpMock.expectOne(
-        `${service.baseUrl}Location-Error-Report`,
+        `${service.baseUrl}location-error-report?locationCode=IDOODO&fromDate=&toDate=`,
       );
       expect(request.request.method).toBe('GET');
       request.flush({
         response: {
-          errorReports: mockLocationError,
+          locationError: mockLocationError,
         },
       });
       httpMock.verify();
@@ -81,52 +125,23 @@ describe('ErrorReportsService', () => {
     });
 
     it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}Location-Error-Report`;
-
-      service.getLocationErrorReport().subscribe(() => {
+      const url = `${service.baseUrl}location-error-report?locationCode=IDOODO&fromDate=&toDate=`;
+      const locationRequest: LocationErrorReportRequest = {
+        locationCode: 'IDOODO',
+        fromDate: '',
+        toDate: '',
+      };
+      service.getLocationErrorReport(locationRequest).subscribe(() => {
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
         expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          mockHttpErrorResponse(url),
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
           400,
           'Report Service: Get Location Error Report',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('getGroupErrorReport', () => {
-    it('should get Group Error Report', () => {
-      service.getGroupErrorReport().subscribe((event) => {
-        expect(event.response.errorReports).toEqual(mockGroupError);
-      });
-      const request = httpMock.expectOne(
-        `${service.baseUrl}Group-Error-Report`,
-      );
-      expect(request.request.method).toBe('GET');
-      request.flush({
-        response: {
-          errorReports: mockGroupError,
-        },
-      });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}Group-Error-Report`;
-
-      service.getGroupErrorReport().subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          mockHttpErrorResponse(url),
-          400,
-          'Report Service: Get Group Error Report',
         );
       });
       httpMock

@@ -8,100 +8,107 @@
         <!-- Employee ID -->
         <ion-col size="3">
           <app-form-text-field
-            [formControlName]="IDS.EMPLOYEE_ID"
-            [autoCapitalizeCharacters]="true"
+            [labelText]="CONSTS.LABEL.EMPLOYEE_ID"
+            [maxLength]="15"
+            [minLength]="7"
+            [form]="deviceForm"
             [regexType]="REGEX.ALPHABET_NUMBER_NO_SPACE"
+            [control]="IDS.EMPLOYEE_ID"
+            [placeholderText]="CONSTS.PLACEHOLDER.EMPLOYEE_ID"
+            [autoCapitalizeCharacters]="true"
             (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
-            [requiredInputs]="{
-              labelText: CONSTS.LABEL.EMPLOYEE_ID,
-              min: 7,
-              max: 15,
-              control: IDS.EMPLOYEE_ID,
-            }"
-          />
+          ></app-form-text-field>
+        </ion-col>
+
+        <!-- Driver ID -->
+        <ion-col size="3">
+          <app-form-text-field
+            [labelText]="CONSTS.LABEL.DRIVER_ID"
+            [maxLength]="10"
+            [minLength]="7"
+            [form]="deviceForm"
+            [regexType]="REGEX.ALPHABET_NUMBER_NO_SPACE"
+            [control]="IDS.DRIVER_ID"
+            [placeholderText]="CONSTS.PLACEHOLDER.DRIVER_ID"
+            [hasTooltip]="true"
+            [tooltipText]="CONSTS.DRIVER_ID_TOOLTIP_TEXT"
+            [autoCapitalizeCharacters]="true"
+            (ionBlur)="trim(IDS.DRIVER_ID)"
+            (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
+          ></app-form-text-field>
         </ion-col>
 
         <!-- Email -->
         <ion-col size="5">
           <app-form-text-field
-            [formControlName]="IDS.EMAIL"
-            [autoCapitalizeCharacters]="true"
+            [labelText]="CONSTS.LABEL.EMAIL"
+            [maxLength]="80"
+            [form]="deviceForm"
             [regexType]="REGEX.EMAIL"
-            (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
-            [requiredInputs]="{
-              labelText: CONSTS.LABEL.EMAIL,
-              min: 2,
-              max: 80,
-              control: IDS.EMAIL,
-            }"
-          />
-        </ion-col>
-
-        <!-- Last Name-->
-        <ion-col size="3">
-          <app-form-text-field
-            [formControlName]="IDS.LAST_NAME"
+            [control]="IDS.EMAIL"
+            [placeholderText]="CONSTS.PLACEHOLDER.EMAIL"
             [autoCapitalizeCharacters]="true"
-            [regexType]="REGEX.ALPHA_SPACE_DASH"
-            (paste)="
-              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
-            "
-            (ionBlur)="trim(IDS.LAST_NAME)"
-            [requiredInputs]="{
-              labelText: CONSTS.LABEL.LAST_NAME,
-              max: 30,
-              min: 2,
-              control: IDS.LAST_NAME,
-            }"
-          />
+            (ionBlur)="trim(IDS.EMAIL)"
+            (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
+          ></app-form-text-field>
         </ion-col>
       </ion-row>
 
       <ion-row>
-        <!-- First Name-->
+        <!-- Last Name-->
         <ion-col size="3">
           <app-form-text-field
-            [formControlName]="IDS.FIRST_NAME"
-            [placeholderText]="CONSTS.PLACEHOLDER.FIRST_NAME"
-            [autoCapitalizeCharacters]="true"
+            [labelText]="CONSTS.LABEL.LAST_NAME"
+            [maxLength]="30"
+            [form]="deviceForm"
             [regexType]="REGEX.ALPHA_SPACE_DASH"
+            [control]="IDS.LAST_NAME"
+            [placeholderText]="CONSTS.PLACEHOLDER.LAST_NAME"
+            [autoCapitalizeCharacters]="true"
+            (ionBlur)="trim(IDS.LAST_NAME)"
             (paste)="
               commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
             "
+          ></app-form-text-field>
+        </ion-col>
+
+        <!-- First Name-->
+        <ion-col size="3">
+          <app-form-text-field
+            [labelText]="CONSTS.LABEL.FIRST_NAME"
+            [maxLength]="30"
+            [form]="deviceForm"
+            [regexType]="REGEX.ALPHA_SPACE_DASH"
+            [control]="IDS.FIRST_NAME"
+            [placeholderText]="CONSTS.PLACEHOLDER.FIRST_NAME"
+            [autoCapitalizeCharacters]="true"
             (ionBlur)="trim(IDS.FIRST_NAME)"
-            [requiredInputs]="{
-              labelText: CONSTS.LABEL.FIRST_NAME,
-              max: 30,
-              min: 2,
-              control: IDS.FIRST_NAME,
-            }"
-          />
+            (paste)="
+              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
+            "
+          ></app-form-text-field>
         </ion-col>
 
         <!-- Location-->
         <ion-col size="3">
           <app-form-text-field
-            [formControlName]="IDS.LOCATION"
+            [labelText]="CONSTS.LABEL.LOCATION"
+            [form]="deviceForm"
+            [control]="IDS.LOCATION"
             [readonly]="true"
-            [requiredInputs]="{
-              labelText: CONSTS.LABEL.LOCATION,
-              max: 30,
-              min: 0,
-              control: IDS.LOCATION,
-            }"
-          />
+          ></app-form-text-field>
         </ion-col>
 
         <!-- Status -->
         <ion-col size="3">
           <app-form-select
+            [label]="CONSTS.LABEL.STATUS"
+            [options]="STATUS_OPTIONS"
             [formControlName]="IDS.ENABLED"
+            [required]="true"
             [hasAltHeight]="true"
-            [requiredInputs]="{
-              label: CONSTS.LABEL.STATUS,
-              options: STATUS_OPTIONS,
-            }"
-          />
+            [isDisabled]="!this.inputData.editMode"
+          ></app-form-select>
         </ion-col>
       </ion-row>
 

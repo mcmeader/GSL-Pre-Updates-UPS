@@ -1,27 +1,58 @@
 .radio-group-container {
-  margin-left: 1rem;
-
-  .form-group {
-    margin-right: 2rem;
+  .heading-label {
     color: #212121;
     font-size: 14px;
     font-family: Roboto, "Helvetica Neue", sans-serif;
-
-    .radio-group {
-      display: flex;
-      flex-direction: row;
-    }
-
-    .form-control {
-      cursor: pointer;
-      margin-right: 2rem;
-      --color-checked: #64b5f6;
+    &.has-padding {
+      padding-top: 20px;
+      padding-left: 20px;
     }
   }
 
-  ::ng-deep {
-    .helper-text {
-      margin-bottom: 10px;
+  .form {
+    display: flex;
+    &.has-padding {
+      padding-left: 20px;
+    }
+  }
+
+  .form-group {
+    display: flex;
+    align-items: center;
+    margin-right: 32px;
+
+    .form-control {
+      accent-color: #2196f3;
+      box-shadow: none;
+      height: 16px;
+      width: 16px;
+      margin-top: 0;
+      cursor: pointer;
+    }
+
+    .form-label {
+      margin-bottom: 0;
+      margin-left: 12px;
+      font-size: 14px;
+      line-height: 16px;
+      color: #212121;
+      font-weight: normal;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+    }
+  }
+}
+
+.table-header-wrapper {
+  margin-top: 15px;
+
+  & .table-header {
+    & h1 {
+      margin-bottom: 2px;
+      padding-left: 30px;
+    }
+
+    .description {
+      padding-left: 30px;
     }
   }
 }

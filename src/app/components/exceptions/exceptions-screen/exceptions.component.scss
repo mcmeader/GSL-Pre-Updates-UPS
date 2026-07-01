@@ -1,0 +1,81 @@
+.exceptions-page {
+  height: 90vh;
+  overflow: auto;
+  padding: 2.5rem;
+  padding-right: 0.5rem;
+  background: #fafafb;
+  @media (max-width: 640px) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  @media (max-width: 376px) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .heading {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 38px;
+    color: #212121;
+    margin-bottom: 5rem;
+    margin-left: 1rem;
+  }
+
+  .row-container {
+    flex-direction: row;
+
+    @media (max-width: 1210px) {
+      flex-direction: column;
+    }
+    @media (max-width: 376px) {
+      margin-right: 1rem;
+    }
+    .card {
+      margin-right: 4rem;
+
+      @media (max-width: 1210px) {
+        margin-right: 0;
+      }
+
+      .exceptions-card {
+        --background: transparent;
+        box-shadow: none;
+        margin: 0;
+        border: 1px solid #cccccc;
+        padding: 2rem;
+        min-width: 34rem;
+        max-width: 47.25rem;
+        min-height: 23.5rem;
+        overflow-y: auto;
+        @media (max-width: 640px) {
+          min-width: 85vw;
+          max-width: none;
+        }
+        @media (max-width: 376px) {
+          padding-left: 1rem;
+          padding-right: 1rem;
+          min-width: 81vw;
+        }
+        @media (max-width: 350px) {
+          padding-left: 0.5rem;
+          padding-right: 0rem;
+        }
+
+        .title {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 32px;
+          line-height: 38px;
+          color: #212121;
+          margin-bottom: 79px;
+          margin-left: 1rem;
+        }
+      }
+    }
+  }
+}

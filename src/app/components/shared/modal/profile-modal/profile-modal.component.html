@@ -1,73 +1,62 @@
 <app-modal-frame [headerText]="modalHeader" (emitExit)="onExit()">
   <!-- Pull out into own component -->
   @if (modalStatus === FORM_STATUS.ADD || modalStatus === FORM_STATUS.EDIT) {
-    <form class="card-content" [formGroup]="userProfileForm">
+    <form [formGroup]="userProfileForm" class="card-content">
       <!-- First Row -->
       <ion-row class="wrapper">
         <!-- Employee Id-->
         <ion-col
           size="4"
-          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+          [ngClass]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
         >
           <app-form-text-field
-            class="employee-id"
-            [autoCapitalizeCharacters]="true"
-            [formControlName]="IDS.EMPLOYEE_ID"
-            [hasRequiredSign]="true"
+            [labelText]="CONST.LABELS.EMPLOYEE_ID"
+            [maxLength]="15"
+            [minLength]="7"
+            [form]="userProfileForm"
+            [regexType]="CHARS.ALPHABET_NUMBER_NO_SPACE"
+            [required]="true"
+            [control]="IDS.EMPLOYEE_ID"
             [placeholderText]="CONST.PLACEHOLDER.EMPLOYEE_ID"
-            [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER_NO_SPACE"
-            [requiredInputs]="{
-              labelText: CONST.LABELS.EMPLOYEE_ID,
-              max: 15,
-              min: 7,
-              control: IDS.EMPLOYEE_ID,
-            }"
-            (ionBlur)="trim(IDS.EMPLOYEE_ID)"
+            [autoCapitalizeCharacters]="true"
             (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
-          />
+          ></app-form-text-field>
         </ion-col>
 
         <!-- User Id-->
         <ion-col
           size="4"
-          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+          [ngClass]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
         >
           <app-form-text-field
-            class="user-id"
-            [autoCapitalizeCharacters]="true"
-            [formControlName]="IDS.USER_ID"
+            [labelText]="CONST.LABELS.USERID"
+            [maxLength]="10"
+            [minLength]="7"
+            [form]="userProfileForm"
+            [regexType]="CHARS.ALPHABET_NUMBER_NO_SPACE"
+            [control]="IDS.USER_ID"
             [placeholderText]="CONST.PLACEHOLDER.USERID"
-            [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER_NO_SPACE"
-            [requiredInputs]="{
-              labelText: CONST.LABELS.USERID,
-              max: 10,
-              min: 7,
-              control: IDS.USER_ID,
-            }"
+            [autoCapitalizeCharacters]="true"
             (ionBlur)="trim(IDS.USER_ID)"
             (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
-          />
+          ></app-form-text-field>
         </ion-col>
 
         <!-- Email -->
         <ion-col
           size="4"
-          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+          [ngClass]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
         >
           <app-form-text-field
-            class="user-email"
-            [formControlName]="IDS.EMAIL"
+            [labelText]="CONST.LABELS.EMAIL"
+            [maxLength]="80"
+            [form]="userProfileForm"
+            [regexType]="CHARS.EMAIL"
+            [control]="IDS.EMAIL"
             [placeholderText]="CONST.PLACEHOLDER.EMAIL"
-            [regexType]="SPECIAL_CHARS.EMAIL"
-            [requiredInputs]="{
-              labelText: CONST.LABELS.EMAIL,
-              max: 80,
-              min: 0,
-              control: IDS.EMAIL,
-            }"
             (ionBlur)="trim(IDS.EMAIL)"
             (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
-          />
+          ></app-form-text-field>
         </ion-col>
       </ion-row>
 
@@ -76,126 +65,99 @@
         <!-- Last Name-->
         <ion-col size="4">
           <app-form-text-field
-            class="last-name"
-            [formControlName]="IDS.LAST_NAME"
+            [labelText]="CONST.LABELS.LAST_NAME"
+            [maxLength]="30"
+            [form]="userProfileForm"
+            [regexType]="CHARS.ALPHA_SPACE_DASH"
+            [control]="IDS.LAST_NAME"
             [placeholderText]="CONST.PLACEHOLDER.LAST_NAME"
-            [regexType]="SPECIAL_CHARS.ALPHA_SPACE_DASH"
-            [requiredInputs]="{
-              labelText: CONST.LABELS.LAST_NAME,
-              max: 30,
-              min: 0,
-              control: IDS.LAST_NAME,
-            }"
             (ionBlur)="trim(IDS.LAST_NAME)"
             (paste)="
               commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
             "
-          />
+          ></app-form-text-field>
         </ion-col>
 
         <!-- First Name -->
         <ion-col size="4">
           <app-form-text-field
-            class="first-name"
-            [formControlName]="IDS.FIRST_NAME"
+            [labelText]="CONST.LABELS.FIRST_NAME"
+            [maxLength]="30"
+            [form]="userProfileForm"
+            [regexType]="CHARS.ALPHA_SPACE_DASH"
+            [control]="IDS.FIRST_NAME"
             [placeholderText]="CONST.PLACEHOLDER.FIRST_NAME"
-            [regexType]="SPECIAL_CHARS.ALPHA_SPACE_DASH"
-            [requiredInputs]="{
-              labelText: CONST.LABELS.FIRST_NAME,
-              max: 30,
-              min: 0,
-              control: IDS.FIRST_NAME,
-            }"
             (ionBlur)="trim(IDS.FIRST_NAME)"
             (paste)="
               commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
             "
-          />
+          ></app-form-text-field>
         </ion-col>
 
         <!-- User Role -->
         <ion-col size="4">
           <app-form-select
-            class="user-role"
-            [disabled]="!isUserRoleActive"
-            [dropdownPosition]="DropdownPosition.TOP"
+            [label]="CONST.LABELS.USER_ROLE"
+            [options]="roleOptions"
             [formControlName]="IDS.USER_ROLE"
-            [hasAltHeight]="true"
-            [isSearchable]="false"
             [required]="!userProfileForm.get(IDS.USER_ROLE)?.disabled"
-            [requiredInputs]="{
-              label: CONST.LABELS.USER_ROLE,
-              options: roleOptions,
-            }"
-          />
+            [isDisabled]="isUserRoleDisabled"
+            [hasAltHeight]="true"
+          ></app-form-select>
         </ion-col>
       </ion-row>
 
       <!-- Third Row -->
       <ion-row class="wrapper">
-        <!-- Handheld Supervisor -->
-        <ion-col size="3">
-          <app-form-select
-            class="user-supervior"
-            [disabled]="!canEditHandheldSupervisor"
-            [formControlName]="IDS.HH_SUPERVISOR"
-            [isSearchable]="false"
-            [required]="false"
-            [requiredInputs]="{
-              label: CONST.LABELS.HH_SUPERVISOR,
-              options: USER_OPTIONS,
-            }"
-          />
-        </ion-col>
-
         <!-- Group-->
         <ion-col size="3">
           <app-form-select
-            class="user-group"
-            [disabled]="!canEditLocationGroup"
-            [dropdownPosition]="DropdownPosition.TOP"
+            [label]="CONST.LABELS.GROUP"
+            [options]="locationGroups"
             [formControlName]="IDS.GROUP"
-            [hasAltHeight]="true"
             [required]="true"
-            [requiredInputs]="{
-              label: CONST.LABELS.GROUP,
-              options: locationGroups,
-            }"
+            [hasAltHeight]="true"
+            [dropdownPosition]="DropdownPosition.TOP"
+            [isDisabled]="canEditGroup"
             (update)="updateLinkedSites()"
-          />
+          ></app-form-select>
         </ion-col>
 
         <!-- Location -->
         <ion-col size="3">
           <app-form-select
-            class="user-location"
-            [disabled]="!canEditLocation"
-            [dropdownPosition]="DropdownPosition.TOP"
+            [label]="CONST.LABELS.LOCATION"
+            [options]="linkedSites"
             [formControlName]="IDS.LOCATION"
-            [hasAltHeight]="true"
             [required]="true"
-            [requiredInputs]="{
-              label: CONST.LABELS.LOCATION,
-              options: linkedSites(),
-            }"
-          />
+            [hasAltHeight]="true"
+            [isDisabled]="canEditLocation"
+            [dropdownPosition]="DropdownPosition.TOP"
+          ></app-form-select>
+        </ion-col>
+
+        <!-- Language -->
+        <ion-col size="3">
+          <app-form-select
+            [label]="CONST.LABELS.LANGUAGE"
+            [options]="LANGS"
+            [formControlName]="IDS.LANGUAGE"
+            [required]="true"
+            [hasAltHeight]="true"
+            [dropdownPosition]="DropdownPosition.TOP"
+          ></app-form-select>
         </ion-col>
 
         <!-- Active -->
         <ion-col size="3">
           <app-form-select
-            class="user-status"
-            [disabled]="!canEditUserActive"
+            [label]="CONST.LABELS.ACTIVE"
+            [options]="USER_OPTIONS"
             [formControlName]="IDS.ACTIVE"
+            [required]="true"
             [hasAltHeight]="true"
             [hasSmallSelect]="true"
-            [isSearchable]="false"
-            [required]="true"
-            [requiredInputs]="{
-              label: CONST.LABELS.ACTIVE,
-              options: USER_OPTIONS,
-            }"
-          />
+          ></app-form-select>
         </ion-col>
       </ion-row>
     </form>
@@ -262,42 +224,6 @@
 
       <!-- Row 3-->
       <ion-row class="wrapper">
-        <!-- HH_Supervisor -->
-        <ion-col size="3">
-          <div class="profile-headers">{{ CONST.LABELS.HH_SUPERVISOR }}</div>
-          <div class="profile-values">
-            @switch (userProfileForm.get(IDS.HH_SUPERVISOR)?.value) {
-              @case (IMAGE_OPTIONS.ACTIVE) {
-                <div class="option">
-                  <img
-                    alt="active"
-                    class="select-icons active-icon"
-                    src="assets/check-circle.svg"
-                  />
-                </div>
-              }
-              @case (IMAGE_OPTIONS.DEACTIVATED) {
-                <div class="option">
-                  <img
-                    alt="cancel"
-                    class="select-icons deactivated-icon"
-                    src="assets/cancel.svg"
-                  />
-                </div>
-              }
-              @default {
-                <div class="option">
-                  <img
-                    alt="cancel"
-                    class="select-icons deactivated-icon"
-                    src="assets/cancel.svg"
-                  />
-                </div>
-              }
-            }
-          </div>
-        </ion-col>
-
         <!-- Group -->
         <ion-col size="3">
           <div class="profile-headers">{{ CONST.LABELS.GROUP }}</div>
@@ -314,6 +240,14 @@
           </div>
         </ion-col>
 
+        <!-- Language -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.LANGUAGE }}</div>
+          <div class="profile-values">
+            {{ viewLanguage }}
+          </div>
+        </ion-col>
+
         <!-- Active User -->
         <ion-col size="3">
           <div class="profile-headers">{{ CONST.LABELS.ACTIVE }}</div>
@@ -322,18 +256,18 @@
               @case (IMAGE_OPTIONS.ACTIVE) {
                 <div class="option">
                   <img
-                    alt="active"
                     class="select-icons active-icon"
-                    src="assets/check-circle.svg"
+                    [src]="IMAGES.ACTIVE"
+                    alt="active"
                   />
                 </div>
               }
               @case (IMAGE_OPTIONS.DEACTIVATED) {
                 <div class="option">
                   <img
-                    alt="cancel"
                     class="select-icons deactivated-icon"
-                    src="assets/cancel.svg"
+                    [src]="IMAGES.CANCEL"
+                    alt="cancel"
                   />
                 </div>
               }
@@ -357,12 +291,12 @@
         <ion-button
           class="reset-button"
           fill="outline"
-          id="button-text"
-          onkeypress="initializeForm()"
           size="default"
-          [class]="{ 'is-disabled': userProfileForm.pristine }"
-          [disabled]="userProfileForm.pristine"
+          id="button-text"
           (click)="initializeForm()"
+          onkeypress="initializeForm()"
+          [disabled]="userProfileForm.pristine"
+          [ngClass]="{ 'is-disabled': userProfileForm.pristine }"
         >
           {{ CONST.BUTTONS.RESET }}
         </ion-button>
@@ -373,11 +307,11 @@
           <ion-button
             class="continue-button"
             id="button-text"
-            onkeypress="onButtonClick()"
             size="default"
-            [class]="{ 'is-disabled': isButtonDisabled }"
-            [disabled]="isButtonDisabled"
             (click)="onButtonClick()"
+            onkeypress="onButtonClick()"
+            [disabled]="isButtonDisabled"
+            [ngClass]="{ 'is-disabled': isButtonDisabled }"
           >
             {{ CONST.BUTTONS.SAVE }}
           </ion-button>
@@ -389,15 +323,19 @@
     @if (modalStatus === FORM_STATUS.VIEW_EDIT) {
       <ion-col offset="8" size="2">
         <ion-button
-          class="edit-button"
           id="button-text"
-          onkeypress="onButtonClick()"
+          class="edit-button"
           size="default"
-          [class]="{ 'is-disabled': isButtonDisabled }"
-          [disabled]="isButtonDisabled"
+          onkeypress="onButtonClick()"
           (click)="onButtonClick()"
+          [disabled]="isButtonDisabled"
+          [ngClass]="{ 'is-disabled': isButtonDisabled }"
         >
-          <ion-icon class="icon" slot="icon-only" src="assets/edit-white.svg" />
+          <ion-icon
+            class="icon"
+            slot="icon-only"
+            [src]="IMAGES.EDIT_WHITE"
+          ></ion-icon>
         </ion-button>
       </ion-col>
     }
@@ -407,18 +345,18 @@
       <ion-col offset="8" size="2">
         <ion-button
           class="save-button"
-          id="button-text"
-          onkeypress="onButtonClick()"
           size="default"
-          [class]="{ 'is-disabled': isButtonDisabled }"
-          [disabled]="isButtonDisabled"
+          id="button-text"
           (click)="onButtonClick()"
+          onkeypress="onButtonClick()"
+          [disabled]="isButtonDisabled"
+          [ngClass]="{ 'is-disabled': isButtonDisabled }"
         >
           <ion-icon
             class="icon icon-save"
             slot="icon-only"
-            src="assets/save-on.svg"
-          />
+            [src]="IMAGES.SAVE_ON"
+          ></ion-icon>
         </ion-button>
       </ion-col>
     }

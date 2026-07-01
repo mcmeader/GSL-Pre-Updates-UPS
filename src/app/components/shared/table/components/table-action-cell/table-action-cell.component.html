@@ -1,36 +1,28 @@
-@if (requiredInputs().hasDeleteButton || requiredInputs().hasEditButton) {
+@if (hasDeleteButton || hasEditButton) {
   <div class="row">
-    @if (requiredInputs().hasEditButton) {
+    @if (hasEditButton) {
       <button
         class="button-for-icons action-edit-icon"
-        [disabled]="requiredInputs().editButtonDisabled"
-        (click)="emitEditButton.emit()"
+        [disabled]="editButtonDisabled"
+        (click)="clickEdit(data)"
       >
         <ion-icon
+          [src]="editButtonDisabled ? IMAGE.EDIT : IMAGE.EDIT_BLUE"
           class="action-edit-icon"
-          [src]="
-            requiredInputs().editButtonDisabled
-              ? 'assets/edit.svg'
-              : 'assets/edit-blue.svg'
-          "
-        />
+        ></ion-icon>
       </button>
     }
-    @if (requiredInputs().hasDeleteButton) {
+    @if (hasDeleteButton) {
       <button
         class="button-for-icons"
-        [disabled]="requiredInputs().deleteButtonDisabled"
-        (click)="emitDeleteButton.emit()"
+        [disabled]="deleteButtonDisabled"
+        (click)="clickDelete(data)"
       >
         <ion-icon
-          [class.active]="!requiredInputs().deleteButtonDisabled"
+          [src]="deleteButtonDisabled ? IMAGE.DELETE_INACTIVE : IMAGE.DELETE"
           class="action-delete-icon"
-          [src]="
-            requiredInputs().deleteButtonDisabled
-              ? 'assets/trash-red-inactive.svg'
-              : 'assets/trash-red.svg'
-          "
-        />
+          [ngClass]="{ active: !deleteButtonDisabled }"
+        ></ion-icon>
       </button>
     }
   </div>

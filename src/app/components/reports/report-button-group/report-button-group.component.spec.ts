@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { RolePermissionsUtils } from 'src/app/core/utils/role-permissions/role-permissions.utils';
 import { ReportButtonGroupComponent } from './report-button-group.component';
 
 describe('ReportButtonGroupComponent', () => {
@@ -6,9 +9,9 @@ describe('ReportButtonGroupComponent', () => {
   let fixture: ComponentFixture<ReportButtonGroupComponent>;
 
   beforeEach(async () => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     await TestBed.configureTestingModule({
-      imports: [ReportButtonGroupComponent],
+      declarations: [ReportButtonGroupComponent],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
           provide: RolePermissionsUtils,
@@ -16,7 +19,9 @@ describe('ReportButtonGroupComponent', () => {
         },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
     fixture = TestBed.createComponent(ReportButtonGroupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -28,7 +33,7 @@ describe('ReportButtonGroupComponent', () => {
 
   describe('buttonClicked', () => {
     it('should emit buttonClick when clicked', () => {
-      const buttonSpy = vi.spyOn(component.emitButtonGroupClick, 'emit');
+      const buttonSpy = spyOn(component.emitButtonGroupClick, 'emit');
       component.buttonClicked({ text: '', downloadOnly: false });
       expect(buttonSpy).toHaveBeenCalledWith({ text: '', downloadOnly: false });
     });

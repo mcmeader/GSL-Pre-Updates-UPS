@@ -1,55 +1,51 @@
-import { Component, inject, input, output } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
-import { InputType } from '@enums/input-type.enum';
-import {
-  IonButton,
-  IonCol,
-  IonIcon,
-  IonInput,
-  IonRow,
-} from '@ionic/angular/standalone';
-import { SortType } from '@models/common/table-column.model';
-import { CommonUtils } from '@utils/common/common.utils';
-import { RequiredInputs } from './table-search.model';
+import { Component, Input, output } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { InputType, SpecialCharacters } from 'src/app/core/enums';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { IMAGE_SRC } from '../../../shared-constants';
 
 @Component({
   selector: 'app-table-search-component',
-  imports: [IonRow, IonCol, IonInput, IonIcon, IonButton, ReactiveFormsModule],
   templateUrl: './table-search.component.html',
   styleUrls: ['./table-search.component.scss'],
+  standalone: false,
 })
 export class TableSearchComponent {
-  private readonly commonUtils = inject(CommonUtils);
+  //Required Fields
+  @Input({ required: true }) columnName!: string;
+  @Input({ required: true }) control!: FormControl;
 
-  readonly requiredInputs = input.required<RequiredInputs>();
-  readonly autoCapitalizeCharacters = input<boolean>(false);
-  readonly isSort = input<boolean>(false);
+  //Optional Inputs
+  @Input() allowedSpecialChars: SpecialCharacters =
+    SpecialCharacters.ALPHABET_NUMBER;
+  @Input() maxLength = 6;
+  @Input() inputType = InputType.text;
+  @Input() autoCapitalizeCharacters = true;
+  @Input() placeholder = '';
+  //Align header text left, otherwise align right
+  @Input() rightAlign = false;
 
-  readonly emitSearch = output<KeyboardEvent>();
-  readonly sortChange = output<SortType>();
+  //Outputs
+  emitSearch = output<KeyboardEvent>();
 
+  readonly IMAGE_SRC = IMAGE_SRC;
   readonly InputType = InputType;
-  isAscOrder = false;
-  showCancelButton = false;
 
-  clearText(): void {
-    this.requiredInputs().control.setValue('');
-    this.emitSearch.emit(this.requiredInputs().control.value);
-  }
+  constructor(private readonly commonUtils: CommonUtils) {}
 
-  onSortChange(): void {
-    this.isAscOrder = !this.isAscOrder;
-    this.sortChange.emit(this.isAscOrder ? 'asc' : 'desc');
+  search(event: KeyboardEvent): void {
+    this.emitSearch.emit(event);
   }
 
   preventSpecialCharacters(event: KeyboardEvent): boolean {
     return this.commonUtils.preventSpecialCharacters(
       event,
-      this.requiredInputs().allowedSpecialChars,
+      this.allowedSpecialChars,
     );
   }
 
-  search(event: KeyboardEvent): void {
-    this.emitSearch.emit(event);
+  clearText() {
+    this.control.setValue('');
+    this.emitSearch.emit(this.control.value);
   }
 }

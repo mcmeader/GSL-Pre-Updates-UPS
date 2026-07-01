@@ -44,7 +44,7 @@
 
       input {
         caret-color: black;
-        height: 2.5rem;
+        height: 40px;
         border-radius: 3px;
         font-weight: 400;
       }
@@ -83,5 +83,5 @@
 
 //Modify base ionic components
 .input-fill-outline.sc-ion-input-md-h {
-  min-height: 2.5rem;
+  min-height: 40px;
 }

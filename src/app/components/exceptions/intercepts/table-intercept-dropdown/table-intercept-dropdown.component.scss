@@ -1,0 +1,64 @@
+.container {
+  .header-label {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 19px;
+    letter-spacing: 0em;
+    text-align: left;
+  }
+
+  .header-instructions {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    line-height: 19px;
+    letter-spacing: 0em;
+    text-align: left;
+    margin-bottom: 1.5rem;
+  }
+
+  .data-row {
+    border-left: 5px outset #bbb7b7;
+    margin: 1.5rem 0 0 2.25rem;
+    padding-left: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 6.75rem;
+
+    .row-details {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+
+      .row-item {
+        width: 10rem;
+      }
+
+      .header-data {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-size: 14px;
+        font-weight: bold;
+        line-height: 16px;
+        letter-spacing: 0em;
+        text-align: left;
+        margin-bottom: 0.5rem;
+      }
+    }
+  }
+
+  .future-date {
+    margin: 1.5rem 0 0 2.25rem;
+    padding-left: 1.5rem;
+
+    .header-data {
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 16px;
+      letter-spacing: 0em;
+      text-align: left;
+      margin-bottom: 0.5rem;
+      margin-right: 1rem;
+    }
+  }
+}

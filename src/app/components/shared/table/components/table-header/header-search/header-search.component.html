@@ -4,13 +4,14 @@
       #input
       fill="outline"
       class="input"
-      [disabled]="isDisabled()"
+      [disabled]="isDisabled"
       [placeholder]="DISP_CONSTANTS.SEARCH_HERE"
-      [maxlength]="20"
+      [maxlength]="18"
+      [style.text-transform]="displayUppercase ? 'uppercase' : null"
       (ionFocus)="showCancelButton = true"
       (ionBlur)="showCancelButton = false"
       (ionInput)="sendTextChange($event)"
-    />
+    ></ion-input>
     <div
       class="clear-search-text-icons"
       onkeypress="clearSearch()"
@@ -18,10 +19,8 @@
     >
       <img
         alt="clear-search"
-        [src]="
-          showCancelButton ? 'assets/clearTextField.svg' : 'assets/search.svg'
-        "
-        [class.active-click]="showCancelButton"
+        [src]="showCancelButton ? IMAGES.CLEAR : IMAGES.SEARCH"
+        [ngClass]="{ 'active-click': showCancelButton }"
       />
     </div>
   </ion-col>

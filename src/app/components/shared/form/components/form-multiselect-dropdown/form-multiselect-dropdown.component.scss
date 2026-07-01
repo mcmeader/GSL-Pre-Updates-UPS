@@ -1,0 +1,16 @@
+.multiselect-dropdown-container {
+  box-shadow: 0px 3px 5px #979797;
+  & ion-item-group {
+    & ion-item {
+      font-size: 14px;
+    }
+
+    & ion-checkbox {
+      margin-right: 1rem;
+      margin-left: -0.5rem;
+      --background-checked: #212121;
+      --border-color: #212121;
+      --border-color-checked: #212121;
+    }
+  }
+}

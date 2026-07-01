@@ -1,15 +1,13 @@
 <div
-  [class.disabled]="isDisabled()"
   class="filter-wrapper"
-  (click)="!isDisabled() ? clearFilterEvent.emit() : null"
+  [ngClass]="{ disabled: isDisabled }"
+  (click)="clearFilter()"
 >
   <img
-    [class.disabled]="isDisabled()"
-    alt="filter"
     class="filter-icon"
-    [src]="
-      isDisabled() ? 'assets/inactive-filter.svg' : 'assets/active-filter.svg'
-    "
+    alt="filter"
+    [ngClass]="{ disabled: isDisabled }"
+    [src]="isDisabled ? IMAGES.FILTER_INACTIVE : IMAGES.FILTER_ACTIVE"
   />
   <div class="text">
     {{ DISP_CONSTS.BUTTON_TEXT }}

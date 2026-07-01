@@ -1,16 +1,17 @@
-import { Component, input } from '@angular/core';
-import { IonCol, IonRow } from '@ionic/angular/standalone';
+import { Component, Input } from '@angular/core';
+import { IMAGE_SRC } from '../../../shared-constants';
 
 @Component({
   selector: 'app-table-sorting-box',
   templateUrl: './table-sorting-box.component.html',
   styleUrls: ['./table-sorting-box.component.scss'],
-  imports: [IonRow, IonCol],
+  standalone: false,
 })
 export class TableSortingBoxComponent {
-  readonly sortAddedAsc = input.required<boolean>();
-  readonly title = input.required<string>();
-  readonly rightAlign = input(false);
-  readonly width = input(146);
-  readonly customClass = input('');
+  @Input() sortAddedAsc!: boolean;
+  @Input() title!: string;
+  @Input() rightAlign = false;
+  @Input() width = 146;
+  @Input() customClass = '';
+  readonly IMAGE_SRC = IMAGE_SRC;
 }

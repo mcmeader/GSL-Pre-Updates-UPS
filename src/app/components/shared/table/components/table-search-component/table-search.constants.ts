@@ -1,4 +1,4 @@
-import { Items } from '@common-models/items.model';
+import { Items } from 'src/app/core/models/common/items.model';
 
 export type StatusChange = {
   column: string;

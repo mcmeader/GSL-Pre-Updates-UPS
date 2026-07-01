@@ -1,8 +1,4 @@
-import type {
-  AbstractControl,
-  ValidationErrors,
-  ValidatorFn,
-} from '@angular/forms';
+import { ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 
 export function appDuplicatedValueValidator(
   receivedData: string[],

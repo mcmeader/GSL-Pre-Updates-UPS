@@ -1,58 +1,46 @@
-<div class="user-admin">
+<body class="user-admin">
   <app-table-header
-    [addItemInput]="{
-      hasIcon: requiredInputs().isAdminSearch && canAddUsers,
-      disabled: false,
-    }"
-    [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
-    [headerInput]="{
-      hasHeader: true,
-      headerText: requiredInputs().headerText,
-    }"
-    [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 10 }"
-    [radioInput]="{
-      hasRadioButton: requiredInputs().hasRadioButton,
-      firstOptionValue: firstOption()?.value ?? '',
-      firstOptionName: firstOption()?.name ?? '',
-      secondOptionValue: secondOption()?.value ?? '',
-      secondOptionName: secondOption()?.name ?? '',
-      radioHeader: radioInput()?.header ?? '',
-      radioModel: radioInput()?.model ?? '',
-    }"
-    (addItemEvent)="addUser()"
+    [headerText]="headerText"
+    [hasRadioButton]="hasRadioButton"
+    [radioHeader]="radioHeader"
+    [firstOptionValue]="firstOptionValue"
+    [firstOptionName]="firstOptionName"
+    [secondOptionValue]="secondOptionValue"
+    [secondOptionName]="secondOptionName"
+    [radioModel]="radioModel"
+    [filterDisabled]="!isFilterEnabled"
+    [hasAddItem]="isAdminSearch"
+    [addItemDisabled]="!canAddUsers"
+    [rightPadding]="10"
+    (exportRadioButtonChange)="emitRadioButtonChange($event)"
     (clearFilterEvent)="clearAllFilters()"
     (exportExcelEvent)="exportExcel()"
-    (exportRadioButtonChange)="emitRadioButtonChange($event)"
-  />
+    (addItemEvent)="addUser()"
+  ></app-table-header>
   <div
-    [class.admin-search-screen]="requiredInputs().isAdminSearch"
     class="user-admin-table-container"
+    [ngClass]="{ 'admin-search-screen': isAdminSearch }"
   >
-    <table class="user-admin-table" mat-table [dataSource]="dataSource">
+    <table mat-table class="user-admin-table" [dataSource]="dataSource">
       <caption>
         User Admin
       </caption>
       <!-- User ID -->
       <ng-container matColumnDef="loginId">
-        <th *matHeaderCellDef id="user-id-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="user-id-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.USER_ID,
-              control: userIdData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 10,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
+            [columnName]="COLUMNTEXT.USER_ID"
+            [control]="userIdData.formControl"
+            [maxLength]="10"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
           headers="user-id-headers"
+          class="left-data-column"
           mat-cell
+          *matCellDef="let admin"
           onkeypress="viewUser(admin)"
           (click)="viewUser(admin)"
         >
@@ -64,55 +52,42 @@
 
       <!-- Employee ID -->
       <ng-container matColumnDef="employeeId">
-        <th *matHeaderCellDef id="employee-id-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="employee-id-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.EMPLOYEE_ID,
-              control: employeeIdData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 15,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
+            [columnName]="COLUMNTEXT.EMPLOYEE_ID"
+            [control]="employeeIdData.formControl"
+            [maxLength]="15"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
           headers="employee-id-headers"
+          class="left-data-column"
           mat-cell
-          onkeypress="viewUser(admin)"
-          (click)="viewUser(admin)"
+          *matCellDef="let admin"
         >
-          <a class="selectable">
-            {{ admin.employeeId }}
-          </a>
+          {{ admin.employeeId }}
         </td>
       </ng-container>
 
       <!-- Last name -->
       <ng-container matColumnDef="familyName">
-        <th *matHeaderCellDef id="last-name-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="last-name-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LAST_NAME,
-              control: lastNameData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 30,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_ONLY,
-            }"
+            [columnName]="COLUMNTEXT.LAST_NAME"
+            [control]="lastNameData.formControl"
+            [maxLength]="30"
+            [allowedSpecialChar]="CHARS.ALPHABET_ONLY"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
           headers="last-name-headers"
           mat-cell
+          *matCellDef="let admin"
+          class="left-data-column"
         >
           {{ admin.familyName }}
         </td>
@@ -120,106 +95,96 @@
 
       <!-- First name -->
       <ng-container matColumnDef="givenName">
-        <th *matHeaderCellDef id="first-name-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="first-name-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.FIRST_NAME,
-              control: firstNameData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 30,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_ONLY,
-            }"
+            [columnName]="COLUMNTEXT.FIRST_NAME"
+            [control]="firstNameData.formControl"
+            [maxLength]="30"
+            [allowedSpecialChar]="CHARS.ALPHABET_ONLY"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="first-name-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="first-name-headers"
+          class="left-data-column"
         >
           {{ admin.givenName }}
         </td>
       </ng-container>
 
       <!-- Location Group -->
-      <ng-container matColumnDef="locationGroupCode">
-        <th *matHeaderCellDef id="location-group-headers" mat-header-cell>
+      <ng-container matColumnDef="locationGroup">
+        <th mat-header-cell *matHeaderCellDef id="location-group-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LOCATION_GROUP,
-              control: locationGroupData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 19,
-              allowedSpecialChars: SPECIAL_CHARS.ADDRESS,
-            }"
+            [columnName]="COLUMNTEXT.LOCATION_GROUP"
+            [control]="locationGroupData.formControl"
+            [maxLength]="19"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="location-group-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="location-group-headers"
+          class="left-data-column"
         >
-          {{ admin.locationGroupCode }}
+          {{ admin.locationGroup }}
         </td>
       </ng-container>
 
       <!-- Location -->
-      <ng-container matColumnDef="locationCode">
-        <th *matHeaderCellDef id="location-headers" mat-header-cell>
+      <ng-container matColumnDef="location">
+        <th mat-header-cell *matHeaderCellDef id="location-headers">
           <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LOCATION,
-              control: locationData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 19,
-              allowedSpecialChars: SPECIAL_CHARS.ADDRESS,
-            }"
+            [columnName]="COLUMNTEXT.LOCATION"
+            [control]="locationData.formControl"
+            [maxLength]="19"
+            [allowedSpecialChar]="CHARS.ADDRESS"
             (emitSearch)="search()"
-          />
+          ></app-table-search-component>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="location-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="location-headers"
+          class="left-data-column"
         >
-          {{ admin.locationCode }}
+          {{ admin.location }}
         </td>
       </ng-container>
 
       <!-- User Role -->
       <ng-container matColumnDef="roleName">
-        <th *matHeaderCellDef id="user-role-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="user-role-headers">
           <app-table-header-dropdown
-            [requiredInputs]="{
-              columnText: COLUMNTEXT.USER_ROLE,
-              searchResults: roles,
-              resetData: resetSelectDropdowns,
-              textInputWidth: 175,
-            }"
-            (checkboxesUpdated)="
-              onStatusChangeForDropdown($event, userRoleData)
+            [columnText]="COLUMNTEXT.USER_ROLE"
+            [itemId]="userRoleData.itemId"
+            [searchResults]="roles"
+            [resetData]="resetSelectDropdowns"
+            [showDropdown]="dropdownOpen[0]"
+            (focusEvent)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, -2)
             "
             (dropdownChange)="
               dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
             "
-          />
+            (checkboxesUpdated)="
+              onStatusChangeForDropdown($event, userRoleData)
+            "
+          >
+          </app-table-header-dropdown>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="user-role-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="user-role-headers"
+          class="left-data-column"
         >
           {{ admin.roleName }}
         </td>
@@ -227,7 +192,7 @@
 
       <!-- Email -->
       <ng-container matColumnDef="email">
-        <th *matHeaderCellDef id="email-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="email-headers">
           <ion-row class="th-text"> {{ COLUMNTEXT.EMAIL }} </ion-row>
           <ion-row class="search-wrapper">
             <div class="search-header-labels"></div>
@@ -235,10 +200,10 @@
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="email-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="email-headers"
+          class="left-data-column"
         >
           {{ admin.email }}
         </td>
@@ -246,64 +211,60 @@
 
       <!-- Last Logged In-->
       <ng-container matColumnDef="lastLoggedIn">
-        <th *matHeaderCellDef id="last-login-headers" mat-header-cell>
-          <app-table-search-component
-            [requiredInputs]="{
-              columnName: COLUMNTEXT.LAST_LOGIN,
-              control: lastLoginData.formControl,
-              rightAlign: false,
-              placeholder: '',
-              max: 19,
-              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
-            }"
-            (emitSearch)="search()"
-          />
+        <th
+          *matHeaderCellDef
+          mat-header-cell
+          id="last-login-headers"
+          onKeyDown="sortData(displayedColumns[8])"
+          (click)="sortData(displayedColumns[8])"
+        >
+          <app-table-sorting-box
+            [title]="COLUMNTEXT.LAST_LOGIN"
+            [sortAddedAsc]="sortLastUsedAsc"
+          ></app-table-sorting-box>
         </th>
         <td
-          *matCellDef="let admin"
-          class="left-data-column"
-          headers="last-login-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="last-login-headers"
+          class="left-data-column"
         >
-          {{ admin.lastLoggedIn ?? "" }}
+          {{ admin.lastLoggedIn }}
         </td>
       </ng-container>
 
       <!-- Status -->
       <ng-container matColumnDef="enabled">
-        <th *matHeaderCellDef id="status-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="status-headers">
           <app-table-dropdown-status
-            [requiredInputs]="{
-              header: CONSTS.ACTIVE,
-              data: statusData,
-              resetData: resetSelectDropdowns,
-              showDropdown: dropdownOpen[1] ?? false,
-            }"
+            [header]="COLUMNTEXT.STATUS"
+            [data]="statusData"
+            [resetData]="resetSelectDropdowns"
+            [showDropdown]="dropdownOpen[1]"
             (dropdownChange)="
               dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
             "
             (emitStatusChange)="onStatusChangeForDropdown($event, statusData)"
-          />
+          >
+          </app-table-dropdown-status>
         </th>
 
         <td
-          *matCellDef="let admin"
-          class="extra-left-data-column"
-          headers="status-headers"
           mat-cell
+          *matCellDef="let admin"
+          headers="status-headers"
+          class="extra-left-data-column"
         >
           <img
+            [src]="admin.enabled ? IMAGE.ACTIVE : IMAGE.CANCEL"
             alt="admin-status"
-            [src]="
-              admin.enabled ? 'assets/check-circle.svg' : 'assets/cancel.svg'
-            "
           />
         </td>
       </ng-container>
 
       <!-- Actions -->
       <ng-container matColumnDef="action">
-        <th *matHeaderCellDef id="action-headers" mat-header-cell>
+        <th mat-header-cell *matHeaderCellDef id="action-headers">
           <ion-row class="th-text">
             <span>{{ CONSTS.ACTIONS }}</span>
           </ion-row>
@@ -311,36 +272,32 @@
             <div class="search-header-labels"></div>
           </ion-row>
         </th>
-        <td *matCellDef="let admin" headers="action-headers" mat-cell>
+        <td mat-cell *matCellDef="let admin" headers="action-headers">
           @if (canEditUsers || canDeleteUsers) {
             <app-table-action-cell
-              [requiredInputs]="{
-                data: admin,
-                hasEditButton: true,
-                editButtonDisabled: !canEditUsers,
-                hasDeleteButton: true,
-                deleteButtonDisabled: !canDeleteUsers || admin.enabled === true,
-              }"
-              (emitDeleteButton)="removeUser(admin)"
+              [data]="admin"
+              [editButtonDisabled]="!canEditUsers"
+              [deleteButtonDisabled]="!canDeleteUsers || admin.enabled === true"
               (emitEditButton)="editUser(admin)"
-            />
+              (emitDeleteButton)="removeUser(admin)"
+            ></app-table-action-cell>
           }
         </td>
       </ng-container>
 
-      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
       <tr
+        mat-row
         *matRowDef="let row; columns: displayedColumns"
         [class.selectedRow]="selectedUser === row"
-        mat-row
       ></tr>
 
-      <tr *matNoDataRow class="mat-row no-data-row">
-        <td [attr.colspan]="displayedColumns.length" class="mat-cell no-border">
-          <app-no-results-found />
+      <tr class="mat-row no-data-row" *matNoDataRow>
+        <td class="mat-cell no-border" [attr.colspan]="displayedColumns.length">
+          <app-no-results-found></app-no-results-found>
         </td>
       </tr>
     </table>
   </div>
-  <app-table-pagination [datasource]="dataSource" />
-</div>
+  <app-table-pagination [datasource]="dataSource"></app-table-pagination>
+</body>

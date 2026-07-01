@@ -1,29 +1,23 @@
 <ion-card
   class="container"
-  (click)="emitButtonClick.emit($event)"
-  (onkeypress)="emitButtonClick.emit($event)"
+  (click)="emitButtonClick.emit()"
+  onkeypress="emitButtonClick.emit()"
 >
   <ion-row class="row">
     <ion-col
       class="text ion-no-padding"
-      [size]="
-        requiredInputs().hasDownloadIcon || requiredInputs().hasArrowIcon
-          ? 11
-          : 12
-      "
+      [size]="hasDownloadIcon || hasArrowIcon ? 11 : 12"
     >
-      {{ requiredInputs().buttonText }}
+      {{ buttonText }}
     </ion-col>
-
-    @if (requiredInputs().hasDownloadIcon) {
-      <ion-col class="icon-col" [size]="1">
-        <ion-icon class="icon" src="assets/download.svg" />
+    @if (hasDownloadIcon) {
+      <ion-col [size]="1" class="icon-col">
+        <ion-icon class="icon" [src]="IMAGES.DOWNLOAD"></ion-icon>
       </ion-col>
     }
-
-    @if (requiredInputs().hasArrowIcon) {
-      <ion-col class="icon-col" [size]="1">
-        <ion-icon class="icon" src="assets/arrow-vector.svg" />
+    @if (hasArrowIcon) {
+      <ion-col [size]="1" class="icon-col arrow-icon-col">
+        <ion-icon class="icon" [src]="IMAGES.ARROW_RIGHT"></ion-icon>
       </ion-col>
     }
   </ion-row>

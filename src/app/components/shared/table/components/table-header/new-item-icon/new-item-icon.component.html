@@ -1,17 +1,17 @@
 <ion-button
-  [class.disabled]="isDisabled()"
-  class="icon-button"
   expand="block"
-  [disabled]="isDisabled()"
-  (click)="addItem.emit()"
+  class="icon-button"
+  [disabled]="isDisabled"
+  [ngClass]="{ disabled: isDisabled }"
+  (click)="clickAddItem()"
 >
-  <div [class.disabled]="isDisabled()" class="icon-container">
+  <div class="icon-container" [ngClass]="{ disabled: isDisabled }">
     <ion-icon
-      [class.disabled]="isDisabled()"
-      class="icon"
       slot="start"
-      src="assets/add-white.svg"
-    />
+      class="icon"
+      [ngClass]="{ disabled: isDisabled }"
+      [src]="IMAGES.ADD_WHITE"
+    ></ion-icon>
   </div>
   {{ DISP_CONSTANTS.ADD_BUTTON_TEXT }}
 </ion-button>

@@ -1,0 +1,41 @@
+.line-seperator {
+  background: #cccccc;
+  height: 100%;
+  width: 1px;
+  margin: auto 32px;
+}
+
+.address-form-container {
+  overflow-y: auto;
+}
+
+.footer {
+  margin: 16px 0;
+  justify-content: space-between !important;
+
+  .back-btn {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    text-transform: none;
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  .next-btn {
+    --background: #2196f3;
+    --color: #fff;
+    --box-shadow: none;
+    width: 88px;
+    height: 35px;
+    text-transform: capitalize;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 19px;
+
+    &.btn-disable {
+      --background: #aaaaaa;
+      opacity: 1;
+    }
+  }
+}

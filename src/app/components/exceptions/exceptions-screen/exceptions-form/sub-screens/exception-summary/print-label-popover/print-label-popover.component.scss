@@ -1,0 +1,14 @@
+.action-list {
+  padding: 0;
+  .action-item {
+    --min-height: 32px;
+    cursor: pointer;
+    .item-label {
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 16px;
+      color: #212121;
+      margin: 0;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+@switch (currentFormStep) {
+  @case (formStepEnum.EXCEPTION) {
+    <app-exception-entry
+      [addExceptionsForm]="addExceptionsForm"
+      [currentUser]="currentUser"
+      [currentLocation]="currentLocation"
+      [isNextButton]="isAddressCorrection || isRTSForm || hasPtnNumber"
+      [showAdditionalInfo]="showAdditionalEntryInfo"
+      (buttonClick)="buttonClick($event)"
+      (updateNextStep)="updateNextStep()"
+    ></app-exception-entry>
+  }
+  @case (formStepEnum.RTS) {
+    <app-rts-form
+      [form]="addExceptionsForm"
+      [isNextButton]="true"
+      (buttonClick)="buttonClick($event)"
+    ></app-rts-form>
+  }
+  @case (formStepEnum.ADDRESS_CORR) {
+    <app-rts-form
+      [form]="addExceptionsForm"
+      [isNextButton]="hasPtnNumber"
+      [isAddressCorrection]="true"
+      (buttonClick)="buttonClick($event)"
+    ></app-rts-form>
+  }
+  @case (formStepEnum.ADDITIONAL_INFO) {
+    <app-additional-info-form
+      [infoForm]="additionalInfoForm"
+      [isNextButton]="false"
+      (buttonClick)="buttonClick($event)"
+    ></app-additional-info-form>
+  }
+  @case (formStepEnum.SUMMARY) {
+    <app-exception-summary
+      [displayData]="summaryDisplayData"
+      [labelData]="labels"
+      (buttonClick)="buttonClick($event)"
+    ></app-exception-summary>
+  }
+}

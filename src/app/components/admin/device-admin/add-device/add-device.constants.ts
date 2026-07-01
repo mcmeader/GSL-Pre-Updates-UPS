@@ -1,5 +1,5 @@
-import { IOption } from '@shared/form/form-select/form-select.model';
-import { STATUS_OPTIONS } from '@shared/shared-constants';
+import { IOption } from 'src/app/components/shared/form/components/form-select/form-select.component';
+import { STATUS_OPTIONS } from 'src/app/components/shared/shared-constants';
 
 export const CONSTS = {
   HEADER: $localize`Add Device`,

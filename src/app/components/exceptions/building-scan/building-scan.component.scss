@@ -1,0 +1,271 @@
+.building-scan-page {
+  padding: 40px 50px;
+  background: #fafafb;
+
+  .heading {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 38px;
+    color: #212121;
+    margin-bottom: 79px;
+  }
+
+  .left-container {
+    padding-left: 2rem;
+
+    .building-scan-card {
+      box-shadow: none;
+      margin: 0;
+      border: 1px solid #cccccc;
+      padding: 2rem;
+      --background: transparent;
+
+      .title {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 24px;
+        line-height: 28px;
+        color: #363636;
+      }
+
+      .scan-type-dropdown-container {
+        ::ng-deep {
+          .scan-type-dropdown {
+            label {
+              font-size: 14px !important;
+              color: #212121 !important;
+              margin-bottom: 0;
+              .required-field {
+                font-size: 14px;
+              }
+            }
+
+            .custom-select {
+              margin-top: 6px;
+              .ng-select-container {
+                height: 45px !important;
+                .ng-arrow-wrapper {
+                  padding-right: 2rem;
+                  .ng-arrow {
+                    border-color: #282829 transparent transparent;
+                    border-width: 6.5px 8px 2.5px;
+                  }
+                }
+              }
+              &.ng-select-opened {
+                .ng-select-container .ng-arrow {
+                  border-color: transparent transparent #282829;
+                  border-width: 0 8px 6.5px;
+                }
+              }
+            }
+            .validation-message {
+              font-size: 14px !important;
+              margin-top: 8px !important;
+            }
+          }
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0;
+
+        .big-label {
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 16px;
+          color: #212121;
+          margin-bottom: 0;
+          height: 4.125rem;
+        }
+
+        .required-field {
+          color: #cc0000;
+          font-size: 14px;
+        }
+
+        .form-text-area {
+          --highlight-height: 0;
+          --padding-end: 0;
+          --padding-start: 0.5rem;
+          --padding-bottom: 0.9rem;
+          --padding-top: 0.9rem;
+          --placeholder-font-weight: 400;
+          border-radius: 2px;
+          margin-top: 0.5rem;
+          background-color: white;
+          border: 1px solid #cccccc;
+
+          &.has-error {
+            border-color: #cc0000;
+          }
+        }
+
+        .info-msg {
+          font-size: 12px;
+          line-height: 14px;
+          color: #212121;
+          margin-top: 6px;
+
+          &.has-error {
+            margin-top: 9px;
+            color: #cc0000;
+          }
+        }
+      }
+
+      .action-btns {
+        margin-top: 2rem;
+
+        .clear-btn {
+          --border-color: #aaaaaa;
+          --color: #aaaaaa;
+          --border-width: 1px;
+          width: 68px;
+          height: 35px;
+          font-weight: 500;
+          font-size: 16px;
+          line-height: 19px;
+          text-transform: capitalize;
+
+          &.active-clear-btn {
+            --border-color: #2196f3;
+            --color: #2196f3;
+          }
+        }
+
+        .submit-btn {
+          --background: #2196f3;
+          width: 81px;
+          height: 35px;
+          text-transform: capitalize;
+          font-weight: 500;
+          font-size: 16px;
+          line-height: 19px;
+          --box-shadow: none;
+          &[disabled] {
+            --background: #aaaaaa;
+            opacity: 1;
+          }
+        }
+      }
+    }
+  }
+
+  .right-container {
+    padding-right: 2rem;
+
+    .building-scan-table-wrapper {
+      height: 68vh;
+      overflow: auto;
+      border: 1px solid #cccccc;
+
+      .table-title {
+        font-weight: 500;
+        font-size: 24px;
+        line-height: 28px;
+        margin: 32px 32px 20px;
+      }
+
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 14px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 14px !important;
+      }
+
+      ::ng-deep {
+        .building-scan-table {
+          border-spacing: 0 10px;
+          background: transparent;
+          .mat-mdc-header-row {
+            height: 32px;
+            background: #e4e4e4;
+            .mat-mdc-header-cell {
+              border: 1px solid #cccccc;
+            }
+          }
+
+          .mat-mdc-row {
+            height: 59px;
+            &:first-child {
+              .mat-mdc-cell {
+                border-top: none;
+              }
+            }
+            .mat-mdc-cell {
+              border-top: 1px solid #cccccc;
+              border-bottom: 1px solid #cccccc;
+            }
+          }
+
+          .table-heading {
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 16px;
+            text-align: left;
+            color: #212121;
+            margin-bottom: 0;
+          }
+
+          .cdk-row {
+            &:nth-child(odd) {
+              background: #ffffff;
+            }
+            &:nth-child(even) {
+              background: #ededed;
+            }
+          }
+        }
+      }
+
+      .no-results {
+        height: 54vh;
+      }
+    }
+  }
+
+  .pl-13 {
+    padding-left: 13px;
+  }
+
+  .pr-13 {
+    padding-right: 13px;
+  }
+
+  ::ng-deep {
+    app-form-text-field {
+      .input-label {
+        font-size: 14px;
+        line-height: 16px;
+        color: #212121;
+      }
+
+      .form-control {
+        height: 45px;
+        margin-top: 6px;
+      }
+
+      ion-input input {
+        padding-left: 8px !important;
+      }
+    }
+
+    app-form-date-picker {
+      mat-form-field {
+        width: 100% !important;
+        margin-top: 6px;
+
+        .mdc-notched-outline {
+          height: 45px;
+        }
+      }
+    }
+  }
+}

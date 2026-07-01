@@ -2,11 +2,9 @@
   [headerText]="CONSTS.HEADER"
   [leftButton]="{
     type: BUTTON_TYPES.CANCEL_BUTTON,
-    text: CONSTS.CANCEL,
-    disable: false,
   }"
   [rightButton]="{
-    text: CONSTS.YES,
+    text: CONFIRM_BUTTON,
     disable: false,
     type: BUTTON_TYPES.TEXT_BUTTON,
   }"
@@ -23,10 +21,24 @@
       </ion-col>
     </ion-row>
 
+    <!-- Driver ID -->
+    <ion-row class="row">
+      <ion-col size="12">
+        <div>{{ CONSTS.DRIVER_ID }}: {{ data.driverId }}</div>
+      </ion-col>
+    </ion-row>
+
     <!-- Email ID -->
     <ion-row class="row">
       <ion-col size="12">
         <div>{{ CONSTS.EMAIL_ID }}: {{ data.emailId }}</div>
+      </ion-col>
+    </ion-row>
+
+    <!-- Model -->
+    <ion-row class="row">
+      <ion-col size="12">
+        <div>{{ CONSTS.MODEL }}: {{ data.modelNo }}</div>
       </ion-col>
     </ion-row>
   </div>

@@ -1,42 +1,64 @@
-<ion-row class="th-text">
-  <ion-col>
-    {{ requiredInputs().header }}
-  </ion-col>
+<ion-row class="th-text" [ngClass]="{ 'align-header-right': rightAlign }">
+  {{ header }}
 </ion-row>
-<ion-row class="dropdown-search-wrapper">
-  <div [style.width.px]="dropdownWidth()" class="checkbox-search">
+<ion-row
+  class="dropdown-search-wrapper"
+  [ngClass]="{ 'align-header-right': rightAlign }"
+>
+  <div class="checkbox-search" [ngStyle]="{ 'width.px': dropdownWidth }">
     @if (showTooltip) {
       <div
-        #tooltip="matTooltip"
         class="custom-filter-container"
         onkeypress="updateDropdown()"
+        #tooltip="matTooltip"
         [matTooltip]="toolTipText"
         [matTooltipPosition]="'right'"
         (click)="updateDropdown()"
       >
-        <span class="selected-icon">
-          @switch (displayedData) {
-            @case (ImageOptions.ALL_SELECTED) {
-              <div>
-                {{ displayedData }}
-              </div>
+        @if (!operationsIcons) {
+          <span class="selected-icon">
+            @switch (displayedData) {
+              @case (ImageOptions.ALL_SELECTED) {
+                <div>
+                  {{ displayedData }}
+                </div>
+              }
+              @case (ImageOptions.ACTIVE) {
+                <img class="icon" [src]="Images.ACTIVE" alt="active" />
+              }
+              @case (ImageOptions.SUSPENDED) {
+                <img class="icon" [src]="Images.YIELD" alt="yield" />
+              }
+              @case (ImageOptions.DEACTIVATED) {
+                <img class="icon" [src]="Images.CANCEL" alt="cancel" />
+              }
+              @default {
+                <div class="dropdown-text">{{ displayedData }}</div>
+              }
             }
-            @case (ImageOptions.ACTIVE) {
-              <img alt="active" class="icon" src="assets/check-circle.svg" />
+          </span>
+        }
+        @if (operationsIcons) {
+          <span class="selected-icon">
+            @switch (displayedData) {
+              @case (StopTypeImageOptions.ALL_SELECTED) {
+                <div>
+                  {{ displayedData }}
+                </div>
+              }
+              @case (StopTypeImageOptions.ON_DEMAND) {
+                <img class="icon" [src]="Images.PHONE" alt="active" />
+              }
+              @case (StopTypeImageOptions.SCHEDULED) {
+                <img class="icon" [src]="Images.PICKUP" alt="yield" />
+              }
+              @default {
+                <div class="dropdown-text">{{ displayedData }}</div>
+              }
             }
-            @case (ImageOptions.SUSPENDED) {
-              <img alt="yield" class="icon" src="assets/yield.svg" />
-            }
-            @case (ImageOptions.DEACTIVATED) {
-              <img alt="cancel" class="icon" src="assets/cancel.svg" />
-            }
-            @default {
-              <div class="dropdown-text">{{ displayedData }}</div>
-            }
-          }
-        </span>
-
-        <img alt="search" src="assets/arrow-dropdown.svg" />
+          </span>
+        }
+        <img [src]="Images.CHEVRON" alt="search" />
       </div>
     }
     @if (!showTooltip) {
@@ -45,34 +67,58 @@
         onkeypress="updateDropdown()"
         (click)="updateDropdown()"
       >
-        <span class="selected-icon">
-          @switch (displayedData) {
-            @case (ImageOptions.ALL_SELECTED) {
-              <div>
-                {{ displayedData }}
-              </div>
+        @if (!operationsIcons) {
+          <span class="selected-icon">
+            @switch (displayedData) {
+              @case (ImageOptions.ALL_SELECTED) {
+                <div>
+                  {{ displayedData }}
+                </div>
+              }
+              @case (ImageOptions.ACTIVE) {
+                <img class="icon" [src]="Images.ACTIVE" alt="active" />
+              }
+              @case (ImageOptions.SUSPENDED) {
+                <img class="icon" [src]="Images.YIELD" alt="yield" />
+              }
+              @case (ImageOptions.DEACTIVATED) {
+                <img class="icon" [src]="Images.CANCEL" alt="cancel" />
+              }
+              @default {
+                <div class="dropdown-text">{{ displayedData }}</div>
+              }
             }
-            @case (ImageOptions.ACTIVE) {
-              <img alt="active" class="icon" src="assets/check-circle.svg" />
+          </span>
+        }
+        @if (operationsIcons) {
+          <span class="selected-icon">
+            @switch (displayedData) {
+              @case (StopTypeImageOptions.ALL_SELECTED) {
+                <div>
+                  {{ displayedData }}
+                </div>
+              }
+              @case (StopTypeImageOptions.ON_DEMAND) {
+                <img class="icon" [src]="Images.PHONE" alt="active" />
+              }
+              @case (StopTypeImageOptions.SCHEDULED) {
+                <img class="icon" [src]="Images.PICKUP" alt="yield" />
+              }
+              @default {
+                <div class="dropdown-text">{{ displayedData }}</div>
+              }
             }
-            @case (ImageOptions.SUSPENDED) {
-              <img alt="yield" class="icon" src="assets/yield.svg" />
-            }
-            @case (ImageOptions.DEACTIVATED) {
-              <img alt="cancel" class="icon" src="assets/cancel.svg" />
-            }
-            @default {
-              <div class="dropdown-text">{{ displayedData }}</div>
-            }
-          }
-        </span>
-
-        <img alt="search" src="assets/arrow-dropdown.svg" />
+          </span>
+        }
+        <img [src]="Images.CHEVRON" alt="search" />
       </div>
     }
-    @if (requiredInputs().showDropdown) {
+    @if (showDropdown && !operationsIcons) {
       <div class="search-results">
-        <ion-item-group [style.width.px]="dropdownWidth()" class="item-group">
+        <ion-item-group
+          class="item-group"
+          [ngStyle]="{ 'width.px': dropdownWidth }"
+        >
           <ion-item
             lines="none"
             onkeypress="onAllSelect()"
@@ -80,8 +126,8 @@
           >
             <ion-checkbox
               class="checkbox dropdown-text"
-              justify="start"
               labelPlacement="end"
+              justify="start"
               slot="start"
               [(ngModel)]="allOptionsSelected"
             >
@@ -92,15 +138,59 @@
           </ion-item>
           @for (status of statusOptions; track status) {
             <ion-item
-              #tooltip="matTooltip"
               lines="none"
-              onkeypress="statusChange()"
+              #tooltip="matTooltip"
               [matTooltip]="status.id"
               [matTooltipPosition]="'right'"
+              onkeypress="statusChange()"
               (click)="statusChange()"
             >
-              <ion-checkbox slot="start" [(ngModel)]="status.selected" />
-              <img alt="status" [src]="status.src" />
+              <ion-checkbox slot="start" [(ngModel)]="status.selected">
+              </ion-checkbox>
+              <img [src]="status.src" alt="status" />
+            </ion-item>
+          }
+        </ion-item-group>
+      </div>
+    }
+    @if (showDropdown && operationsIcons) {
+      <div class="search-results">
+        <ion-item-group
+          class="item-group"
+          [ngStyle]="{ 'width.px': dropdownWidth }"
+        >
+          <ion-item
+            lines="none"
+            onkeypress="onAllSelect()"
+            (click)="onAllSelect()"
+          >
+            <ion-checkbox
+              class="checkbox dropdown-text"
+              labelPlacement="end"
+              justify="start"
+              slot="start"
+              [(ngModel)]="allOptionsSelected"
+            >
+              <div>
+                {{ SELECT_ALL }}
+              </div>
+            </ion-checkbox>
+          </ion-item>
+          @for (stopType of stopTypeOptions; track stopType) {
+            <ion-item
+              lines="none"
+              onkeypress="statusChange()"
+              (click)="statusChange()"
+            >
+              <ion-checkbox slot="start" [(ngModel)]="stopType.selected">
+              </ion-checkbox>
+              <img
+                [src]="stopType.src"
+                alt="stopType"
+                #tooltip="matTooltip"
+                [matTooltip]="stopType.id"
+                [matTooltipPosition]="'right'"
+              />
             </ion-item>
           }
         </ion-item-group>

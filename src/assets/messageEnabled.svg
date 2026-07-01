@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="50px" height="50px" viewBox="0 0 50 50" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>mdpi/icon / messageEnabled</title>
+    <defs>
+        <circle id="path-1" cx="24.5" cy="24.5" r="24.5"></circle>
+        <filter x="-14.3%" y="-10.2%" width="128.6%" height="128.6%" filterUnits="objectBoundingBox" id="filter-2">
+            <feOffset dx="0" dy="2" in="SourceAlpha" result="shadowOffsetOuter1"></feOffset>
+            <feGaussianBlur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur>
+            <feColorMatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.5 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix>
+        </filter>
+    </defs>
+    <g id="icon-/-messageEnabled" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="icon-/-messageDisabled" transform="translate(1.000000, 0.000000)">
+            <g id="Oval-3">
+                <use fill="black" fill-opacity="1" filter="url(#filter-2)" xlink:href="#path-1"></use>
+                <use fill="#2196F3" fill-rule="evenodd" xlink:href="#path-1"></use>
+            </g>
+            <g id="icon-/-SendMessage" transform="translate(14.985075, 17.507463)" fill="#FFFFFF" fill-rule="nonzero">
+                <path d="M16.8690572,-0.361561983 C16.7281765,-0.502476271 16.5168057,-0.545806419 16.331931,-0.471829738 L0.328014403,5.92967662 C0.14489943,6.00292283 0.0222804643,6.17730593 0.0152414119,6.3744332 C0.0082355625,6.57152726 0.118204155,6.75417794 0.295641402,6.84024058 L6.60648395,9.90094276 L9.66721005,16.2118044 C9.75068259,16.3839297 9.92499874,16.4925373 10.1152192,16.4925373 C10.1211293,16.4925373 10.1270727,16.4925373 10.133016,16.4922053 C10.3300763,16.4851994 10.5045253,16.3625801 10.577738,16.1794645 L16.9792914,0.175599035 C17.0532679,-0.00940907444 17.0099378,-0.220680898 16.8690572,-0.361561983 Z M1.01492537,7.19085374 L14.0149254,2.49253731 L6.26747225,9.49253731 L1.01492537,7.19085374 Z M10.3166094,15.4925373 L8.01492537,10.2399225 L15.0149254,2.49253731 L10.3166094,15.4925373 Z" id="Shape"></path>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -1,0 +1,49 @@
+.status-card {
+  color: #000000;
+  margin: 0;
+  box-shadow: none;
+  border: 1px solid #d9d9d9;
+  padding: 12px 24px 24px 24px;
+  margin-bottom: 0.5rem;
+
+  .date-time {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 21px;
+    margin-bottom: 0.5rem;
+  }
+
+  .multi-info {
+    display: flex;
+    justify-content: space-between;
+
+    .source-event {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    .text {
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 19px;
+
+      &.custom-mr {
+        margin-right: 62px;
+      }
+    }
+  }
+
+  .line-seperator {
+    border-bottom: 1px solid rgb(0 0 0 / 23%);
+    margin: 0 -24px;
+  }
+
+  &:last-child {
+    margin-bottom: 24px;
+  }
+}

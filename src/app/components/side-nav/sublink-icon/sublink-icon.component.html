@@ -1,8 +1,8 @@
-<div class="admin-children" [class]="{ active: isActive }">
-  <p class="display-text" [class]="{ active: isActive }" [routerLink]="link">
-    {{ displayText() }}
+<div class="admin-children" [ngClass]="{ active: isActive }">
+  <p [routerLink]="link" [ngClass]="{ active: isActive }" class="display-text">
+    {{ displayText }}
   </p>
   @if (isActive) {
-    <ion-icon alt="done" class="check" src="assets/sidebar-icons/done.svg" />
+    <ion-icon [src]="IMAGES.DONE" alt="done" class="check"></ion-icon>
   }
 </div>

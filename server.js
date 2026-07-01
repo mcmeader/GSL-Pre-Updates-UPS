@@ -1,31 +1,15 @@
-// mock data API for Angular v21 development
-const jsonServer = require('json-server');
-const path = require('path');
-const chokidar = require('chokidar');
+// mock data api
 
+// inst server objects
+const jsonServer = require("json-server");
 const server = jsonServer.create();
-const PORT = 3000;
+const db = jsonServer.router("./api/db.json");
+const middleware = jsonServer.defaults();
 
-// Middleware: logger, CORS, static files
-server.use(jsonServer.defaults());
-
-// Body parser
+// init and start
 server.use(jsonServer.bodyParser);
-
-// API router (prefix with /api for Angular dev)
-let router = jsonServer.router(path.join(__dirname, 'api/db.json'));
-server.use('/api', router);
-
-// Watch db.json for changes
-const dbPath = path.join(__dirname, 'api/db.json');
-chokidar.watch(dbPath).on('change', () => {
-  console.log('[mock-server] Detected db.json change, reloading router...');
-  server._router.stack = server._router.stack.filter((layer) => !layer.regexp?.test('/api'));
-  router = jsonServer.router(dbPath);
-  server.use('/api', router);
-});
-
-// Start server
-server.listen(PORT, () => {
-  console.log(`[mock-server] API running at http://localhost:${PORT}/`);
+server.use(middleware);
+server.use(db);
+server.listen(3000, () => {
+  console.log("API running on localhost:3000");
 });

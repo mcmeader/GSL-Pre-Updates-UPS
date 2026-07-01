@@ -1,5 +1,5 @@
-import type { UserRoles } from '@enums/user-roles.enum';
-import type { Language } from '../languages.model';
+import { UserRoles } from '../../enums/user-roles.enum';
+import { Language } from '../languages.model';
 
 export interface UserAdmin {
   id?: number;
@@ -9,48 +9,32 @@ export interface UserAdmin {
   familyName: string;
   givenName: string;
   email: string;
+  //this SHOULD NOT exist, but needed due to a bug in the BE to update for ADD/UPDATE user
+  enable?: boolean;
   //needs to be a string due to profile modal needing to change it to text to show icon
   enabled: boolean | string;
-  handheldSupervisor: boolean | string;
+  location: string;
+  locationGroup: string;
   //1 Character
   userType: string;
+  //Language enum OR default language (current set at '00')
   defaultLanguage: Language | string;
   roleName: UserRoles;
-  locationGroupCode: string;
-  locationGroupId: number;
-  locationGroupName: string;
-  locationCode: string;
-  locationId: number;
-  locationName: string;
-  sciIndicator: number;
-  lastLoggedIn: string | null;
+  lastLoggedIn?: string | null;
 }
 
 export interface GetAllUsers {
-  code: number;
-  status: string;
   response: {
     users: UserAdmin[];
   };
 }
 
 export interface GetUser {
-  code: number;
   status: string;
+  code: number;
   response: {
     user: UserAdmin;
   };
-}
-
-export interface AddUserRequest {
-  loginId: string;
-  familyName: string;
-  givenName: string;
-  email: string;
-  enabled: number;
-  locationId: number;
-  locationGroupId: number;
-  roleName: string;
 }
 
 export interface GetAllRolesResponse {
@@ -65,11 +49,11 @@ export interface GetAllRolesResponse {
     },
   ];
   response: {
-    roles: Role[];
+    roles: Roles[];
   };
 }
 
-export interface Role {
+export interface Roles {
   id: number;
   version: number;
   roleName: string;

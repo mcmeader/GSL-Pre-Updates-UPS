@@ -1,33 +1,42 @@
-import { inject, Injectable } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { of } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
 import { CommonUtils } from '../../../utils/common/common.utils';
 import { ErrorMessageService } from '../error-message/errormessage.service';
-import { VARIOUS_ERRORS } from './errorhandle.constants';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ErrorhandleService {
-  private readonly commonUtils = inject(CommonUtils);
-  private readonly errorMessageService = inject(ErrorMessageService);
+  constructor(
+    private readonly errorMessageService: ErrorMessageService,
+    private readonly commonUtils: CommonUtils,
+  ) {}
 
-  handleError<T>(
-    errorResponse: any,
+  /**
+   *Handles any error responses from BE and prints to console.
+   *
+   * @template T
+   * @param {*} error
+   * @param {string} [operation='operation']
+   * @param {T} [result]
+   * @return {*}
+   * @memberof ErrorhandleService
+   */
+  public handleError<T>(
+    errorResponse: HttpErrorResponse,
     code: number | null,
     operation = 'operation',
     bannerMessage: BANNER_TYPE = BANNER_TYPE.API_ERROR,
     result?: T,
+    endpoint?: string,
   ) {
-    //In case there is an array of errors
-    const message =
-      errorResponse?.error?.errors?.length > 0
-        ? errorResponse?.error?.errors[0]?.message
-        : errorResponse?.error?.message;
     if (errorResponse && code) {
       switch (code) {
-        case 404:
-          this.commonUtils.updateBannerType(BANNER_TYPE.API_NOT_FOUND);
+        case 409:
+        case 400:
+          this.check400Status(errorResponse, bannerMessage, endpoint);
           break;
         case 401:
           this.commonUtils.updateBannerType(BANNER_TYPE.API_UNAUTHORIZED);
@@ -35,32 +44,28 @@ export class ErrorhandleService {
         case 403:
           this.commonUtils.updateBannerType(BANNER_TYPE.API_FORBIDDEN);
           break;
-        case 400:
-        case 409:
+        case 404:
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_NOT_FOUND);
+          break;
         case 500:
-          //If no specific error set try to set error message from BE
-          if (message != null) {
-            switch (bannerMessage) {
-              case BANNER_TYPE.TABLE_DATA_ERROR:
-                this.handleTableDataError(message);
-                break;
-              case BANNER_TYPE.API_400_ERROR:
-                this.handle400Error(message);
-                break;
-            }
-          } else {
+          if (bannerMessage == BANNER_TYPE.API_400_ERROR) {
             this.commonUtils.updateBannerType(BANNER_TYPE.API_ERROR);
+          } else {
+            this.commonUtils.updateBannerType(bannerMessage);
           }
+          break;
+        case 503:
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_ERROR);
           break;
         default:
           this.commonUtils.updateBannerType(bannerMessage);
           break;
       }
 
-      // TODO: send the error to remote logging infrastructure
+      // DO send the error to remote logging infrastructure
       console.error(errorResponse); // log to console instead
 
-      // TODO: better job of transforming error for user consumption
+      // DO a better job of transforming error for user consumption
       this.log(`${operation} failed: ${errorResponse?.error?.message}`);
     }
 
@@ -72,67 +77,58 @@ export class ErrorhandleService {
     this.errorMessageService.add(`Service ${message}`);
   }
 
-  private handleTableDataError(message: string) {
-    //If specific BE message (as an error), then show no data available instead
-    if (
-      message === 'No Results Found' ||
-      message === 'No Data Available' ||
-      message === 'No Loads Found'
+  private check400Status(
+    errorResponse: HttpErrorResponse,
+    bannerMessage: BANNER_TYPE = BANNER_TYPE.API_ERROR,
+    endpoint?: string,
+  ) {
+    // ensuring the error handling for file upload, delivery and route-pickup does not happen here
+    if (endpoint === 'fileupload' || endpoint === 'route-pickup') {
+      this.commonUtils.updateBanner(false);
+    }
+    // ensuring the error handling for delivery does happen here if the error message is 'Invalid info notice number'
+    // since this is a specific case where we do want to show the banner
+    else if (
+      endpoint === 'delivery' &&
+      errorResponse.error?.message !== 'Invalid info notice number'
     ) {
-      this.commonUtils.updateBannerType(BANNER_TYPE.NO_DATA_AVAILABLE);
+      this.commonUtils.updateBanner(false);
     } else {
-      this.commonUtils.updateBannerType(BANNER_TYPE.TABLE_DATA_ERROR);
+      this.set400Error(errorResponse, bannerMessage);
     }
   }
 
-  private handle400Error(message: string) {
-    //Check for any of these BE error codes just in case.  NOT sure how many may ACTUALLY return though
-    switch (true) {
-      case message.includes('dl.uldnum.invalid'):
-        this.commonUtils.updateBannerType(BANNER_TYPE.INVALID_ULD);
-        break;
-      case message.includes('clsulo.doesNotExist'):
-        this.commonUtils.updateBannerType400Error(VARIOUS_ERRORS.NO_LOAD);
-        break;
-      case message.includes('l.sealNum.empty'):
-        this.commonUtils.updateBannerType400Error(VARIOUS_ERRORS.MISSING_SEAL);
-        break;
-      case message.includes('add2ulo.sealNumber.dup'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.DUPLICATE_SEAL,
-        );
-        break;
-      case message.includes('clsulo.invalid'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.INCORRECT_LOAD,
-        );
-        break;
-      case message.includes('tv/sv.invalid'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.INVALID_NUMBER,
-        );
-        break;
-      case message.includes('remFromUld.notImplemented'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.SEAL_NOT_FOUND,
-        );
-        break;
-      case message.includes('add2ulo.7Days'):
-        this.commonUtils.updateBannerType400Error(VARIOUS_ERRORS.SORT_DATE);
-        break;
-      case message.includes('auditScan.failed'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.UNRESOLVED_EXCEPTION,
-        );
-        break;
-      case message.includes('clearScan.loc.doesNotExist'):
-        this.commonUtils.updateBannerType400Error(
-          VARIOUS_ERRORS.LOCATION_NOT_FOUND,
-        );
-        break;
-      default:
-        this.commonUtils.updateBannerType400Error(message);
-        break;
+  private set400Error(
+    errorResponse: HttpErrorResponse,
+    bannerMessage: BANNER_TYPE,
+  ) {
+    if (
+      bannerMessage == BANNER_TYPE.API_400_ERROR &&
+      errorResponse?.error?.message != null
+    ) {
+      //If no specific error set try to set error message from BE
+      this.commonUtils.updateBannerType400Error(errorResponse?.error?.message);
+    } else {
+      if (errorResponse?.error?.errors) {
+        this.check400Specific400Error(errorResponse);
+      } else {
+        this.commonUtils.updateBannerType(BANNER_TYPE.API_ERROR);
+      }
+    }
+  }
+
+  private check400Specific400Error(errorResponse: HttpErrorResponse) {
+    //TEMPORARY MEASURE.  REMOVE LATER
+    if (
+      errorResponse?.error?.errors[0]?.message === 'location.breakDurationError'
+    ) {
+      this.commonUtils.updateBannerType(
+        BANNER_TYPE.LOCATION_BREAK_DURATION_ERROR,
+      );
+    } else {
+      this.commonUtils.updateBannerType400Error(
+        errorResponse?.error?.errors[0]?.message,
+      );
     }
   }
 }

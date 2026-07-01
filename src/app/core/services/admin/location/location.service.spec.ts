@@ -7,26 +7,25 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type {
-  AddLocationGroupPayload,
+import { of } from 'rxjs';
+import { ALL_GROUP_DATA } from 'src/app/components/admin/location-admin/location-profile-popup/location-profile.constants';
+import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+import { MOCK_LOCATION_GROUPS } from 'src/app/components/shared/mock-api-return-values.constants';
+import {
   AddLocationGroupResponse,
   Country,
+  GetLocationGroups,
   LocationGroup,
   LocationProfile,
   UpdateLocationGroupPayload,
-} from '@models/admin/location-admin.model';
-import {
-  MOCK_LOCATIONS_BY_GROUP,
-  MOCK_LOCATION_GROUPS,
-  MOCK_LOCATION_PROFILE,
-} from '@shared/mock-api-return-values.constants';
-import { CommonUtils } from '@utils/common/common.utils';
-import { of } from 'rxjs';
-import type { MockedObject } from 'vitest';
+} from 'src/app/core/models/admin';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
 import { ErrorhandleService } from '../../error-handling/error-handle/errorhandle.service';
 import { LocationService } from './location.service';
-export const mockLocationProfile = {
+
+export const mockLocationProfile: LocationProfile = {
   address: {
     id: 2501024080,
     version: 1,
@@ -43,7 +42,14 @@ export const mockLocationProfile = {
     pd2: 'ABCDF',
     pd3: '',
     postalcode: 'ABCDF',
-    countryId: '',
+    countryId: {
+      isoCode: '',
+      postalPattern: '',
+      defaultCurrency: '',
+      polDivOne: '',
+      polDivThree: '',
+      postalCode: '',
+    },
   },
   id: 84071767,
   locationCode: 'ABCDFG',
@@ -118,14 +124,54 @@ export const mockLocationProfile = {
   startEndLocation: '',
   currVehicleIndex: 0,
   vehicleType: '',
-  locationGroups: [],
+  locationGroups: ALL_GROUP_DATA,
 };
+
+export const mockLocations = [
+  {
+    id: 9734559,
+    apiKey: 'false',
+    byod: false,
+    country: 'IT',
+    district: '01',
+    gioEnabled: true,
+    ido: false,
+    locationCode: 'ITBGM',
+    locationName: 'ITBGM',
+    messaging: true,
+    mnemonic: 'ITBGM',
+    pkgSlic: '2425',
+    hubSlic: '2425',
+    region: '16',
+  },
+];
+
+export const mockGroups: GetLocationGroups = {
+  code: 0,
+  status: '',
+  response: {
+    locationGroups: MOCK_LOCATION_GROUPS,
+  },
+};
+
 describe('LocationService', () => {
   let service: LocationService;
   let httpMock: HttpTestingController;
-  let commonUtilSpy: MockedObject<CommonUtils>;
-  let errorHandleSpy: MockedObject<ErrorhandleService>;
-  const mockCountryList: Country[] = [
+  let commonUtilSpy: jasmine.SpyObj<CommonUtils>;
+  let errorHandleSpy: jasmine.SpyObj<ErrorhandleService>;
+
+  const mockGoodCountryList: Country[] = [
+    {
+      isoCode: 'AA',
+      postalPattern: 'Test',
+      defaultCurrency: 'Test',
+      polDivOne: 'Test',
+      polDivThree: 'Test',
+      postalCode: 'Test',
+    },
+  ];
+
+  const mockDirtyCountryList: Country[] = [
     {
       isoCode: '1',
       postalPattern: 'Test',
@@ -133,33 +179,22 @@ describe('LocationService', () => {
       polDivOne: 'Test',
       polDivThree: 'Test',
       postalCode: 'Test',
-      unit: 'I',
     },
-  ];
-  const mockTimeZones = [{ itemLabel: 'GMT', itemValue: 'GMT' }];
-  const mockLocations = [
     {
-      id: 9734559,
-      apiKey: 'false',
-      byod: false,
-      country: 'IT',
-      district: '01',
-      gioEnabled: true,
-      ido: false,
-      locationCode: 'ITBGM',
-      locationName: 'ITBGM',
-      messaging: true,
-      mnemonic: 'ITBGM',
-      pkgSlic: '2425',
-      hubSlic: '2425',
-      region: '16',
+      isoCode: 'AA',
+      postalPattern: 'Test',
+      defaultCurrency: 'Test',
+      polDivOne: 'Test',
+      polDivThree: 'Test',
+      postalCode: 'Test',
     },
   ];
+
+  const mockTimeZones = ['GMT'];
+
   beforeEach(() => {
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
-    // TODO: vitest-migration: Cannot transform jasmine.createSpyObj with a dynamic variable. Please migrate this manually. See: https://vitest.dev/api/vi.html#vi-fn
     TestBed.configureTestingModule({
-      imports: [],
+      schemas: [NO_ERRORS_SCHEMA],
       providers: [
         LocationService,
         {
@@ -174,31 +209,89 @@ describe('LocationService', () => {
         provideHttpClientTesting(),
       ],
     });
-  });
-  beforeEach(() => {
+
     httpMock = TestBed.inject(HttpTestingController);
     errorHandleSpy = TestBed.inject(
       ErrorhandleService,
-    ) as MockedObject<ErrorhandleService>;
-    errorHandleSpy.handleError.mockReturnValue(of(true));
-    commonUtilSpy = TestBed.inject(CommonUtils) as MockedObject<CommonUtils>;
+    ) as jasmine.SpyObj<ErrorhandleService>;
+    errorHandleSpy.handleError.and.returnValue(of(true));
+    commonUtilSpy = TestBed.inject(CommonUtils) as jasmine.SpyObj<CommonUtils>;
     service = TestBed.inject(LocationService);
   });
+
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
-  describe.skip('getAllCountries', () => {
-    it('should get all country list', () => {
-      service.getAllCountries().subscribe((event) => {
-        expect(event.response.country).toEqual(mockCountryList);
+
+  describe('getCurrentLocation$', () => {
+    it('should get currentLocation when you update it', () => {});
+  });
+
+  describe('getLocationGroups', () => {
+    it('should get location group', () => {
+      service.getLocationGroups().subscribe((event) => {
+        expect(event.response).toEqual(mockGroups.response);
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
       });
-      const request = httpMock.expectOne(`${service.baseUrl}get-all-countries`);
+      const request = httpMock.expectOne(
+        `${service.baseUrl}get-location-groups`,
+      );
       expect(request.request.method).toBe('GET');
-      request.flush({ response: { country: mockCountryList } });
+      request.flush(mockGroups);
       httpMock.verify();
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
     });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}get-location-groups`;
+      service.getLocationGroups().subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Location Service: Get LocationGroups',
+          BANNER_TYPE.LOCATION_GROUPS_ERROR,
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('getAllCountries', () => {
+    it('should get all country list if countries are valid', () => {
+      service.getAllCountries().subscribe((event) => {
+        expect(event.response.country).toEqual(mockGoodCountryList);
+      });
+      const request = httpMock.expectOne(`${service.baseUrl}get-all-countries`);
+      expect(request.request.method).toBe('GET');
+      request.flush({ response: { country: mockGoodCountryList } });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should filter out all bad countries', () => {
+      service.getAllCountries().subscribe((event) => {
+        expect(event.response.country).toEqual(mockGoodCountryList);
+      });
+      const request = httpMock.expectOne(`${service.baseUrl}get-all-countries`);
+      expect(request.request.method).toBe('GET');
+      request.flush({ response: { country: mockDirtyCountryList } });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
     it('should call error handler with correct info if an error is thrown', () => {
       const url = `${service.baseUrl}get-all-countries`;
       service.getAllCountries().subscribe(() => {
@@ -212,6 +305,7 @@ describe('LocationService', () => {
           }),
           400,
           'Location Service: Get All Countries',
+          BANNER_TYPE.COUNTRY_ERROR,
         );
       });
       httpMock
@@ -221,7 +315,8 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe.skip('getAllTimezones', () => {
+
+  describe('getAllTimezones', () => {
     it('should get all time zones list', () => {
       service.getAllTimezones().subscribe((event) => {
         expect(event.response).toEqual(mockTimeZones);
@@ -247,6 +342,7 @@ describe('LocationService', () => {
           }),
           400,
           'Location Service: Get All Timezones',
+          BANNER_TYPE.TIMEZONE_ERROR,
         );
       });
       httpMock
@@ -256,10 +352,11 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe.skip('getLocationsByGroup', () => {
+
+  describe('getLocationsByGroup', () => {
     it('should get all location by locationGroup', () => {
-      service.getLocationsByGroup(1, true).subscribe((event) => {
-        expect(event.response.locations).toEqual(MOCK_LOCATIONS_BY_GROUP);
+      service.getLocationsByGroup('1', false).subscribe((event) => {
+        expect(event.response.locations).toEqual(mockLocations);
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
       });
       const request = httpMock.expectOne(
@@ -272,8 +369,10 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
     });
     it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}get-locations-per-group?locationGroup=${1}`;
-      service.getLocationsByGroup(1, true).subscribe(() => {
+      const url = `${
+        service.baseUrl
+      }get-locations-per-group?locationGroup=${1}`;
+      service.getLocationsByGroup('1', false).subscribe(() => {
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
         expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
           new HttpErrorResponse({
@@ -284,6 +383,7 @@ describe('LocationService', () => {
           }),
           400,
           'Location Service: Get Locations By Group',
+          BANNER_TYPE.TABLE_DATA_ERROR,
         );
       });
       httpMock
@@ -293,21 +393,10 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe.skip('getLocationProfile', () => {
-    it('should get location profile by locationCode', () => {
-      service.getLocationProfile('1').subscribe((event) => {
-        expect(event.response).toEqual(MOCK_LOCATION_PROFILE);
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-      });
-      const request = httpMock.expectOne(
-        `${service.baseUrl}get-location-profile?locationCode=${1}`,
-      );
-      expect(request.request.method).toBe('GET');
-      request.flush({ response: mockLocationProfile });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
+
+  describe('getLocationProfile', () => {
+    it('should get location profile by locationCode', () => {});
+
     it('should call error handler with correct info if an error is thrown', () => {
       const url = `${service.baseUrl}get-location-profile?locationCode=${1}`;
       service.getLocationProfile('1').subscribe(() => {
@@ -321,6 +410,7 @@ describe('LocationService', () => {
           }),
           400,
           'Location Service: Get Location Profile',
+          BANNER_TYPE.LOCATION_PROFILE_ERROR,
         );
       });
       httpMock
@@ -330,44 +420,8 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe('getLocationGroups', () => {
-    it('should get location group', () => {
-      service.getLocationGroups().subscribe((event) => {
-        expect(event.response).toEqual(MOCK_LOCATION_GROUPS);
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-      });
-      const request = httpMock.expectOne(
-        `${service.baseUrl}get-location-groups`,
-      );
-      expect(request.request.method).toBe('GET');
-      request.flush({ response: MOCK_LOCATION_GROUPS });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}get-location-groups`;
-      service.getLocationGroups().subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          new HttpErrorResponse({
-            error: 'test',
-            url: url,
-            status: 400,
-            statusText: 'Bad Request',
-          }),
-          400,
-          'Location Service: Get LocationGroups',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-  describe.skip('getLinkedSitesByGroup', () => {
+
+  describe('getLinkedSitesByGroup', () => {
     it('should get linked site by group', () => {
       const mockLinkedSite = [
         {
@@ -378,7 +432,7 @@ describe('LocationService', () => {
         },
       ];
       service.getLinkedSitesByGroup('1').subscribe((event) => {
-        expect(event.response.linkedSitesPerGroup).toEqual(mockLinkedSite);
+        expect(event.response.locations).toEqual(mockLinkedSite);
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
       });
       const request = httpMock.expectOne(
@@ -391,7 +445,9 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
     });
     it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}get-linked-sites-per-group?locationGroup=${1}`;
+      const url = `${
+        service.baseUrl
+      }get-linked-sites-per-group?locationGroup=${1}`;
       service.getLinkedSitesByGroup('1').subscribe(() => {
         expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
         expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
@@ -403,6 +459,7 @@ describe('LocationService', () => {
           }),
           400,
           'Location Service: Get Linked Sites By Group',
+          BANNER_TYPE.GROUP_LINKED_SITES_ERROR,
         );
       });
       httpMock
@@ -412,7 +469,123 @@ describe('LocationService', () => {
       expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
     });
   });
-  describe.skip('addLocationGroup', () => {
+
+  describe('addLocation', () => {
+    const mockLocation = {} as LocationProfile;
+
+    it('should add location', () => {
+      service.addLocation(mockLocation, 'Test').subscribe();
+      const request = httpMock.expectOne(
+        `${service.baseUrl}add-location?locationCode=Test`,
+      );
+      expect(request.request.method).toBe('POST');
+      request.flush({});
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    xit('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}add-location?locationCode=Test`;
+      service.addLocation(mockLocation, 'Test').subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Location Service: Add Location',
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('updateLocation', () => {
+    const mockLocation = {} as LocationProfile;
+
+    it('should add location', () => {
+      service.updateLocation(mockLocation, 'Test').subscribe();
+      const request = httpMock.expectOne(
+        `${service.baseUrl}update-location?locationCode=Test`,
+      );
+      expect(request.request.method).toBe('PUT');
+      request.flush({});
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}update-location?locationCode=Test`;
+      service.updateLocation(mockLocation, 'Test').subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Location Service: Update Location',
+          BANNER_TYPE.API_400_ERROR,
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('updateLocationGroup', () => {
+    const mockLocationGroup = {} as UpdateLocationGroupPayload;
+
+    it('should update location group', () => {
+      service.updateLocationGroup('Test', mockLocationGroup).subscribe();
+      const request = httpMock.expectOne(
+        `${service.baseUrl}update-location-group?locationGroup=Test`,
+      );
+      expect(request.request.method).toBe('PUT');
+      request.flush({});
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call error handler with correct info if an error is thrown', () => {
+      const url = `${service.baseUrl}update-location-group?locationGroup=Test`;
+      service.updateLocationGroup('Test', mockLocationGroup).subscribe(() => {
+        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
+        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
+          new HttpErrorResponse({
+            error: 'test',
+            url: url,
+            status: 400,
+            statusText: 'Bad Request',
+          }),
+          400,
+          'Location Service: Update Location Group',
+        );
+      });
+      httpMock
+        .expectOne(url)
+        .flush('test', { status: 400, statusText: 'Bad Request' });
+      httpMock.verify();
+      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('addLocationGroup', () => {
     it('should add location group', () => {
       const mockGroup = {
         code: 'test1',
@@ -463,153 +636,12 @@ describe('LocationService', () => {
     });
   });
 
-  describe.skip('addLocation', () => {
-    const mockLocation = {} as LocationProfile;
-    it('should add location', () => {
-      service.addLocation(mockLocation).subscribe();
-      const request = httpMock.expectOne(
-        `${service.baseUrl}add-location?locationCode=Test`,
-      );
-      expect(request.request.method).toBe('POST');
-      request.flush({});
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}add-location?locationCode=Test`;
-      service.addLocation(mockLocation).subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          new HttpErrorResponse({
-            error: 'test',
-            url: url,
-            status: 400,
-            statusText: 'Bad Request',
-          }),
-          400,
-          'Location Service: Add Location',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-  describe.skip('updateLocation', () => {
-    const mockLocation = {} as LocationProfile;
-    it('should add location', () => {
-      service.updateLocation(mockLocation, 'Test').subscribe();
-      const request = httpMock.expectOne(
-        `${service.baseUrl}update-location?locationCode=Test`,
-      );
-      expect(request.request.method).toBe('PUT');
-      request.flush({});
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}update-location?locationCode=Test`;
-      service.updateLocation(mockLocation, 'Test').subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          new HttpErrorResponse({
-            error: 'test',
-            url: url,
-            status: 400,
-            statusText: 'Bad Request',
-          }),
-          400,
-          'Location Service: Update Location',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-  describe.skip('updateLocationGroup', () => {
-    const mockLocationGroup = {} as UpdateLocationGroupPayload;
-    it('should update location group', () => {
-      service.updateLocationGroup('Test', mockLocationGroup).subscribe();
-      const request = httpMock.expectOne(
-        `${service.baseUrl}update-location-group?locationGroup=Test`,
-      );
-      expect(request.request.method).toBe('PUT');
-      request.flush({});
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}update-location-group?locationGroup=Test`;
-      service.updateLocationGroup('Test', mockLocationGroup).subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          new HttpErrorResponse({
-            error: 'test',
-            url: url,
-            status: 400,
-            statusText: 'Bad Request',
-          }),
-          400,
-          'Location Service: Update Location Group',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe.skip('addLocationGroup', () => {
-    const mockLocationGroup = {} as AddLocationGroupPayload;
-    it('should add location group', () => {
-      service.addLocationGroup(mockLocationGroup).subscribe();
-      const request = httpMock.expectOne(
-        `${service.baseUrl}add-location-group`,
-      );
-      expect(request.request.method).toBe('POST');
-      request.flush({});
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledTimes(2);
-    });
-    it('should call error handler with correct info if an error is thrown', () => {
-      const url = `${service.baseUrl}add-location-group`;
-      service.addLocationGroup(mockLocationGroup).subscribe(() => {
-        expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(true);
-        expect(errorHandleSpy.handleError).toHaveBeenCalledWith(
-          new HttpErrorResponse({
-            error: 'test',
-            url: url,
-            status: 400,
-            statusText: 'Bad Request',
-          }),
-          400,
-          'Location Service: Add Location Group',
-        );
-      });
-      httpMock
-        .expectOne(url)
-        .flush('test', { status: 400, statusText: 'Bad Request' });
-      httpMock.verify();
-      expect(commonUtilSpy.updateLoadingModal).toHaveBeenCalledWith(false);
-    });
-  });
-  describe.skip('deleteLocationGroup', () => {
+  describe('deleteLocationGroup', () => {
     const mockLocationGroup = {
       id: 1,
       code: 'TestCode',
       name: 'TestName',
-      siteCount: 2,
+      numberOfSites: 2,
       version: 1,
     } as LocationGroup;
     it('should delete location group', () => {

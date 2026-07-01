@@ -1,82 +1,58 @@
-import type { OnInit } from '@angular/core';
-import { Component, inject } from '@angular/core';
-import type { FormGroup } from '@angular/forms';
-import {
-  FormBuilder,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
-import { SpecialCharacters } from '@enums/special-characters.enum';
-import { IonCol, IonRow } from '@ionic/angular/standalone';
-import { LocationService } from '@services/admin/location/location.service';
-import { FormTextFieldComponent } from '@shared/form/form-text-field/form-text-field.component';
-import { ModalFrameComponent } from '@shared/modal/modal-frame/modal-frame.component';
-import { BUTTON_TYPES } from '@shared/modal/modal-frame/modal-frame.constants';
-import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
-import { CommonUtils } from '@utils/common/common.utils';
-import { take, tap } from 'rxjs';
+import { take } from 'rxjs';
 import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
-import { DISPLAY_TEXT } from './add-group.constants';
+import { BUTTON_TYPES } from 'src/app/components/shared/modal/components/modal-frame/modal-frame.constants';
+import { LocationService } from 'src/app/core/services/admin/location/location.service';
+import { CommonUtils } from 'src/app/core/utils/common/common.utils';
+import { DISPLAY_TEXT } from '../add-group/add-group.constants';
 
 @Component({
   selector: 'app-add-group',
   templateUrl: './add-group.component.html',
   styleUrls: ['./add-group.component.scss'],
-  imports: [
-    FormsModule,
-    FormTextFieldComponent,
-    IonCol,
-    IonRow,
-    ModalFrameComponent,
-    ReactiveFormsModule,
-  ],
+  standalone: false,
 })
 export class AddGroupComponent implements OnInit {
-  private readonly commonPopupUtils = inject(CommonPopupUtils);
-  private readonly commonUtils = inject(CommonUtils);
-  private dialogRef = inject<MatDialogRef<AddGroupComponent>>(MatDialogRef);
+  private dialogRef = inject(MatDialogRef<AddGroupComponent>);
   private fb = inject(FormBuilder);
   private locationService = inject(LocationService);
+  private commonUtils = inject(CommonUtils);
 
-  readonly BUTTON_TYPES = BUTTON_TYPES;
   readonly CONSTANTS = DISPLAY_TEXT;
-  readonly REGEX = SpecialCharacters.ALPHABET_NUMBER;
+  readonly BUTTON_TYPES = BUTTON_TYPES;
 
   groupForm!: FormGroup;
 
   ngOnInit(): void {
     this.groupForm = this.fb.group({
-      groupCode: ['', [Validators.required, Validators.maxLength(10)]],
-      description: ['', [Validators.required, Validators.maxLength(30)]],
+      ['groupCode']: [
+        '',
+        Validators.compose([Validators.required, Validators.maxLength(10)]),
+      ],
+      ['description']: [
+        '',
+        Validators.compose([Validators.required, Validators.maxLength(30)]),
+      ],
     });
   }
 
-  onClose(): void {
-    this.commonPopupUtils.openExitModal(this.groupForm.dirty);
-  }
-
-  onReset(): void {
-    this.groupForm.reset();
-  }
-
-  onSubmit(): void {
+  onSubmit() {
     const payload = {
       code: this.groupForm.get('groupCode')?.value,
       name: this.groupForm.get('description')?.value,
     };
     this.locationService
       .addLocationGroup(payload)
-      .pipe(
-        take(1),
-        tap((response) => {
-          if (response.code === 200) {
-            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
-          }
-          this.dialogRef.close(this.groupForm.value);
-        }),
-      )
-      .subscribe();
+      .pipe(take(1))
+      .subscribe(() => {
+        this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+        this.dialogRef.close(this.groupForm.value);
+      });
+  }
+
+  onClose() {
+    this.commonUtils.openExitModal(this.groupForm.dirty);
   }
 }
