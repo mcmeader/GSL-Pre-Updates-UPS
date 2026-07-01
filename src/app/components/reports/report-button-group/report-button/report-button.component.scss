@@ -1,0 +1,36 @@
+.text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  color: #121212;
+}
+
+.row {
+  padding: 1rem;
+}
+
+.container {
+  width: 328px;
+  background: #ffffff;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.14) !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  height: 62px;
+  margin: 12px 0;
+}
+
+.icon-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+}

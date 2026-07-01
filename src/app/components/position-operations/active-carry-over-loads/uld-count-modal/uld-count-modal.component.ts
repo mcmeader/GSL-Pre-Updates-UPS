@@ -1,0 +1,285 @@
+import { SelectionModel } from '@angular/cdk/collections';
+import { Component, inject, OnInit, viewChild } from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { SpecialCharacters } from '@enums/special-characters.enum';
+import {
+  IonButton,
+  IonCheckbox,
+  IonCol,
+  IonItem,
+  IonLabel,
+  IonRadio,
+  IonRadioGroup,
+  IonRow,
+} from '@ionic/angular/standalone';
+import {
+  ActiveCarryOverLoads,
+  UldCountModalData,
+} from '@models/position-operations/carry-over-loads.model';
+import { FormDatePickerComponent } from '@shared/form/form-date-picker/form-date-picker.component';
+import { FormTextFieldComponent } from '@shared/form/form-text-field/form-text-field.component';
+import { FormTimePickerComponent } from '@shared/form/form-time-picker/form-time-picker.component';
+import { ModalFrameComponent } from '@shared/modal/modal-frame/modal-frame.component';
+import { BUTTON_TYPES } from '@shared/modal/modal-frame/modal-frame.constants';
+import { TableComponent } from '@shared/table/components/table/table.component';
+import { CarryOverLoadsUtils } from '@utils/carry-over-loads/carry-over-loads.utils';
+import { CommonUtils } from '@utils/common/common.utils';
+import { of, switchMap, tap } from 'rxjs';
+import { BANNER_TYPE } from 'src/app/components/banner/banner.constants';
+import { AddEditUldModalComponent } from '../../outbound-scan-gle/add-edit-uld-modal/add-edit-uld-modal.component';
+import { SmartBagCheckComponentComponent } from '../smart-bag-check-component/smart-bag-check-component.component';
+import {
+  COLUMN_CONFIG,
+  ColumnIds,
+  ColumnText,
+  CONST,
+} from './uld-count-modal.constants';
+
+@Component({
+  selector: 'app-uld-count-modal',
+  imports: [
+    FormDatePickerComponent,
+    FormsModule,
+    FormTextFieldComponent,
+    FormTimePickerComponent,
+    IonButton,
+    IonCheckbox,
+    IonCol,
+    IonItem,
+    IonLabel,
+    IonRadio,
+    IonRadioGroup,
+    IonRow,
+    ModalFrameComponent,
+    ReactiveFormsModule,
+    TableComponent,
+  ],
+  templateUrl: './uld-count-modal.component.html',
+  styleUrl: './uld-count-modal.component.scss',
+})
+export class UldCountModalComponent implements OnInit {
+  readonly carryOverLoadsUtils = inject(CarryOverLoadsUtils);
+  readonly commonUtils = inject(CommonUtils);
+  readonly fb = inject(FormBuilder);
+  private readonly _data: UldCountModalData = inject(MAT_DIALOG_DATA);
+  private readonly _dialog = inject(MatDialog);
+  private readonly _dialogRef = inject(MatDialogRef<UldCountModalComponent>);
+
+  readonly childTable = viewChild.required<TableComponent>('childTable');
+
+  readonly BUTTON_TYPES = BUTTON_TYPES;
+  readonly COLUMN_CONFIG = COLUMN_CONFIG;
+  readonly CONST = {
+    ...CONST,
+  };
+  readonly SPECIAL_CHARS = SpecialCharacters;
+
+  readonly ColumnIds = ColumnIds;
+  readonly ColumnText = ColumnText;
+  closeDate = new Date();
+  maxDate: Date = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() + 3,
+  );
+  minDate: Date = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() - 1,
+  );
+  selectedUldNumberIndex: number | null = null;
+  selection = new SelectionModel<ActiveCarryOverLoads>(true, []);
+  tableData: ActiveCarryOverLoads[] = [];
+  uldCountForm = new FormGroup({
+    closeDate: new FormControl(new Date(), Validators.required),
+    closeTime: new FormControl('', Validators.required),
+    percentFull: new FormControl(
+      '',
+      Validators.compose([
+        Validators.required,
+        Validators.min(0),
+        Validators.max(100),
+      ]),
+    ),
+  });
+
+  readonly displayedColumn = Object.values(ColumnIds);
+  defaultCloseTime = this.getFormTime();
+
+  ngOnInit(): void {
+    this.tableData = [this._data, ...this._data.childLoads];
+    this.selectedUldNumberIndex =
+      this._data.selectedUldNumberIndex !== null ? 0 : null;
+  }
+
+  getFormTime(): any {
+    const currentDate = new Date();
+    const hours = currentDate.getHours().toString();
+    const minutes = currentDate.getMinutes().toString();
+    const tranformHours = hours.length > 1 ? hours : '0' + hours;
+    const tranformMinutes = minutes.length > 1 ? minutes : '0' + minutes;
+
+    return `${tranformHours}:${tranformMinutes}`;
+  }
+
+  isAllSelected(): any {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.childTable().dataSource.data.length;
+    return numSelected === numRows;
+  }
+
+  loadKeyUpdate(): void {
+    const selectedLoad = this.selection.selected[0];
+    const origSort =
+      selectedLoad?.origSort.length == 2
+        ? selectedLoad?.origSort?.[0]
+        : selectedLoad?.origSort;
+
+    const isMultipleSelection =
+      this.selectedUldNumberIndex !== null ||
+      this.selection.selected.length > 1;
+
+    this._dialog
+      .open(AddEditUldModalComponent, {
+        width: '34.25rem',
+        disableClose: true,
+        autoFocus: false,
+        data: {
+          formData: {
+            sortDate: this.uldCountForm.value.closeDate,
+            sort: origSort,
+            equipmentNumber: isMultipleSelection
+              ? null
+              : selectedLoad?.uldNumber,
+            equipmentType: isMultipleSelection ? null : selectedLoad?.uldType,
+            loadKey: selectedLoad?.loadKey,
+          },
+          currentStep: 1,
+          isLoadKeyUpdate: true,
+          selectedLoad: isMultipleSelection ? this._data : selectedLoad,
+          childLoadKey: true,
+          childLoadWithParent: isMultipleSelection,
+          selectedParentLoad:
+            this.selectedUldNumberIndex !== null ? this._data : null,
+          selectedChildLoads: this.selection.selected,
+          isMultipleSelection,
+        },
+      })
+      .afterClosed()
+      .subscribe((resp) => {
+        if (resp?.updateUld) {
+          this._dialogRef.close('close');
+        }
+      });
+  }
+
+  masterToggle(): void {
+    if (this.isAllSelected()) {
+      this.selection.clear();
+    } else {
+      (this.childTable().dataSource.data as ActiveCarryOverLoads[]).forEach(
+        (row: ActiveCarryOverLoads) => this.selection.select(row),
+      );
+    }
+  }
+
+  onClose(): void {
+    this._dialogRef.close();
+  }
+
+  submit(): void {
+    const tableData = this.childTable().dataSource
+      .data as ActiveCarryOverLoads[];
+    const payload = [
+      {
+        ...this._data,
+        childLoads: this.selection.selected,
+      },
+    ] as ActiveCarryOverLoads[];
+    const closeDate = this.uldCountForm.get('closeDate')?.value || new Date();
+    const closeTime = this.uldCountForm.get('closeTime')?.value ?? '';
+    const smartBagCheck = this._data.smartBag ?? false;
+
+    const performClose = (checkSmartBag: boolean) =>
+      this.carryOverLoadsUtils.closeTheLoad(
+        payload,
+        closeDate,
+        closeTime,
+        this.uldCountForm,
+        0,
+        checkSmartBag,
+      );
+
+    performClose(smartBagCheck)
+      .pipe(
+        switchMap((resp) => {
+          if (resp.code !== 200) return of(null);
+
+          // Scenario 1: SmartBagCheck is false originally which means it is either an international load or location has autoLink disabled
+          if (!smartBagCheck) {
+            this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+          }
+
+          // Scenario 2: SmartBagCheck is true and bag data is present which means it is a domestic load and location has autoLink enabled
+          if (resp.response?.[0]?.bag) {
+            const clonedForm = this.fb.group({
+              closeDate: [closeDate, Validators.required],
+              closeTime: [closeTime, Validators.required],
+              percentFull: [
+                this.uldCountForm.get('percentFull')?.value,
+                [Validators.required, Validators.min(0), Validators.max(100)],
+              ],
+            });
+
+            this._dialog
+              .open(SmartBagCheckComponentComponent, {
+                data: {
+                  selectedLoad: this._data,
+                  response: resp.response,
+                  carryLoadsForm: clonedForm,
+                },
+              })
+              .afterClosed()
+              .subscribe((data: boolean) => {
+                if (data) {
+                  tableData.splice(1, 1);
+                  this.childTable().dataSource.data = [...tableData];
+                  this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+                  this._dialogRef.close('close');
+                }
+              });
+
+            return of(null);
+          }
+
+          // Scenario 3: SmartBagCheck is true but no bag data, retry with check disabled
+          return of(null).pipe(
+            tap(() => {}),
+            switchMap(() => performClose(false)),
+            switchMap((retryResp) => {
+              if (retryResp.code === 200) {
+                tableData.splice(1, 1);
+                this.childTable().dataSource.data = [...tableData];
+                this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+                this._dialogRef.close('close');
+              }
+              return of(null);
+            }),
+          );
+        }),
+      )
+      .subscribe();
+  }
+}

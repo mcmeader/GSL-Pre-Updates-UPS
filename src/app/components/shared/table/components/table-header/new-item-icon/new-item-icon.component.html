@@ -1,0 +1,17 @@
+<ion-button
+  [class.disabled]="isDisabled()"
+  class="icon-button"
+  expand="block"
+  [disabled]="isDisabled()"
+  (click)="addItem.emit()"
+>
+  <div [class.disabled]="isDisabled()" class="icon-container">
+    <ion-icon
+      [class.disabled]="isDisabled()"
+      class="icon"
+      slot="start"
+      src="assets/add-white.svg"
+    />
+  </div>
+  {{ DISP_CONSTANTS.ADD_BUTTON_TEXT }}
+</ion-button>

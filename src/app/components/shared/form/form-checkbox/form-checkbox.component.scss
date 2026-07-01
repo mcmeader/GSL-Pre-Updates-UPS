@@ -1,0 +1,28 @@
+.item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  .checkbox {
+    width: 25px;
+    margin: 7px 12px 7px 0;
+    --background-checked: #757575;
+    --border-color-checked: #757575;
+
+    &.disabled {
+      pointer-events: none;
+      opacity: 0.3;
+      --background: #ededed;
+    }
+  }
+
+  .label {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 16.41px;
+    text-align: left;
+  }
+}

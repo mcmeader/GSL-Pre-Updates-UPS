@@ -1,0 +1,54 @@
+form {
+  padding: 1rem 2rem 0 2rem;
+  overflow-y: unset;
+
+  .container {
+    overflow-y: auto;
+  }
+
+  ion-row {
+    margin-bottom: 18px;
+    .pr-16 {
+      padding-right: 16px;
+    }
+    .pl-20 {
+      padding-left: 20px;
+    }
+  }
+
+  ion-button {
+    text-transform: capitalize;
+    --border-width: 1px;
+  }
+
+  & .submit {
+    display: flex;
+    justify-content: flex-end;
+    .submit-btn {
+      --background: #2196f3;
+      &[disabled] {
+        --background: #aaaaaa;
+        opacity: 1;
+      }
+    }
+  }
+
+  & .reset {
+    .reset-btn {
+      --border-color: #2196f3;
+      --color: #2196f3;
+      &[disabled] {
+        --border-color: #aaaaaa;
+        --color: #aaaaaa;
+        opacity: 1;
+      }
+    }
+  }
+
+  & .sort-date {
+    font-weight: 400;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #515151;
+  }
+}

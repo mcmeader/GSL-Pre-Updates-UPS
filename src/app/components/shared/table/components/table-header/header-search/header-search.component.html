@@ -1,0 +1,28 @@
+<ion-row class="search-box-wrapper">
+  <ion-col class="input-wrapper">
+    <ion-input
+      #input
+      fill="outline"
+      class="input"
+      [disabled]="isDisabled()"
+      [placeholder]="DISP_CONSTANTS.SEARCH_HERE"
+      [maxlength]="20"
+      (ionFocus)="showCancelButton = true"
+      (ionBlur)="showCancelButton = false"
+      (ionInput)="sendTextChange($event)"
+    />
+    <div
+      class="clear-search-text-icons"
+      onkeypress="clearSearch()"
+      (click)="clearSearch()"
+    >
+      <img
+        alt="clear-search"
+        [src]="
+          showCancelButton ? 'assets/clearTextField.svg' : 'assets/search.svg'
+        "
+        [class.active-click]="showCancelButton"
+      />
+    </div>
+  </ion-col>
+</ion-row>

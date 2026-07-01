@@ -1,0 +1,62 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: space-between;
+
+  .input-label {
+    font-weight: 400;
+    font-size: 14px;
+    color: #515151;
+
+    .required-field {
+      color: #cc0000;
+      font-size: 10px;
+      position: relative;
+      bottom: 2px;
+    }
+  }
+
+  .time-wrapper {
+    .form-field {
+      display: flex;
+      align-items: center;
+      height: 2.5rem;
+    }
+  }
+}
+
+ngx-mat-timepicker-toggle {
+  cursor: pointer;
+  position: absolute;
+  width: 2rem;
+  right: 0;
+  font-size: 20px;
+  z-index: 2;
+
+  &.alt-spacing {
+    right: 3vw;
+  }
+}
+
+::ng-deep {
+  .ngx-mat-timepicker-overlay,
+  .ngx-mat-timepicker-backdrop-overlay {
+    z-index: 1001 !important;
+  }
+
+  .mat-mdc-text-field-wrapper,
+  .mdc-text-field {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 2.75rem;
+  }
+}
+
+.icon {
+  width: 15px;
+  height: 15px;
+  margin-right: 1rem;
+  cursor: pointer;
+}

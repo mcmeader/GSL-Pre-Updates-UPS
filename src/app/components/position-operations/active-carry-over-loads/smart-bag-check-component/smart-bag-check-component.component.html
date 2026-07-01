@@ -1,0 +1,27 @@
+<app-modal-frame
+  [headerText]="CONSTANTS.HEADER"
+  [leftButton]="getLeftButton"
+  [rightButton]="getRightButton"
+  (emitExit)="onClose()"
+  (emitLeftClick)="leftButtonClick()"
+  (emitRightClick)="rightButtonClick()"
+>
+  <!-- Parent Loaad details -->
+  <div class="parent-load-container">
+    <span>{{ CONSTANTS.PARENT_ULD }}: </span>
+    <span>{{ data.selectedLoad.uldNumber }} </span>
+    <span>{{ data.selectedLoad.loadKey }}</span>
+  </div>
+  <!-- ChildLoad Details -->
+  <div class="child-load-container">
+    <app-table
+      #childTable
+      [requiredInputs]="{
+        maxHeight: 20,
+        data: tableData,
+        columns: COLUMN_CONFIG,
+        displayedColumns: displayedColumn,
+      }"
+    />
+  </div>
+</app-modal-frame>

@@ -1,0 +1,73 @@
+<ion-card
+  class="container ion-padding"
+  [class]="{
+    info: requiredInputs().messageInput.displayType === MESSAGE_TYPE.INFO,
+    notice: requiredInputs().messageInput.displayType === MESSAGE_TYPE.NOTICE,
+    alert: requiredInputs().messageInput.displayType === MESSAGE_TYPE.ALERT,
+  }"
+>
+  <ion-row>
+    <!-- Icon -->
+    <ion-col size="1">
+      @switch (requiredInputs().messageInput.displayType) {
+        @case (MESSAGE_TYPE.INFO) {
+          <img src="assets/info.svg" />
+        }
+        @case (MESSAGE_TYPE.NOTICE) {
+          <img src="assets/warning-icon.svg" />
+        }
+        @case (MESSAGE_TYPE.ALERT) {
+          <img src="assets/banner-fail.svg" />
+        }
+      }
+    </ion-col>
+
+    <!-- Header and Body Text -->
+    <ion-col [size]="requiredInputs().canSeeButtons ? 10 : 11">
+      <div
+        class="header-text"
+        [innerHtml]="requiredInputs().messageInput.header"
+      ></div>
+      <div
+        class="body-text"
+        [innerHtml]="requiredInputs().messageInput.body"
+      ></div>
+    </ion-col>
+
+    @if (requiredInputs().canSeeButtons) {
+      <!-- Edit and Delete Buttons -->
+      <ion-col class="ion-no-padding" size="1">
+        <div class="button-container">
+          <ion-button
+            class="button ion-justify-content-start"
+            fill="clear"
+            size="small"
+            (click)="clickEdit(requiredInputs().messageInput)"
+          >
+            <ion-icon
+              class="action-edit-icon"
+              slot="start"
+              src="assets/edit-blue.svg"
+            />
+            {{ CONSTS.EDIT }}
+          </ion-button>
+          <ion-button
+            class="button ion-justify-content-start"
+            fill="clear"
+            size="small"
+            (click)="clickDelete(requiredInputs().messageInput)"
+          >
+            <ion-icon
+              class="action-edit-icon"
+              slot="start"
+              src="assets/trash-red.svg"
+            />
+            <div class="delete-text">
+              {{ CONSTS.DELETE }}
+            </div>
+          </ion-button>
+        </div>
+      </ion-col>
+    }
+  </ion-row>
+</ion-card>

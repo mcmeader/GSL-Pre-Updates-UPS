@@ -1,0 +1,75 @@
+.user-admin {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+
+  .user-admin-table-container {
+    margin: 1.5rem 2.5rem;
+    border: 1px solid #979797;
+    border-top: none;
+    overflow: auto;
+    height: 63vh;
+
+    .user-admin-table {
+      .mat-mdc-row {
+        &:nth-child(even) {
+          background-color: #ededed;
+        }
+      }
+
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 12px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 12px !important;
+      }
+    }
+
+    .th-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid #9b9b9b;
+      border-left: none;
+      background-color: #e4e4e4;
+      white-space: nowrap;
+      padding: 0.75rem 1rem;
+      font-size: 12px;
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      height: 30px;
+      font-weight: 500;
+    }
+
+    .search-wrapper {
+      justify-content: left;
+      align-items: center;
+      min-height: 70px;
+      padding-left: 1rem;
+    }
+
+    .selectable {
+      color: #2196f3;
+      cursor: pointer;
+    }
+  }
+
+  .no-data-row {
+    width: 100%;
+    height: 51vh;
+  }
+}
+
+.admin-search-screen {
+  //Overwrite the max table height so it fit on admin search screen
+  height: 61vh !important;
+}
+
+::ng-deep {
+  .mdc-data-table__cell,
+  .mdc-data-table__header-cell {
+    padding: 0 !important;
+    text-align: center !important;
+  }
+}

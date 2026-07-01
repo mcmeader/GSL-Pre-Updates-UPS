@@ -1,0 +1,255 @@
+<ion-card class="profilebody">
+  <!-- header -->
+  <ion-row class="header-row">
+    <h3>{{ data.edit ? CONSTANTS.EDIT_HEADER : CONSTANTS.HEADER }}</h3>
+    <img alt="close" src="assets/close-white.svg" (click)="close(false)" />
+  </ion-row>
+
+  <div class="card-content">
+    <form [formGroup]="shipperConfigForm">
+      <ion-row class="wrapper ion-margin-bottom ion-margin-top">
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="code"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Code',
+                max: 0,
+                min: 0,
+                control: 'code',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="shipperId"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Shipper ID',
+                max: 0,
+                min: 0,
+                control: 'shipperId',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col class="pl-10" size="auto">
+          <div class="form-group timezone-input-group select-form-group">
+            <app-form-select
+              formControlName="timeZoneID"
+              [requiredInputs]="{
+                label: CONSTANTS.TIMEZONE,
+                options: timezoneOptionList,
+              }"
+            />
+          </div>
+        </ion-col>
+      </ion-row>
+      <ion-row class="wrapper ion-margin-bottom">
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="origCountry"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Origin Country',
+                max: 0,
+                min: 0,
+                control: 'origCountry',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="origSlic"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Origin Slic',
+                max: 0,
+                min: 0,
+                control: 'origSlic',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col class="" size="3">
+          <!-- Destination Sort -->
+          <app-form-select
+            formControlName="origSort"
+            [required]="false"
+            [requiredInputs]="{
+              label: CONSTANTS.ORIGIN_SORT,
+              options: sortOptions,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+      <ion-row class="wrapper ion-margin-bottom">
+        <ion-col size="auto">
+          <div class="form-group">
+            <app-form-text-field
+              formControlName="destMnemonic"
+              [hasRequiredSign]:false,
+              [requiredInputs]="{
+                labelText: 'Dest Bldg Mnemonic',
+                max: 0,
+                min: 0,
+                control: 'destMnemonic',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group">
+            <app-form-text-field
+              formControlName="destCountry"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Destination Country',
+                max: 0,
+                min: 0,
+                control: 'destCountry',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="destSlic"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Dest Slic',
+                max: 0,
+                min: 0,
+                control: 'destSlic',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col class="" size="auto">
+          <!-- Destination Sort -->
+          <app-form-select
+            formControlName="destSort"
+            [required]="false"
+            [requiredInputs]="{
+              label: CONSTANTS.DESTINATION_SORT,
+              options: sortOptions,
+            }"
+          />
+        </ion-col>
+        <ion-col class="" size="auto">
+          <!-- Service Level -->
+          <app-form-select
+            formControlName="srvLevel"
+            [required]="false"
+            [requiredInputs]="{
+              label: CONSTANTS.SERVICE_LEVEL,
+              options: serviceLevelOptions,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+      <ion-row class="wrapper ion-margin-bottom">
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="pkgLocRole"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'PKG Loc Role',
+                max: 0,
+                min: 0,
+                control: 'pkgLocRole',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="disposition"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Disposition',
+                max: 0,
+                min: 0,
+                control: 'disposition',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="pkgCapacity"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'PKG Capacity',
+                max: 0,
+                min: 0,
+                control: 'pkgCapacity',
+              }"
+            />
+          </div>
+        </ion-col>
+      </ion-row>
+      <ion-row class="wrapper ion-margin-bottom">
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="belt"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Belt',
+                max: 0,
+                min: 0,
+                control: 'belt',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="bay"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Bay',
+                max: 0,
+                min: 0,
+                control: 'bay',
+              }"
+            />
+          </div>
+        </ion-col>
+        <ion-col size="auto">
+          <div class="form-group small-input-group">
+            <app-form-text-field
+              formControlName="scanUser"
+              [hasRequiredSign]="false"
+              [requiredInputs]="{
+                labelText: 'Scan User',
+                max: 0,
+                min: 0,
+                control: 'scanUser',
+              }"
+            />
+          </div>
+        </ion-col>
+      </ion-row>
+    </form>
+    <ion-row class="add-ftp-row ion-justify-content-end">
+      <ion-col size="auto">
+        <ion-button class="add-btn" (click)="onSubmit()">
+          <span class="text">Submit</span>
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </div>
+</ion-card>

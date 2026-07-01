@@ -1,0 +1,133 @@
+.handling-scan {
+  width: -webkit-fill-available;
+  min-width: -webkit-fill-available;
+  &-container {
+    padding: 0 40px;
+    .page-title {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 38px;
+      letter-spacing: 0em;
+      padding: 32px 0;
+    }
+
+    .action-btn-column {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .sort-date-picker-container {
+      width: 160px;
+      .date-label {
+        font-size: 14px;
+        margin-bottom: 6px;
+        .required-field {
+          color: #cc0000;
+        }
+      }
+      ::ng-deep {
+        app-form-date-picker {
+          .date-picker-wrapper {
+            margin-bottom: 0;
+            margin-top: 0;
+          }
+          --mdc-outlined-text-field-container-shape: 2px;
+          --mdc-icon-button-state-layer-size: 40px;
+          mat-form-field {
+            margin-top: 6px;
+          }
+          .mat-mdc-icon-button.mat-mdc-button-base {
+            padding: 6px 12px 12px 12px;
+          }
+          .mat-mdc-text-field-wrapper {
+            border-radius: 2px;
+            height: 2.5rem;
+            font-size: 14px;
+            padding-right: 0;
+            input {
+              font-size: 14px;
+            }
+          }
+        }
+        .mat-datepicker-input {
+          height: 2.5rem !important;
+        }
+      }
+    }
+
+    .handling-scan-table-container {
+      margin: 5px;
+      border-left: 1px solid #979797;
+      border-right: 1px solid #979797;
+      border-bottom: 1px solid #979797;
+      max-height: 67vh;
+      overflow: auto;
+
+      .handling-scan-table {
+        max-height: calc(90vh - 130px);
+
+        .mdc-data-table__header-cell {
+          padding: 0;
+        }
+        .mat-mdc-row {
+          &:nth-child(even) {
+            background-color: #ededed;
+          }
+        }
+
+        .date-column-header {
+          display: flex;
+          align-items: center;
+          justify-content: left;
+          padding-left: 28px;
+          background-color: #e4e4e4;
+          border-bottom: 1px solid #9b9b9b;
+          border-right: 1px solid #9b9b9b;
+          border-top: 1px solid #9b9b9b;
+          white-space: nowrap;
+          font-size: 12px;
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          height: 30px;
+          font-weight: 500;
+        }
+        .table-sort-date-picker {
+          height: 70px;
+          margin-top: 0 !important;
+          margin-bottom: 0 !important;
+        }
+
+        .date-picker-container {
+          width: 160px;
+          margin-left: 28px;
+          margin-right: auto;
+          align-items: center;
+          display: flex;
+          font-size: 14px;
+        }
+
+        td.tracking-number-data-column,
+        td.sortDate-data-column,
+        td.sortCode-data-column {
+          text-align: left;
+          padding-left: 28px !important;
+        }
+        ::ng-deep {
+          .th-text {
+            text-transform: uppercase;
+            padding-left: 28px;
+          }
+          .dropdown-container {
+            justify-content: left;
+            padding-left: 28px;
+            margin-bottom: 0;
+          }
+          .no-results {
+            margin: 24px;
+          }
+        }
+      }
+    }
+  }
+}

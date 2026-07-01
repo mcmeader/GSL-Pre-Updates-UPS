@@ -1,0 +1,16 @@
+<div
+  class="excel-wrapper"
+  [class]="{ disabled: isDisabled() }"
+  (click)="exportExcelEvent.emit()"
+>
+  <img
+    alt="excel"
+    class="excel-icon"
+    [src]="
+      isDisabled() ? 'assets/excel-inactive.svg' : 'assets/excel-active.svg'
+    "
+  />
+  <div class="text">
+    {{ DISP_CONSTS.BUTTON_TEXT }}
+  </div>
+</div>

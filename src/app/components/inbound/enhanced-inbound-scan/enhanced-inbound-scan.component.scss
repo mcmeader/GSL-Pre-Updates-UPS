@@ -1,0 +1,52 @@
+.enhanced-inbound-scan {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+  background-color: #ffffff;
+  &-container {
+    padding: 0 40px;
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 38px;
+      letter-spacing: 0em;
+      margin-top: 40px;
+      margin-bottom: 55px;
+    }
+    .enhanced-inbound-scan-table-container {
+      width: -webkit-fill-available;
+      ::ng-deep {
+        .tracking-column-header {
+          width: 180px;
+        }
+        .action-column-header {
+          width: 120px;
+          .th-text {
+            justify-content: center !important;
+          }
+        }
+        .sort-date-column-header {
+          width: 110px;
+        }
+        .table-header {
+          min-width: 100px;
+        }
+      }
+      .completed-btn {
+        --color: #2196f3;
+        text-transform: capitalize;
+        margin: 0;
+        --padding-start: 0;
+        --padding-end: 0;
+        .btn-icon {
+          font-size: 12px;
+          margin-inline-start: 6px;
+        }
+        &[disabled] {
+          --color: #aaaaaa;
+          opacity: 1;
+        }
+      }
+    }
+  }
+}

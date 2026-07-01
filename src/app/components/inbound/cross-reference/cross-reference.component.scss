@@ -1,0 +1,102 @@
+.cross-reference-page {
+  padding: 40px 50px;
+  background: #fafafb;
+
+  .heading {
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 38px;
+    color: #212121;
+    margin-bottom: 3rem;
+  }
+  .cross-reference-card {
+    box-shadow: none;
+    margin: 0;
+    border: 1px solid #cccccc;
+    padding: 32px;
+    --background: transparent;
+    width: 900px;
+    .tracking-number-input-container {
+      ::ng-deep {
+        app-form-text-field {
+          .text-label {
+            color: #212121 !important;
+            font-size: 14px !important;
+          }
+          .required-field {
+            font-size: 14px !important;
+            bottom: 0;
+            left: 0;
+          }
+          .custom-item {
+            margin-top: 6px;
+            margin-bottom: 4px;
+            .input {
+              height: 38px;
+              font-size: 14px;
+            }
+          }
+        }
+      }
+      &.invalid-tracking-number {
+        ::ng-deep {
+          app-form-text-field {
+            .custom-item {
+              border-color: #cc0000;
+            }
+          }
+        }
+      }
+      .tracking-number-invalid-error-message {
+        font-size: 12px;
+        color: #cc0000;
+      }
+    }
+    .action-btns {
+      margin-top: 32px;
+    }
+    .clear-btn {
+      --border-color: #aaaaaa;
+      --color: #aaaaaa;
+      width: 68px;
+      height: 35px;
+      --border-width: 1px;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 19px;
+      text-transform: capitalize;
+      padding: 15px 20px;
+      &.active-clear-btn {
+        --border-color: #2196f3;
+        --color: #2196f3;
+      }
+      &[disabled] {
+        --border-color: #aaaaaa;
+        --color: #aaaaaa;
+        opacity: 1;
+      }
+    }
+    .submit-btn {
+      --background: #2196f3;
+      min-width: 81px;
+      height: 35px;
+      text-transform: capitalize;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 19px;
+      margin-top: 27px;
+      &[disabled] {
+        --background: #aaaaaa;
+        opacity: 1;
+      }
+      .label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        .spinner {
+          height: 20px;
+        }
+      }
+    }
+  }
+}

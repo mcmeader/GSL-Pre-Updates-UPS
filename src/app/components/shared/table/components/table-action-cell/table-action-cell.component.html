@@ -1,0 +1,37 @@
+@if (requiredInputs().hasDeleteButton || requiredInputs().hasEditButton) {
+  <div class="row">
+    @if (requiredInputs().hasEditButton) {
+      <button
+        class="button-for-icons action-edit-icon"
+        [disabled]="requiredInputs().editButtonDisabled"
+        (click)="emitEditButton.emit()"
+      >
+        <ion-icon
+          class="action-edit-icon"
+          [src]="
+            requiredInputs().editButtonDisabled
+              ? 'assets/edit.svg'
+              : 'assets/edit-blue.svg'
+          "
+        />
+      </button>
+    }
+    @if (requiredInputs().hasDeleteButton) {
+      <button
+        class="button-for-icons"
+        [disabled]="requiredInputs().deleteButtonDisabled"
+        (click)="emitDeleteButton.emit()"
+      >
+        <ion-icon
+          [class.active]="!requiredInputs().deleteButtonDisabled"
+          class="action-delete-icon"
+          [src]="
+            requiredInputs().deleteButtonDisabled
+              ? 'assets/trash-red-inactive.svg'
+              : 'assets/trash-red.svg'
+          "
+        />
+      </button>
+    }
+  </div>
+}

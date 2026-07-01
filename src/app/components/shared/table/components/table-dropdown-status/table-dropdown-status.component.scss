@@ -1,0 +1,92 @@
+.th-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e4e4e4;
+  border: 1px solid #9b9b9b;
+  border-left: none;
+  white-space: nowrap;
+  font-size: 12px;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  height: 1.875rem;
+  font-weight: 500;
+  min-width: 100px;
+  padding-left: 1rem;
+
+  &.align-header-right {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+}
+
+.dropdown-text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 14px;
+}
+
+.dropdown-search-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding-left: 1rem;
+  height: 70px;
+  width: 90%;
+
+  .align-search-right {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+
+  .checkbox-search {
+    position: relative;
+
+    .custom-filter-container {
+      height: 2.5rem;
+      border: 1px solid #cccccc;
+      border-radius: 3px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+
+      .selected-icon {
+        margin-right: 3%;
+
+        .icon {
+          margin-top: 0.375rem;
+        }
+      }
+    }
+  }
+
+  .search-results {
+    position: fixed;
+    color: #212121;
+    background-color: white;
+    display: flex;
+    height: fit-content;
+    text-align: center;
+    box-shadow: 0px 3px 5px #979797;
+    z-index: 2;
+
+    .item-group {
+      font-size: 14px;
+
+      ion-item {
+        --padding-start: 15%;
+        --padding-end: 15%;
+        --inner-padding-end: 0;
+        --inner-padding-start: 0;
+
+        ion-checkbox {
+          --size: 14px;
+          --checkbox-background-checked: #010000;
+          --border-color: #212121;
+          --border-color-checked: #212121;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,136 @@
+<app-modal-frame
+  [headerText]="inputData.editMode ? CONSTS.EDIT_HEADER : CONSTS.HEADER"
+  (emitExit)="clickExit()"
+>
+  <form [formGroup]="deviceForm" class="add-device-form">
+    <div class="card-content">
+      <ion-row class="wrapper">
+        <!-- Employee ID -->
+        <ion-col size="3">
+          <app-form-text-field
+            [formControlName]="IDS.EMPLOYEE_ID"
+            [autoCapitalizeCharacters]="true"
+            [regexType]="REGEX.ALPHABET_NUMBER_NO_SPACE"
+            (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
+            [requiredInputs]="{
+              labelText: CONSTS.LABEL.EMPLOYEE_ID,
+              min: 7,
+              max: 15,
+              control: IDS.EMPLOYEE_ID,
+            }"
+          />
+        </ion-col>
+
+        <!-- Email -->
+        <ion-col size="5">
+          <app-form-text-field
+            [formControlName]="IDS.EMAIL"
+            [autoCapitalizeCharacters]="true"
+            [regexType]="REGEX.EMAIL"
+            (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
+            [requiredInputs]="{
+              labelText: CONSTS.LABEL.EMAIL,
+              min: 2,
+              max: 80,
+              control: IDS.EMAIL,
+            }"
+          />
+        </ion-col>
+
+        <!-- Last Name-->
+        <ion-col size="3">
+          <app-form-text-field
+            [formControlName]="IDS.LAST_NAME"
+            [autoCapitalizeCharacters]="true"
+            [regexType]="REGEX.ALPHA_SPACE_DASH"
+            (paste)="
+              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
+            "
+            (ionBlur)="trim(IDS.LAST_NAME)"
+            [requiredInputs]="{
+              labelText: CONSTS.LABEL.LAST_NAME,
+              max: 30,
+              min: 2,
+              control: IDS.LAST_NAME,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <!-- First Name-->
+        <ion-col size="3">
+          <app-form-text-field
+            [formControlName]="IDS.FIRST_NAME"
+            [placeholderText]="CONSTS.PLACEHOLDER.FIRST_NAME"
+            [autoCapitalizeCharacters]="true"
+            [regexType]="REGEX.ALPHA_SPACE_DASH"
+            (paste)="
+              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
+            "
+            (ionBlur)="trim(IDS.FIRST_NAME)"
+            [requiredInputs]="{
+              labelText: CONSTS.LABEL.FIRST_NAME,
+              max: 30,
+              min: 2,
+              control: IDS.FIRST_NAME,
+            }"
+          />
+        </ion-col>
+
+        <!-- Location-->
+        <ion-col size="3">
+          <app-form-text-field
+            [formControlName]="IDS.LOCATION"
+            [readonly]="true"
+            [requiredInputs]="{
+              labelText: CONSTS.LABEL.LOCATION,
+              max: 30,
+              min: 0,
+              control: IDS.LOCATION,
+            }"
+          />
+        </ion-col>
+
+        <!-- Status -->
+        <ion-col size="3">
+          <app-form-select
+            [formControlName]="IDS.ENABLED"
+            [hasAltHeight]="true"
+            [requiredInputs]="{
+              label: CONSTS.LABEL.STATUS,
+              options: STATUS_OPTIONS,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+
+      <ion-row class="footer-row">
+        <ion-col size="2">
+          <ion-button
+            class="reset-button button-text"
+            fill="outline"
+            size="default"
+            onkeypress="clearText()"
+            [disabled]="deviceForm.pristine"
+            (click)="clearText()"
+          >
+            {{ CONSTS.CLEAR }}
+          </ion-button>
+        </ion-col>
+
+        <ion-col offset="8" size="2">
+          <ion-button
+            class="continue-button button-text"
+            size="default"
+            onkeypress="onButtonClick()"
+            [disabled]="deviceForm.pristine || deviceForm.invalid"
+            (click)="onSubmit()"
+          >
+            {{ CONSTS.ADD }}
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+  </form>
+</app-modal-frame>

@@ -1,0 +1,29 @@
+.excel-wrapper {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  color: #2196f3;
+  cursor: pointer;
+
+  &.disabled {
+    color: #aaaaaa;
+    cursor: default;
+  }
+
+  .excel-icon {
+    margin-left: 20px;
+    margin-right: 6px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .text {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 19px;
+    letter-spacing: 0em;
+    text-align: left;
+  }
+}

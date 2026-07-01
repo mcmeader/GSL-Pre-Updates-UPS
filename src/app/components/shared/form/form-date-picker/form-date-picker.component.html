@@ -1,0 +1,18 @@
+<div class="date-picker-wrapper">
+  <mat-form-field class="form-field" appearance="outline" [floatLabel]="'auto'">
+    <input
+      matInput
+      [disabled]="disabled"
+      [matDatepicker]="picker"
+      [matDatepickerFilter]="filterDates"
+      [max]="requiredInputs().maxDate"
+      [min]="requiredInputs().minDate"
+      [placeholder]="placeholder()"
+      [value]="value"
+      (blur)="onTouched()"
+      (dateChange)="onDateChange($event.value)"
+    />
+    <mat-datepicker-toggle [for]="picker" />
+    <mat-datepicker #picker />
+  </mat-form-field>
+</div>

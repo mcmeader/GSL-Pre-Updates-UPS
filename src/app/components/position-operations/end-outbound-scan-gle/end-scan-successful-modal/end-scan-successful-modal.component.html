@@ -1,0 +1,16 @@
+<app-modal-frame
+  [hasHeaderCloseButton]="false"
+  [headerText]="CONST.HEADER"
+  (emitExit)="dialogRef.close()"
+>
+  <div class="end-scan-modal">
+    <div class="message">
+      {{ message }}
+    </div>
+    <ion-row class="ion-justify-content-end">
+      <ion-button class="ok-btn" (click)="ok()">
+        {{ CONST.OK }}
+      </ion-button>
+    </ion-row>
+  </div>
+</app-modal-frame>

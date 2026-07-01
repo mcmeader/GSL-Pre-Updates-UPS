@@ -1,0 +1,136 @@
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background: linear-gradient(135deg, #ffc400, #866700);
+  width: calc(100vw - 50px);
+  height: 95vh;
+  margin-top: 0rem;
+  margin-left: -0.25rem;
+
+  .card-container {
+    min-width: 26.25rem;
+    min-height: 22.625rem;
+    margin-bottom: 20vh;
+
+    .header-image {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #351d13;
+      height: 7.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+
+      .body-header {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 800;
+        font-size: 32px;
+        line-height: 110%;
+        letter-spacing: 0px;
+        text-align: center;
+        vertical-align: middle;
+      }
+
+      .body-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 24px;
+        letter-spacing: 0px;
+
+        .body-text {
+          font-family: Roboto, "Helvetica Neue", sans-serif;
+          font-weight: 400;
+          font-size: 18px;
+          line-height: 24px;
+          letter-spacing: 0px;
+        }
+      }
+    }
+
+    .divider {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+
+      .divider-text {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        font-family: Roboto;
+        font-weight: 400;
+        font-size: 18px;
+        line-height: 24px;
+        letter-spacing: 0px;
+        vertical-align: middle;
+      }
+
+      .line {
+        border-top: 1px black solid;
+        height: 1px;
+        width: 7.5rem;
+      }
+    }
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .current-user {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    vertical-align: middle;
+
+    padding: 1rem;
+    padding-top: 0rem;
+  }
+
+  .choice-button {
+    --box-shadow: none;
+    --background: #2096f3;
+    --color: white;
+    width: 18.75rem;
+    height: 3rem;
+    border-radius: 5px;
+    opacity: 1;
+  }
+}
+
+.user-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .body-text {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: 0px;
+    text-align: center;
+    vertical-align: middle;
+    width: 17.25rem;
+
+    margin-bottom: 1rem;
+  }
+}

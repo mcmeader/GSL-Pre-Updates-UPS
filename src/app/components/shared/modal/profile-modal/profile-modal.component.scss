@@ -1,0 +1,148 @@
+.card-content {
+  margin: 2.5rem 2rem;
+  margin-bottom: 0px;
+  height: 15.625rem;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  @media (max-width: 445px) {
+    margin: 0.5rem;
+  }
+
+  & ion-col {
+    font-size: 12px;
+    color: #212121;
+    padding-right: 2rem;
+    height: 3.625rem;
+  }
+
+  .wrapper {
+    margin-bottom: 1.5rem;
+  }
+
+  .profile-headers {
+    font-size: 12px;
+    @media (max-width: 390px) {
+      font-size: 8px;
+    }
+  }
+
+  .profile-values {
+    font-size: 16px;
+    @media (max-width: 390px) {
+      font-size: 10px;
+    }
+  }
+}
+
+.footer-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.8rem 0rem;
+  padding: 0 2rem;
+  width: 100%;
+
+  .continue-button {
+    --background: #2196f3;
+    height: 2rem;
+    width: 5.25rem;
+    text-transform: none;
+  }
+
+  .reset-button {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    --border-radius: 5px;
+    height: 35px;
+    width: 70px;
+    text-transform: none;
+  }
+
+  .save-button,
+  .edit-button {
+    --background: #2196f3;
+    height: 2rem;
+    width: 5.25rem;
+  }
+
+  .icon {
+    height: 20px;
+    width: 42px;
+  }
+
+  .icon-save {
+    height: 42px;
+    width: 42px;
+  }
+
+  .icon-disabled {
+    height: 20px;
+    width: 20px;
+    --background: #aaaaaa;
+    opacity: 1;
+  }
+
+  .icon-save-disabled {
+    height: 42px;
+    width: 42px;
+    --background: #aaaaaa;
+    opacity: 1;
+  }
+}
+
+.employee-id,
+.user-id,
+.user-email,
+.last-name,
+.first-name {
+  ::ng-deep {
+    .input {
+      width: 13.625rem !important;
+    }
+    .form-control {
+      width: 13.625rem !important;
+    }
+    .suffix {
+      display: none;
+    }
+  }
+}
+
+.user-role {
+  ::ng-deep {
+    .ng-select-container {
+      width: 7.75rem !important;
+    }
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+
+  & img.active-icon {
+    height: 22px;
+    width: 22px;
+  }
+}
+
+#button-text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 18.75px;
+  text-align: left;
+}
+
+.disabled-input {
+  ::ng-deep {
+    app-form-text-field {
+      ion-input {
+        background-color: #f9f9f9;
+        opacity: 1;
+        color: rgb(33 33 33 / 60%);
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+.th-text {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding-left: 1rem;
+  background-color: #e4e4e4;
+  border: 1px solid #9b9b9b;
+  border-left: none;
+  white-space: nowrap;
+  font-size: 12px;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  height: 30px;
+  font-weight: 500;
+
+  &.align-header-right {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+}
+
+.search-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding-left: 0.5rem;
+  height: 70px;
+
+  &.align-search-right {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 0.5rem;
+  }
+
+  .input-container {
+    text-align: left;
+    --border-color: #cccccc;
+    //Not sure how else to get this field in
+    ::ng-deep {
+      .native-wrapper {
+        display: flex;
+        flex-direction: column;
+      }
+
+      input {
+        caret-color: black;
+        height: 2.5rem;
+        border-radius: 3px;
+        font-weight: 400;
+      }
+    }
+  }
+
+  .input-container:focus-within {
+    --border-color: #2196f3;
+  }
+
+  .clear-search-text-icons {
+    display: flex;
+    justify-content: flex-end;
+
+    .active-click {
+      cursor: pointer;
+      position: absolute;
+      z-index: 2;
+      min-width: 18px;
+      min-height: 18px;
+      bottom: 8px;
+      right: 4px;
+    }
+
+    :not(.active-click) {
+      cursor: default;
+      position: absolute;
+      z-index: 2;
+      min-width: 18px;
+      min-height: 18px;
+      bottom: 16px;
+      right: 10px;
+    }
+  }
+}
+
+//Modify base ionic components
+.input-fill-outline.sc-ion-input-md-h {
+  min-height: 2.5rem;
+}

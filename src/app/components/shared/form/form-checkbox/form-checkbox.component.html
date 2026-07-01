@@ -1,0 +1,10 @@
+<div class="item">
+  <ion-checkbox
+    class="checkbox"
+    [class]="{ disabled: isDisabled() }"
+    [checked]="value"
+    [disabled]="isDisabled()"
+    (ionChange)="onCheckboxChange($event)"
+  />
+  <ion-label class="label"> {{ label() }}</ion-label>
+</div>

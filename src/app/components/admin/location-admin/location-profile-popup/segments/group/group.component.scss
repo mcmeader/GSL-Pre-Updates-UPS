@@ -1,0 +1,11 @@
+.container {
+  padding: 0 5vh;
+}
+
+.content {
+  display: flex;
+  width: max-content;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}

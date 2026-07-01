@@ -1,0 +1,91 @@
+<ion-row [class.align-header-right]="rightAlign()" class="th-text">
+  {{ requiredInputs().columnText }}
+
+  @if (isSort()) {
+    <ion-button
+      class="sorting-btn"
+      fill="clear"
+      size="small"
+      (click)="dropdownChange.emit()"
+    >
+      <ion-icon class="btn-icon" src="assets/sort-up-down.svg" />
+    </ion-button>
+  }
+</ion-row>
+
+<ion-row class="dropdown-search-wrapper">
+  <div [class.right-align-dropdown]="rightAlign()" class="dropdown-container">
+    <div
+      [style.min-width.px]="requiredInputs().textInputWidth"
+      class="checkbox-search"
+    >
+      <div class="custom-filter-container">
+        <span class="selected-icon">
+          <span class="dropdown-text">{{ displayedTitle }}</span>
+          <img
+            alt="search"
+            onkeypress="
+              updateDropdown();
+              openSearchResultList($event);
+            "
+            src="assets/arrow-dropdown.svg"
+            (click)="dropdownChange.emit(); openSearchResultList($event)"
+          />
+        </span>
+      </div>
+
+      <ion-popover
+        #popover
+        cssClass="search-result-popover"
+        showBackdrop="false"
+        side="bottom"
+        [isOpen]="isListVisible"
+        [style]="{
+          '--max-width.px': popoverStyle().maxWidth,
+          '--offset-x.px': popoverStyle().offsetX,
+        }"
+        (didDismiss)="isListVisible = false"
+      >
+        <ng-template>
+          <ion-content>
+            <ion-item-group class="item-group">
+              <ion-item
+                lines="none"
+                onkeypress="selectAll()"
+                (click)="selectAll()"
+              >
+                <ion-checkbox
+                  class="checkbox"
+                  justify="start"
+                  labelPlacement="end"
+                  [(ngModel)]="selectAllModel"
+                >
+                  <div>
+                    {{ SELECT_ALL_LABEL }}
+                  </div>
+                </ion-checkbox>
+              </ion-item>
+
+              @for (value of requiredInputs().searchResults; track value) {
+                <ion-item
+                  lines="none"
+                  onkeypress="updateCheckbox()"
+                  (click)="updateCheckbox()"
+                >
+                  <ion-checkbox
+                    class="checkbox"
+                    justify="start"
+                    labelPlacement="end"
+                    [(ngModel)]="value.selected"
+                  >
+                    {{ value?.label ? value?.label : value.id }}
+                  </ion-checkbox>
+                </ion-item>
+              }
+            </ion-item-group>
+          </ion-content>
+        </ng-template>
+      </ion-popover>
+    </div>
+  </div>
+</ion-row>

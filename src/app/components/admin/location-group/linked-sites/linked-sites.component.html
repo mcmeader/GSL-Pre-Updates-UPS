@@ -1,0 +1,277 @@
+<div class="linked-sites-container">
+  <div class="top-row">
+    <h2>
+      {{ CONSTANTS.TOP_LEFT_TEXT }}
+    </h2>
+    @if (group()) {
+      <h2>{{ CONSTANTS.TOP_RIGHT_TEXT }} {{ group()?.code }}</h2>
+    }
+  </div>
+
+  @if (!group() && !isEditMode && !isTextChanged) {
+    <div class="description">
+      {{ CONSTANTS.DESCRIPTIONS }}
+    </div>
+  }
+  <!-- Current Site Table -->
+  <div class="current-site-table">
+    <table matSort mat-table [dataSource]="dataSource">
+      <caption>
+        Linked Site
+      </caption>
+      <!-- Group -->
+      <ng-container matColumnDef="code">
+        <th *matHeaderCellDef id="group-headers" mat-header-cell>
+          <ion-row class="th-text"> {{ COLUMNTEXT.GROUP }}</ion-row>
+        </th>
+        <td
+          *matCellDef="let location; let i = index"
+          headers="group-headers"
+          mat-cell
+        >
+          <ion-item
+            class="custom-input-item"
+            [class]="{ 'focus-border': activeTextBox === 'code' }"
+            [lines]="'none'"
+          >
+            <ion-input
+              #input
+              class="input-control"
+              [(ngModel)]="location.code"
+              (ionBlur)="activeTextBox = ''"
+              (ionFocus)="activeTextBox = 'code'"
+              (keypress)="preventSpecialCharacters($event)"
+              (ngModelChange)="onCodeChange($event)"
+            />
+            @if (activeTextBox === "code") {
+              <img
+                #img
+                alt="cancel"
+                class="clear-search-text-icons"
+                onkeypress="clearText('code', i)"
+                src="assets/clear-text-field.svg"
+                (click)="clearText('code', i)"
+              />
+            }
+          </ion-item>
+        </td>
+      </ng-container>
+
+      <!-- Description -->
+      <ng-container matColumnDef="name">
+        <th *matHeaderCellDef id="description-headers" mat-header-cell>
+          <ion-row class="th-text"> {{ COLUMNTEXT.NAME_OR_DESC }}</ion-row>
+        </th>
+
+        <td
+          *matCellDef="let location; let i = index"
+          headers="description-headers"
+          mat-cell
+        >
+          <ion-item
+            class="custom-input-item"
+            [class]="{ 'focus-border': activeTextBox === 'name' }"
+            [lines]="'none'"
+          >
+            <ion-input
+              #descriptionModel="ngModel"
+              class="input-control"
+              maxlength="30"
+              [(ngModel)]="location.name"
+              (ionBlur)="activeTextBox = ''"
+              (ionFocus)="activeTextBox = 'name'"
+              (keypress)="preventSpecialCharacters($event)"
+              (keypress)="
+                commonUtils.preventSpecialCharacters(
+                  $event,
+                  SPECIAL_CHARS.ALPHABET_NUMBER
+                )
+              "
+              (ngModelChange)="onNameChange($event)"
+            />
+            @if (activeTextBox === "name") {
+              <img
+                #img
+                alt="cancel"
+                class="clear-search-text-icons"
+                src="assets/clear-text-field.svg"
+                (click)="clearText('name', i)"
+              />
+            }
+          </ion-item>
+        </td>
+      </ng-container>
+
+      <!-- Number of Sites. -->
+      <ng-container matColumnDef="siteCount">
+        <th *matHeaderCellDef id="noOfSites-headers" mat-header-cell>
+          <ion-row class="th-text"> {{ COLUMNTEXT.SITE_COUNT }}</ion-row>
+        </th>
+
+        <td
+          *matCellDef="let location"
+          class="padding-left"
+          headers="noOfSites-headers"
+          mat-cell
+        >
+          {{ location?.siteCount }}
+        </td>
+      </ng-container>
+
+      <!-- Action -->
+      <ng-container matColumnDef="action">
+        <th *matHeaderCellDef class="action-header" mat-header-cell>
+          <ion-row class="th-text center"> {{ COLUMNTEXT.ACTION }} </ion-row>
+        </th>
+        <td
+          *matCellDef="let location; let i = index"
+          class="action-btn-container"
+          headers="action-headers"
+          mat-cell
+        >
+          <ion-button
+            class="btn"
+            expand="full"
+            fill="clear"
+            [disabled]="!isTextChanged"
+            (click)="save(location)"
+          >
+            <ion-icon
+              class="icon"
+              slot="icon-only"
+              [src]="
+                isTextChanged
+                  ? 'assets/check-circle-outline.svg'
+                  : 'assets/check-circle-outline-gray.svg'
+              "
+            />
+          </ion-button>
+
+          <ion-button
+            class="btn"
+            expand="full"
+            fill="clear"
+            [disabled]="!isTextChanged"
+            (click)="refresh()"
+          >
+            <ion-icon
+              class="icon"
+              slot="icon-only"
+              [src]="
+                isTextChanged
+                  ? 'assets/refresh-outline.svg'
+                  : 'assets/refresh-outline-grey.svg'
+              "
+            />
+          </ion-button>
+
+          @if (!group()?.linkedSites?.length) {
+            <ion-button
+              class="btn"
+              expand="full"
+              fill="clear"
+              [disabled]="isDeleteDisabled()"
+              (click)="onDelete(location.code, i)"
+            >
+              <ion-icon
+                class="icon"
+                slot="icon-only"
+                [src]="
+                  isDeleteDisabled()
+                    ? 'assets/trash-red-inactive.svg'
+                    : 'assets/trash-red.svg'
+                "
+              />
+            </ion-button>
+          }
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="DISPLAYED_COLS" mat-header-row sticky="true"></tr>
+
+      <tr
+        *matRowDef="let row; columns: DISPLAYED_COLS; let i = index"
+        mat-row
+      ></tr>
+
+      <tr *matNoDataRow>
+        <td [attr.colspan]="DISPLAYED_COLS.length">
+          <app-no-results-found />
+        </td>
+      </tr>
+    </table>
+  </div>
+  <!------------------------>
+
+  <!-- Linked Sites Table -->
+  <div
+    class="linked-site-table"
+    [class]="{ 'no-result': !linkedSiteDataSource.data.length }"
+  >
+    <table matSort mat-table [dataSource]="linkedSiteDataSource">
+      <caption>
+        Linked Group Site
+      </caption>
+      <!-- Sites -->
+      <ng-container matColumnDef="sites">
+        <th *matHeaderCellDef id="sites-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LINKED_SITES,
+              control: sitesData.formControl,
+              rightAlign: false,
+              placeholder: CONSTANTS.SEARCH_SITES_PLACEHOLDER,
+              max: 20,
+              allowedSpecialChars: SPECIAL_CHARS.NO_SPACE,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+        <td *matCellDef="let location" headers="sites-headers" mat-cell>
+          <div>
+            <a class="hyperlink" (click)="locationProfile(location)">
+              {{ location?.code }}
+            </a>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Slic -->
+      <ng-container matColumnDef="slic">
+        <th *matHeaderCellDef id="slic-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.SLIC,
+              control: slicData.formControl,
+              rightAlign: false,
+              placeholder: CONSTANTS.ENTER,
+              max: 30,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+        <td *matCellDef="let location" headers="slic-headers" mat-cell>
+          <div>{{ location?.slic }}</div>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="TABLE_COLUMNS; sticky: true" mat-header-row></tr>
+
+      <tr
+        *matRowDef="let row; columns: TABLE_COLUMNS; let i = index"
+        mat-row
+      ></tr>
+
+      <tr *matNoDataRow class="mat-row">
+        <td
+          [attr.colspan]="DISPLAYED_COLS.length"
+          class="mat-cell no-bottom-border no-result-col"
+        >
+          <h3 class="no-results">{{ CONSTANTS.NO_SITES }}</h3>
+        </td>
+      </tr>
+    </table>
+  </div>
+  <!------------------------>
+</div>

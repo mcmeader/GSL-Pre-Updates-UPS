@@ -1,0 +1,97 @@
+.load-transfer {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+  background-color: #ffffff;
+  &-container {
+    padding: 0 40px;
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 38px;
+      letter-spacing: 0em;
+      margin-top: 40px;
+      margin-bottom: 55px;
+    }
+
+    .sort-date-picker-container {
+      width: 140px;
+      .date-label {
+        font-size: 14px;
+        margin-bottom: 0;
+        color: #212121 !important;
+        .required-field {
+          color: #cc0000;
+        }
+      }
+      ::ng-deep {
+        app-form-date-picker {
+          .date-picker-wrapper {
+            margin-bottom: 0;
+            margin-top: 0;
+            --mdc-outlined-text-field-container-shape: 2px;
+            mat-form-field {
+              margin-top: 6px;
+              width: 100%;
+            }
+            .mat-mdc-icon-button.mat-mdc-button-base {
+              padding: 6px 12px 12px 12px;
+            }
+            .mat-mdc-text-field-wrapper {
+              border-radius: 2px;
+              height: 2.5rem;
+              font-size: 14px;
+              padding-right: 0;
+              input {
+                font-size: 14px;
+              }
+            }
+          }
+          .mat-datepicker-input {
+            height: 2.5rem !important;
+          }
+        }
+      }
+    }
+    .sort-header-dropdown {
+      width: 130px;
+      ::ng-deep {
+        ng-select {
+          .ng-select-container {
+            border-radius: 2px;
+            height: 2.5rem !important;
+            margin-top: 6px;
+          }
+        }
+      }
+    }
+
+    .submit-btn {
+      margin-top: 27px;
+      --background: #2196f3;
+      text-transform: none;
+      height: 35px;
+      font-weight: 400;
+      &[disabled] {
+        --background: #aeaeae;
+        opacity: 1;
+      }
+    }
+    ::ng-deep {
+      app-table-search-component {
+        .search-wrapper {
+          width: 165px;
+        }
+      }
+      .load-transfer-table-container {
+        max-height: 60vh;
+        overflow: auto;
+        app-table {
+          td:not(.mat-column-action) {
+            padding: 0 32px;
+          }
+        }
+      }
+    }
+  }
+}

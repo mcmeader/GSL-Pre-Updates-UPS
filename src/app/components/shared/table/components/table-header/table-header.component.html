@@ -1,0 +1,144 @@
+<div class="table-header-wrapper">
+  <!-- Header Text-->
+  @if (headerInput().hasHeader) {
+    <ion-row class="table-header ion-align-items-center">
+      <div class="header-text">
+        {{ headerInput().headerText }}
+      </div>
+    </ion-row>
+  }
+  <!------------------->
+
+  <ion-row class="table-icon-header ion-align-items-end">
+    <!-- Radio Input-->
+    @if (radioInput().hasRadioButton) {
+      <ion-col class="ion-no-padding left-icons" size="6">
+        <ng-content />
+        <app-radio-button
+          class="radio-button"
+          [inputOptions]="radioInput()"
+          (buttonChange)="exportRadioButtonChange.emit($event.detail.value)"
+        />
+      </ion-col>
+    }
+    <!------------------->
+
+    <!-- Other Buttons-->
+    <ion-col
+      class="ion-no-padding right-icons"
+      [size]="radioInput().hasRadioButton ? 6 : 12"
+    >
+      <!-- Dlear Filter-->
+      @if (clearFilterInput().hasIcon) {
+        <app-filter-icon
+          [isDisabled]="clearFilterInput().disabled"
+          (clearFilterEvent)="clearFilterEvent.emit()"
+        />
+      }
+      <!------------------->
+
+      <!-- Excel Item-->
+      @if (hasExcel()) {
+        <app-excel-icon (exportExcelEvent)="this.exportExcelEvent.emit()" />
+      }
+      <!------------------->
+
+      <!-- Delete Item-->
+      @if (deleteInput().hasIcon) {
+        <!-- Delete icon -->
+        <div
+          class="delete-wrapper"
+          (click)="!deleteInput().disabled ? deleteEvent.emit() : null"
+        >
+          <img
+            alt="delete"
+            class="delete-icon"
+            [src]="
+              deleteInput().disabled
+                ? 'assets/trash-red-inactive.svg'
+                : 'assets/trash-blue.svg'
+            "
+          />
+          <div
+            [class.text-disabled]="deleteInput().disabled"
+            [class.text-enabled]="!deleteInput().disabled"
+          >
+            {{ DISP_CONSTANTS.DELETE }}
+          </div>
+        </div>
+      }
+      <!------------------->
+
+      <!-- Edit Item-->
+      @if (editInput().hasIcon) {
+        <!-- Edit icon -->
+        <div
+          class="edit-wrapper"
+          (click)="!editInput().disabled ? this.editEvent.emit() : null"
+        >
+          <img
+            alt="edit"
+            class="edit-icon"
+            [src]="
+              editInput().disabled ? 'assets/edit.svg' : 'assets/edit-blue.svg'
+            "
+          />
+          <div
+            [class.text-disabled]="editInput().disabled"
+            [class.text-enabled]="!editInput().disabled"
+          >
+            {{ DISP_CONSTANTS.EDIT }}
+          </div>
+        </div>
+      }
+      <!------------------->
+
+      <!-- File Download -->
+      @if (fileDownloadInput().hasInput) {
+        <div class="file-download-wrapper" (click)="fileDownloadEvent.emit()">
+          <img
+            alt="download"
+            class="download-icon"
+            src="assets/file-save.svg"
+          />
+          <div class="text">
+            {{ fileDownloadInput().text }}
+          </div>
+        </div>
+      }
+      <!------------------->
+
+      <!-- File Upload-->
+      @if (fileUploadInput().hasInput) {
+        <app-action-button
+          buttonFill="outline"
+          class="action-button file-upload-button"
+          [requiredInputs]="{
+            src: 'assets/file-upload.svg',
+            buttonText: fileUploadInput().text,
+          }"
+          (addItem)="fileUploadEvent.emit()"
+        />
+      }
+
+      @if (addItemInput().hasIcon) {
+        @if (alternateAddItemInput().hasSingleAlternateAddItem) {
+          <app-action-button
+            class="action-button"
+            [requiredInputs]="{
+              src: alternateAddItemInput().alternateAddItemSrc,
+              buttonText: alternateAddItemInput().alternateAddButtonText,
+            }"
+            (addItem)="addItemEvent.emit(false)"
+          />
+        } @else {
+          <app-new-item-icon
+            [isDisabled]="addItemInput().disabled"
+            (addItem)="addItemEvent.emit(true)"
+          />
+        }
+      }
+    </ion-col>
+    <!------------------->
+  </ion-row>
+</div>

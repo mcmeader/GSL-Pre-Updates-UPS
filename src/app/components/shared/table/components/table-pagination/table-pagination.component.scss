@@ -1,0 +1,10 @@
+.paginator {
+  padding-right: 1rem;
+  @media (max-width: 376px) {
+    padding: none;
+  }
+}
+
+.hide {
+  display: none;
+}

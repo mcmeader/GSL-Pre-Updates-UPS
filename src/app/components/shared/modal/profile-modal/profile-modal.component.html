@@ -1,0 +1,427 @@
+<app-modal-frame [headerText]="modalHeader" (emitExit)="onExit()">
+  <!-- Pull out into own component -->
+  @if (modalStatus === FORM_STATUS.ADD || modalStatus === FORM_STATUS.EDIT) {
+    <form class="card-content" [formGroup]="userProfileForm">
+      <!-- First Row -->
+      <ion-row class="wrapper">
+        <!-- Employee Id-->
+        <ion-col
+          size="4"
+          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+        >
+          <app-form-text-field
+            class="employee-id"
+            [autoCapitalizeCharacters]="true"
+            [formControlName]="IDS.EMPLOYEE_ID"
+            [hasRequiredSign]="true"
+            [placeholderText]="CONST.PLACEHOLDER.EMPLOYEE_ID"
+            [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER_NO_SPACE"
+            [requiredInputs]="{
+              labelText: CONST.LABELS.EMPLOYEE_ID,
+              max: 15,
+              min: 7,
+              control: IDS.EMPLOYEE_ID,
+            }"
+            (ionBlur)="trim(IDS.EMPLOYEE_ID)"
+            (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
+          />
+        </ion-col>
+
+        <!-- User Id-->
+        <ion-col
+          size="4"
+          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+        >
+          <app-form-text-field
+            class="user-id"
+            [autoCapitalizeCharacters]="true"
+            [formControlName]="IDS.USER_ID"
+            [placeholderText]="CONST.PLACEHOLDER.USERID"
+            [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER_NO_SPACE"
+            [requiredInputs]="{
+              labelText: CONST.LABELS.USERID,
+              max: 10,
+              min: 7,
+              control: IDS.USER_ID,
+            }"
+            (ionBlur)="trim(IDS.USER_ID)"
+            (paste)="commonUtils.sanitizePaste($event, 'alphanumeric')"
+          />
+        </ion-col>
+
+        <!-- Email -->
+        <ion-col
+          size="4"
+          [class]="{ 'disabled-input ': modalStatus === FORM_STATUS.EDIT }"
+        >
+          <app-form-text-field
+            class="user-email"
+            [formControlName]="IDS.EMAIL"
+            [placeholderText]="CONST.PLACEHOLDER.EMAIL"
+            [regexType]="SPECIAL_CHARS.EMAIL"
+            [requiredInputs]="{
+              labelText: CONST.LABELS.EMAIL,
+              max: 80,
+              min: 0,
+              control: IDS.EMAIL,
+            }"
+            (ionBlur)="trim(IDS.EMAIL)"
+            (paste)="commonUtils.sanitizePaste($event, 'emailSafe')"
+          />
+        </ion-col>
+      </ion-row>
+
+      <!-- Second Row-->
+      <ion-row class="wrapper">
+        <!-- Last Name-->
+        <ion-col size="4">
+          <app-form-text-field
+            class="last-name"
+            [formControlName]="IDS.LAST_NAME"
+            [placeholderText]="CONST.PLACEHOLDER.LAST_NAME"
+            [regexType]="SPECIAL_CHARS.ALPHA_SPACE_DASH"
+            [requiredInputs]="{
+              labelText: CONST.LABELS.LAST_NAME,
+              max: 30,
+              min: 0,
+              control: IDS.LAST_NAME,
+            }"
+            (ionBlur)="trim(IDS.LAST_NAME)"
+            (paste)="
+              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
+            "
+          />
+        </ion-col>
+
+        <!-- First Name -->
+        <ion-col size="4">
+          <app-form-text-field
+            class="first-name"
+            [formControlName]="IDS.FIRST_NAME"
+            [placeholderText]="CONST.PLACEHOLDER.FIRST_NAME"
+            [regexType]="SPECIAL_CHARS.ALPHA_SPACE_DASH"
+            [requiredInputs]="{
+              labelText: CONST.LABELS.FIRST_NAME,
+              max: 30,
+              min: 0,
+              control: IDS.FIRST_NAME,
+            }"
+            (ionBlur)="trim(IDS.FIRST_NAME)"
+            (paste)="
+              commonUtils.sanitizePaste($event, 'alphabetWithSpaceAndDash')
+            "
+          />
+        </ion-col>
+
+        <!-- User Role -->
+        <ion-col size="4">
+          <app-form-select
+            class="user-role"
+            [disabled]="!isUserRoleActive"
+            [dropdownPosition]="DropdownPosition.TOP"
+            [formControlName]="IDS.USER_ROLE"
+            [hasAltHeight]="true"
+            [isSearchable]="false"
+            [required]="!userProfileForm.get(IDS.USER_ROLE)?.disabled"
+            [requiredInputs]="{
+              label: CONST.LABELS.USER_ROLE,
+              options: roleOptions,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+
+      <!-- Third Row -->
+      <ion-row class="wrapper">
+        <!-- Handheld Supervisor -->
+        <ion-col size="3">
+          <app-form-select
+            class="user-supervior"
+            [disabled]="!canEditHandheldSupervisor"
+            [formControlName]="IDS.HH_SUPERVISOR"
+            [isSearchable]="false"
+            [required]="false"
+            [requiredInputs]="{
+              label: CONST.LABELS.HH_SUPERVISOR,
+              options: USER_OPTIONS,
+            }"
+          />
+        </ion-col>
+
+        <!-- Group-->
+        <ion-col size="3">
+          <app-form-select
+            class="user-group"
+            [disabled]="!canEditLocationGroup"
+            [dropdownPosition]="DropdownPosition.TOP"
+            [formControlName]="IDS.GROUP"
+            [hasAltHeight]="true"
+            [required]="true"
+            [requiredInputs]="{
+              label: CONST.LABELS.GROUP,
+              options: locationGroups,
+            }"
+            (update)="updateLinkedSites()"
+          />
+        </ion-col>
+
+        <!-- Location -->
+        <ion-col size="3">
+          <app-form-select
+            class="user-location"
+            [disabled]="!canEditLocation"
+            [dropdownPosition]="DropdownPosition.TOP"
+            [formControlName]="IDS.LOCATION"
+            [hasAltHeight]="true"
+            [required]="true"
+            [requiredInputs]="{
+              label: CONST.LABELS.LOCATION,
+              options: linkedSites(),
+            }"
+          />
+        </ion-col>
+
+        <!-- Active -->
+        <ion-col size="3">
+          <app-form-select
+            class="user-status"
+            [disabled]="!canEditUserActive"
+            [formControlName]="IDS.ACTIVE"
+            [hasAltHeight]="true"
+            [hasSmallSelect]="true"
+            [isSearchable]="false"
+            [required]="true"
+            [requiredInputs]="{
+              label: CONST.LABELS.ACTIVE,
+              options: USER_OPTIONS,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+    </form>
+  }
+
+  <!-- Pull out into own component -->
+  @if (
+    modalStatus === FORM_STATUS.VIEW || modalStatus === FORM_STATUS.VIEW_EDIT
+  ) {
+    <div class="card-content">
+      <!-- Row 1-->
+      <ion-row class="wrapper">
+        <!-- Employee ID -->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.EMPLOYEE_ID }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.EMPLOYEE_ID)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- User ID -->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.USERID }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.USER_ID)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- Email -->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.EMAIL }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.EMAIL)?.value }}
+          </div>
+        </ion-col>
+      </ion-row>
+
+      <!-- Row 2-->
+      <ion-row class="wrapper">
+        <!-- Last Name-->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.LAST_NAME }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.LAST_NAME)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- First Name -->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.FIRST_NAME }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.FIRST_NAME)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- User Role -->
+        <ion-col size="4">
+          <div class="profile-headers">{{ CONST.LABELS.USER_ROLE }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.USER_ROLE)?.value }}
+          </div>
+        </ion-col>
+      </ion-row>
+
+      <!-- Row 3-->
+      <ion-row class="wrapper">
+        <!-- HH_Supervisor -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.HH_SUPERVISOR }}</div>
+          <div class="profile-values">
+            @switch (userProfileForm.get(IDS.HH_SUPERVISOR)?.value) {
+              @case (IMAGE_OPTIONS.ACTIVE) {
+                <div class="option">
+                  <img
+                    alt="active"
+                    class="select-icons active-icon"
+                    src="assets/check-circle.svg"
+                  />
+                </div>
+              }
+              @case (IMAGE_OPTIONS.DEACTIVATED) {
+                <div class="option">
+                  <img
+                    alt="cancel"
+                    class="select-icons deactivated-icon"
+                    src="assets/cancel.svg"
+                  />
+                </div>
+              }
+              @default {
+                <div class="option">
+                  <img
+                    alt="cancel"
+                    class="select-icons deactivated-icon"
+                    src="assets/cancel.svg"
+                  />
+                </div>
+              }
+            }
+          </div>
+        </ion-col>
+
+        <!-- Group -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.GROUP }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.GROUP)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- Location -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.LOCATION }}</div>
+          <div class="profile-values">
+            {{ userProfileForm.get(IDS.LOCATION)?.value }}
+          </div>
+        </ion-col>
+
+        <!-- Active User -->
+        <ion-col size="3">
+          <div class="profile-headers">{{ CONST.LABELS.ACTIVE }}</div>
+          <div class="profile-values">
+            @switch (userProfileForm.get(IDS.ACTIVE)?.value) {
+              @case (IMAGE_OPTIONS.ACTIVE) {
+                <div class="option">
+                  <img
+                    alt="active"
+                    class="select-icons active-icon"
+                    src="assets/check-circle.svg"
+                  />
+                </div>
+              }
+              @case (IMAGE_OPTIONS.DEACTIVATED) {
+                <div class="option">
+                  <img
+                    alt="cancel"
+                    class="select-icons deactivated-icon"
+                    src="assets/cancel.svg"
+                  />
+                </div>
+              }
+              @default {
+                {{ userProfileForm.get(IDS.ACTIVE)?.value }}
+              }
+            }
+          </div>
+        </ion-col>
+      </ion-row>
+    </div>
+  }
+
+  <ion-row class="footer-row">
+    <!-- For User Admin Screen Edit/Add-->
+    @if (
+      disableEmailRole &&
+      (modalStatus === FORM_STATUS.ADD || modalStatus === FORM_STATUS.EDIT)
+    ) {
+      <ion-col size="2">
+        <ion-button
+          class="reset-button"
+          fill="outline"
+          id="button-text"
+          onkeypress="initializeForm()"
+          size="default"
+          [class]="{ 'is-disabled': userProfileForm.pristine }"
+          [disabled]="userProfileForm.pristine"
+          (click)="initializeForm()"
+        >
+          {{ CONST.BUTTONS.RESET }}
+        </ion-button>
+      </ion-col>
+
+      <ion-col offset="8" size="2">
+        @if (showButton) {
+          <ion-button
+            class="continue-button"
+            id="button-text"
+            onkeypress="onButtonClick()"
+            size="default"
+            [class]="{ 'is-disabled': isButtonDisabled }"
+            [disabled]="isButtonDisabled"
+            (click)="onButtonClick()"
+          >
+            {{ CONST.BUTTONS.SAVE }}
+          </ion-button>
+        }
+      </ion-col>
+    }
+    <!---->
+
+    @if (modalStatus === FORM_STATUS.VIEW_EDIT) {
+      <ion-col offset="8" size="2">
+        <ion-button
+          class="edit-button"
+          id="button-text"
+          onkeypress="onButtonClick()"
+          size="default"
+          [class]="{ 'is-disabled': isButtonDisabled }"
+          [disabled]="isButtonDisabled"
+          (click)="onButtonClick()"
+        >
+          <ion-icon class="icon" slot="icon-only" src="assets/edit-white.svg" />
+        </ion-button>
+      </ion-col>
+    }
+
+    <!-- For My Profile-->
+    @if (!disableEmailRole && modalStatus === FORM_STATUS.EDIT) {
+      <ion-col offset="8" size="2">
+        <ion-button
+          class="save-button"
+          id="button-text"
+          onkeypress="onButtonClick()"
+          size="default"
+          [class]="{ 'is-disabled': isButtonDisabled }"
+          [disabled]="isButtonDisabled"
+          (click)="onButtonClick()"
+        >
+          <ion-icon
+            class="icon icon-save"
+            slot="icon-only"
+            src="assets/save-on.svg"
+          />
+        </ion-button>
+      </ion-col>
+    }
+    <!---->
+  </ion-row>
+</app-modal-frame>

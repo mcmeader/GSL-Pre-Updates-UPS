@@ -1,0 +1,29 @@
+<!-- Location Admin table -->
+@if (selectedFilter === filter.LOCATIONADMIN) {
+  <app-location-admin-table
+    [firstOption]="{ value: 'locationadmin', name: CONSTANTS.CRITERIA_1 }"
+    [radioInput]="{ header: CONSTANTS.SEARCH_TYPE, model: selectedFilter }"
+    [requiredInputs]="{
+      isAdminSearch: true,
+      headerText: CONSTANTS.WELCOME_TEXT,
+      hasRadioButton: true,
+    }"
+    [secondOption]="{ value: 'useradmin', name: CONSTANTS.CRITERIA_2 }"
+    (radioButtonChange)="radioGroupValue($event)"
+  />
+}
+
+<!-- User Admin table -->
+@if (selectedFilter === filter.USERADMIN) {
+  <app-user-admin-table
+    [firstOption]="{ value: 'locationadmin', name: CONSTANTS.CRITERIA_1 }"
+    [radioInput]="{ header: CONSTANTS.SEARCH_TYPE, model: selectedFilter }"
+    [requiredInputs]="{
+      isAdminSearch: true,
+      headerText: CONSTANTS.WELCOME_TEXT,
+      hasRadioButton: true,
+    }"
+    [secondOption]="{ value: 'useradmin', name: CONSTANTS.CRITERIA_2 }"
+    (radioButtonChange)="radioGroupValue($event)"
+  />
+}

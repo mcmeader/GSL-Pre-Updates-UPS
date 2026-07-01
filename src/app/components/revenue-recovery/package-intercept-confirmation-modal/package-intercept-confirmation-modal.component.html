@@ -1,0 +1,31 @@
+<app-modal-frame
+  [headerText]="isLocalIntercept ? CONST.LOCAL_INTERCEPT_HEADER : CONST.HEADER"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+    text: CONST.REJECT_BUTTON,
+  }"
+  [rightButton]="{
+    type: BUTTON_TYPES.TEXT_BUTTON,
+    text: CONST.CONFIRM_BUTTON,
+  }"
+  (emitExit)="close()"
+  (emitLeftClick)="close()"
+  (emitRightClick)="submit()"
+>
+  <div class="confirm-modal-body">
+    <div class="message">
+      {{ isLocalIntercept ? CONST.LOCAL_INTERCEPT : CONST.PACKAGE_INTERCEPT }}:
+      <div class="text-container">
+        @for (val of data.trackingNumber.split(","); track val) {
+          {{ val }}
+        }
+      </div>
+    </div>
+    <div class="confirm-message">
+      <br />
+      <p class="mb-0">{{ CONST.GIVE_SUPERVISOR }}</p>
+      <br />
+      <p>{{ CONST.CONFIRM_MESSAGE }}</p>
+    </div>
+  </div>
+</app-modal-frame>

@@ -1,0 +1,284 @@
+.top-nav-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background-color: #282828;
+  color: white;
+  height: 3.438rem;
+
+  .left-header {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+    width: fit-content;
+
+    .hamburger-menu {
+      cursor: pointer;
+      margin-right: 0.5rem;
+      padding: 0rem 0.5rem;
+      min-width: 42px;
+
+      .toggle-icon {
+        height: 32px;
+        width: 32px;
+        vertical-align: middle;
+      }
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+
+      .logo {
+        width: 60px;
+        vertical-align: middle;
+        padding-left: 1rem;
+        @media (max-width: 875px) {
+          display: none;
+        }
+      }
+
+      .app-name {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 23.44px;
+        text-align: left;
+        margin-left: 1rem;
+        max-width: 20vw;
+
+        @media (max-width: 690px) {
+          display: none;
+        }
+      }
+
+      .app-name-small {
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 23.44px;
+        text-align: left;
+        margin-left: 1rem;
+        max-width: 20vw;
+
+        @media (min-width: 690px) {
+          display: none;
+        }
+
+        @media (max-width: 595px) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .right-header {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    flex-direction: row;
+    color: white;
+
+    .button-container {
+      display: flex;
+      width: max-content;
+    }
+
+    .arrow-down {
+      width: 16px;
+      height: 16px;
+      @media (max-width: 840px) {
+        display: none;
+      }
+    }
+
+    .menu-search {
+      padding: 8px;
+      width: 100%;
+    }
+  }
+}
+
+#profile-icon {
+  height: 32px;
+  width: 32px;
+  margin-right: 5px;
+}
+
+#text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 18.75px;
+  text-align: left;
+  text-transform: none;
+  color: inherit;
+  width: max-content;
+
+  #button-text {
+    width: max-content;
+    @media (max-width: 415px) {
+      width: min-content;
+    }
+  }
+}
+
+.new-notifications {
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: 0px;
+  left: 14px;
+}
+
+.messaging-btn {
+  --background-hover: transparent;
+
+  .messaging-icon {
+    height: 42px;
+    width: 42px;
+    margin-bottom: 10px;
+  }
+  .new-message-icon {
+    height: 32px;
+    width: 32px;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.menu-search {
+  background-color: #282829;
+}
+
+.header-custom-searchbar {
+  --background: #3b3b3b;
+  --padding-start: 0;
+  --min-height: 2.5rem;
+  --border-radius: 5px;
+  display: flex;
+  border: 1px solid #3b3b3b;
+  max-width: 15rem;
+  margin-inline: 1.5rem;
+  @media (max-width: 840px) {
+    display: none;
+  }
+
+  &.has-query {
+    --padding-start: 16px;
+  }
+
+  .topnav-tracking-number-input {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 16.41px;
+    text-align: left;
+    border: none;
+    color: #aeaeae;
+    background-color: #3b3b3b;
+  }
+
+  .search-icon,
+  .close-icon {
+    margin-right: 0;
+    height: 18px;
+    width: 18px;
+  }
+}
+
+.header-custom-search {
+  --background: #3b3b3b;
+  --padding-start: 0;
+  --min-height: 2.5rem;
+  --border-radius: 5px;
+  display: flex;
+  max-width: 9rem;
+  padding: 8px 2px 5px 8px;
+
+  .topnav-group-search-input {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 16.41px;
+    text-align: left;
+    border: none;
+    color: #aeaeae;
+    background-color: #3b3b3b;
+  }
+
+  .topnav-group-search-input::part(native) {
+    padding-left: 0px;
+  }
+
+  .topnav-group-search-input::part(native)::placeholder {
+    padding-left: 0px;
+  }
+
+  .search-icon,
+  .close-icon {
+    margin-right: 0;
+    height: 16px;
+    width: 16px;
+  }
+}
+
+.small-search {
+  float: right;
+  @media (min-width: 840px) {
+    display: none;
+  }
+}
+
+.profile-name {
+  text-transform: none;
+  color: #fff;
+  --padding-start: 1.5rem;
+
+  @media (max-width: 440px) {
+    width: 50px;
+  }
+
+  .user-text {
+    @media (max-width: 542px) {
+      display: none;
+    }
+  }
+}
+
+#dropdown-button {
+  background-color: #282829;
+  color: #fff;
+  margin-top: 2px;
+}
+
+//Needed to fix mat-dropdowns
+::ng-deep {
+  // ONLY target the mat menu drop down NOT the modals
+  .cdk-overlay-pane {
+    &:not(.mat-mdc-dialog-panel) {
+      max-height: 75%;
+    }
+  }
+
+  .mat-mdc-menu-content {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  div[role="menu"] {
+    background-color: black;
+  }
+
+  .native-wrapper {
+    .native-input {
+      background: transparent;
+      box-shadow: none !important;
+      border: none;
+    }
+  }
+}

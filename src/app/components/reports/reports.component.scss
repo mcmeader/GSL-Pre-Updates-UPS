@@ -1,0 +1,109 @@
+.container {
+  padding: 50px 185px 0px 61px;
+  display: flex;
+  flex-direction: column;
+  background-color: #fafafb;
+}
+
+.header {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 47px;
+  display: flex;
+  align-items: center;
+  color: #212121;
+  margin-bottom: 49px;
+}
+
+.button-group {
+  margin-right: 96px;
+}
+
+.button-group-2 {
+  background-color: red;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 90vw;
+
+  .report-row-container {
+    &:nth-child(2) {
+      margin-top: 165px;
+    }
+  }
+}
+
+.ido-group {
+  margin-top: 5.3rem;
+}
+
+.edi-col {
+  min-height: 400px;
+}
+
+::ng-deep {
+  app-form-date-picker {
+    .report-date-picker {
+      .date-picker-wrapper {
+        margin-bottom: 0;
+        margin-top: 0;
+      }
+      --mdc-outlined-text-field-container-shape: 2px;
+      --mdc-icon-button-state-layer-size: 40px;
+      mat-form-field {
+        margin-top: 6px;
+        width: 100%;
+      }
+      .mat-mdc-icon-button.mat-mdc-button-base {
+        padding: 6px 12px 12px 12px;
+      }
+      .mat-mdc-text-field-wrapper {
+        border-radius: 2px;
+        height: 2.5rem;
+        font-size: 14px;
+        padding-right: 0;
+        input {
+          font-size: 14px;
+        }
+      }
+      .mat-datepicker-input {
+        height: 2.5rem !important;
+      }
+    }
+  }
+  app-form-select {
+    .report-select {
+      ng-select {
+        margin-top: 6px !important;
+        .ng-select-container {
+          border-radius: 0 !important;
+        }
+      }
+      .ng-dropdown-panel-items {
+        max-height: 110px;
+      }
+    }
+  }
+  .report-form {
+    .pr-12 {
+      padding-right: 12px;
+    }
+    .pl-12 {
+      padding-left: 12px;
+    }
+    .mt-22 {
+      margin-top: 22px;
+    }
+    .mb-27 {
+      margin-bottom: 27px;
+    }
+    .mb-22 {
+      margin-bottom: 22px;
+    }
+  }
+}

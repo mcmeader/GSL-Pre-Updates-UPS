@@ -1,0 +1,98 @@
+app-modal-frame {
+  form {
+    margin: 24px 24px 0 24px;
+
+    & .top-row div {
+      font-weight: 400;
+      font-size: 18px;
+      padding-bottom: 15px;
+    }
+    .pr-12 {
+      padding-right: 12px;
+    }
+    .pl-12 {
+      padding-left: 12px;
+    }
+    .control-label {
+      color: #212121;
+      font-size: 14px;
+    }
+    .required-field {
+      color: #cc0000;
+      font-size: 14px;
+    }
+    ::ng-deep {
+      app-form-date-picker {
+        .date-picker-wrapper {
+          margin-bottom: 0;
+          margin-top: 0;
+        }
+        --mdc-outlined-text-field-container-shape: 2px;
+        --mdc-icon-button-state-layer-size: 40px;
+        mat-form-field {
+          margin-top: 6px;
+          width: 100%;
+        }
+        .mat-mdc-icon-button.mat-mdc-button-base {
+          padding: 6px 12px 12px 12px;
+        }
+        .mat-mdc-text-field-wrapper {
+          border-radius: 2px;
+          height: 2.5rem;
+          font-size: 14px;
+          padding-right: 0;
+          input {
+            font-size: 14px;
+          }
+        }
+      }
+      .mat-datepicker-input {
+        height: 2.5rem !important;
+      }
+      .form-control {
+        min-height: 2.5rem;
+        border-radius: 2px;
+        margin-top: 6px;
+        width: 100%;
+        border: 1px solid #ccc;
+
+        input {
+          font-weight: 400 !important;
+          padding: 5px 16px 5px !important;
+        }
+      }
+      .input-label {
+        font-size: 14px;
+        margin-bottom: 0;
+        color: #212121;
+        .required-field {
+          font-size: 14px;
+        }
+      }
+    }
+
+    & .footer {
+      ion-button {
+        text-transform: capitalize;
+        --border-width: 1px;
+      }
+      .submit-btn {
+        --background: #2196f3;
+        &[disabled] {
+          --background: #aaaaaa;
+          opacity: 1;
+        }
+      }
+
+      .cancel-btn {
+        --border-color: #2196f3;
+        --color: #2196f3;
+        &[disabled] {
+          --border-color: #aaaaaa;
+          --color: #aaaaaa;
+          opacity: 1;
+        }
+      }
+    }
+  }
+}

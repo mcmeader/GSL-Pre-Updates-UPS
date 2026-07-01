@@ -1,0 +1,136 @@
+<div class="end-outbound-scan-gle">
+  <div class="end-outbound-scan-gle-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <!-- Icons -->
+      <ion-col class="top-icons ion-no-padding action-btn-column">
+        <app-filter-icon
+          [isDisabled]="!isFilterEnabled"
+          (clearFilterEvent)="clearAllFilters()"
+        />
+        <app-excel-icon (exportExcelEvent)="exportExcel()" />
+      </ion-col>
+    </ion-row>
+    <!-- Table -->
+    <div class="end-outbound-scan-gle-table-container">
+      <table
+        matSort
+        class="end-outbound-scan-gle-table"
+        id="excel-table"
+        mat-table
+        [dataSource]="dataSource"
+      >
+        <caption>
+          OutBound Scan GLE
+        </caption>
+
+        <!-- MOVEMENT -->
+        <ng-container matColumnDef="movement">
+          <th
+            *matHeaderCellDef
+            id="parent-uld-headers"
+            mat-header-cell
+            style="width: 45%"
+          >
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.MOVEMENT,
+                control: movementData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 10,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="parent-uld-headers"
+            mat-cell
+          >
+            {{ outboundScan.movement }}
+          </td>
+        </ng-container>
+
+        <!-- CREATE_SORT_DATE -->
+        <ng-container matColumnDef="departDate">
+          <th
+            *matHeaderCellDef
+            class="departDate"
+            id="departDate-headers"
+            mat-header-cell
+            style="width: 45%"
+          >
+            <ion-row class="th-text">{{ COLUMNTEXT.DEPART_DATE }}</ion-row>
+            <div class="date-picker-container">
+              <app-form-date-picker
+                [requiredInputs]="{
+                  minDate: minDate,
+                  maxDate: maxDate,
+                  value: minDate,
+                }"
+                (valueChange)="search()"
+              />
+            </div>
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="departDate-headers"
+            mat-cell
+          >
+            {{ outboundScan.departDate | date: "mediumDate" }}
+          </td>
+        </ng-container>
+
+        <!-- Action -->
+        <ng-container matColumnDef="actions">
+          <th
+            *matHeaderCellDef
+            id="action-headers"
+            mat-header-cell
+            style="width: 10%"
+          >
+            <ion-row class="th-text"> {{ COLUMNTEXT.ACTIONS }} </ion-row>
+            <div class="empty-item"></div>
+          </th>
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            headers="action-headers"
+            mat-cell
+          >
+            <ion-button
+              class="edit-btn"
+              fill="outline"
+              (click)="action(outboundScan, i)"
+            >
+              {{ CONST.END }}
+            </ion-button>
+          </td>
+        </ng-container>
+        <tr
+          *matHeaderRowDef="displayedColumns; sticky: true"
+          mat-header-row
+        ></tr>
+        <tr
+          *matRowDef="let row; columns: displayedColumns; let i = dataIndex"
+          mat-row
+        ></tr>
+
+        <tr *matNoDataRow class="mat-row">
+          <td
+            [attr.colspan]="displayedColumns.length"
+            class="mat-cell no-border no-results"
+          >
+            <app-no-results-found />
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <app-table-pagination [datasource]="dataSource" />
+</div>

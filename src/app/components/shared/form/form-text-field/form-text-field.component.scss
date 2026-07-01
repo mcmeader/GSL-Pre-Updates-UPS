@@ -1,0 +1,48 @@
+.text-label {
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 0.25rem;
+  color: #515151;
+}
+
+.required-field {
+  color: #cc0000;
+  font-size: 12px;
+  margin-top: 0.125rem;
+}
+
+.validation-message {
+  padding: 0;
+  margin: 1px 0 -1.5rem 0;
+  color: #cc0000;
+  font-size: 14px;
+}
+
+.input {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  overflow: hidden;
+  height: 2.5rem;
+  width: 8vw;
+
+  .form-control {
+    border: none;
+    outline: none;
+    padding: 8px 12px;
+    border-radius: 2px;
+    padding-inline-start: 0.5rem;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .suffix {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+}
+
+.error {
+  border-color: #cc0000;
+}

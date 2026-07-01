@@ -1,0 +1,478 @@
+import { formatDate } from '@angular/common';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
+import { MatSort } from '@angular/material/sort';
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatHeaderCell,
+  MatHeaderCellDef,
+  MatHeaderRow,
+  MatHeaderRowDef,
+  MatNoDataRow,
+  MatRow,
+  MatRowDef,
+  MatTable,
+  MatTableDataSource,
+} from '@angular/material/table';
+import { SpecialCharacters } from '@enums/special-characters.enum';
+import { IonCol, IonRow } from '@ionic/angular/standalone';
+import { CurrentLocation } from '@models/admin/location-admin.model';
+import { UserAdmin } from '@models/admin/user-admin.model';
+import { Items } from '@models/common/items.model';
+import { TableColumn } from '@models/common/table-column.model';
+import { FileUploadResults } from '@models/file-upload-results.model';
+import { RevenueRecoveryRequest } from '@models/revenue-recovery/revenue-recovery';
+import { LocationService } from '@services/admin/location/location.service';
+import { UserService } from '@services/admin/user/user.service';
+import { FileUploadResultsComponent } from '@shared/file-upload-results/file-upload-results.component';
+import { FormDatePickerComponent } from '@shared/form/form-date-picker/form-date-picker.component';
+import { Intercept } from '@shared/intercept';
+import {
+  FileParseType,
+  FileReturn,
+} from '@shared/modal/file-upload/file-upload.constants';
+import { NoResultsFoundComponent } from '@shared/no-results-found/no-results-found.component';
+import { NO_RESULTS, VALIDATION_MESSAGE } from '@shared/shared-constants';
+import { AddNewScanComponent } from '@shared/table/components/add-new-scan/add-new-scan.component';
+import { TableHeaderDropdownComponent } from '@shared/table/components/table-header-dropdown/table-header-dropdown.component';
+import { FilterIconComponent } from '@shared/table/components/table-header/filter-icon/filter-icon.component';
+import { TableSearchComponent } from '@shared/table/components/table-search-component/table-search.component';
+import { TableTrackingNumberCellComponent } from '@shared/table/components/table-tracking-number-cell/table-tracking-number-cell.component';
+import { PtnRangePackageValidator } from '@shared/validators';
+import { CommonPopupUtils } from '@utils/common-popups/common-popup.utils';
+import { BehaviorSubject, filter, switchMap, take } from 'rxjs';
+import { BANNER_TYPE } from '../../banner/banner.constants';
+import {
+  ColumnIds,
+  ColumnText,
+  CONST,
+  SORT_OPTION_LIST,
+  SORT_OPTIONS,
+} from './additional-handling.constants';
+import { InboundScan } from './additional-handling.model';
+
+@Component({
+  selector: 'app-additional-handling',
+  templateUrl: './additional-handling.component.html',
+  styleUrls: ['./additional-handling.component.scss'],
+  imports: [
+    AddNewScanComponent,
+    FileUploadResultsComponent,
+    FilterIconComponent,
+    FormDatePickerComponent,
+    IonCol,
+    IonRow,
+    MatCell,
+    MatCellDef,
+    MatColumnDef,
+    MatHeaderCell,
+    MatHeaderCellDef,
+    MatHeaderRow,
+    MatHeaderRowDef,
+    MatNoDataRow,
+    MatRow,
+    MatRowDef,
+    MatSort,
+    MatTable,
+    NoResultsFoundComponent,
+    TableHeaderDropdownComponent,
+    TableSearchComponent,
+    TableTrackingNumberCellComponent,
+    FileUploadResultsComponent,
+  ],
+})
+export class AdditionalHandlingComponent extends Intercept implements OnInit {
+  private readonly destroy = inject(DestroyRef);
+  private readonly fb = inject(FormBuilder);
+  private readonly locationService = inject(LocationService);
+  private readonly userService = inject(UserService);
+  private commonPopupUtils = inject(CommonPopupUtils);
+
+  readonly COLUMNTEXT = ColumnText;
+  readonly CONST = { ...CONST, ...VALIDATION_MESSAGE };
+  readonly NO_RESULTS = NO_RESULTS;
+  readonly SORT_OPTION_LIST = SORT_OPTION_LIST;
+  readonly sortOption = SORT_OPTIONS;
+  readonly SPECIAL_CHARS = SpecialCharacters;
+  readonly FILE_TYPE = FileParseType;
+  resetSelectDropdowns = new BehaviorSubject<boolean>(false);
+
+  readonly currentLocation = signal<CurrentLocation | undefined>(undefined);
+  readonly currentUser = signal<UserAdmin | undefined>(undefined);
+  readonly tableData = signal<InboundScan[]>([]);
+  fileUploadResults = signal<FileUploadResults | null>(null);
+  isFormSubmitted = signal(false);
+
+  form!: FormGroup;
+  dataSource = new MatTableDataSource<InboundScan>();
+  dropdownOpen = [false];
+  enabledDates: Date[] = [];
+  isFileUpload = false;
+  maxSortDate = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() + 3,
+  );
+  minSortDate = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() - 1,
+  );
+  sortCodeOption: Items[] = [];
+  tableMaxSortDate = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() + 3,
+  );
+  tableMinSortDate = new Date(
+    new Date().getFullYear(),
+    new Date().getMonth(),
+    new Date().getDate() - 1,
+  );
+
+  readonly displayedColumns = Object.values(ColumnIds);
+  sortCode = this.createTableColumn(ColumnIds.SORT_CODE);
+  sortDate = this.createTableColumn(ColumnIds.SORT_DATE);
+  trackingNumberData = this.createTableColumn(ColumnIds.TRACKING_NUMBER);
+
+  private createTableColumn(columnId: string): TableColumn {
+    return {
+      itemId: columnId,
+      ids: [],
+      formControl: new FormControl(''),
+    };
+  }
+
+  constructor() {
+    super();
+  }
+
+  ngOnInit(): void {
+    this.form = this.fb.group({
+      sortDate: [new Date(), Validators.required],
+      sortCode: [null, Validators.required],
+      trackingNumbers: [
+        '',
+        [
+          Validators.required,
+          PtnRangePackageValidator.trackingNumberValidator(),
+        ],
+      ],
+    });
+
+    this.dataSource.filterPredicate = this.createFilter();
+    this.getCurrentUser();
+    this.setSortCodeOption();
+    this.getCurrentLocation();
+  }
+
+  getCurrentUser() {
+    this.userService
+      .getCurrentUser$()
+      .pipe(
+        filter((user) => !!user && !!Object.keys(user).length),
+        takeUntilDestroyed(this.destroy),
+        switchMap((_user) => {
+          this.currentUser.set(_user);
+          return this.getIntercepts();
+        }),
+      )
+      .subscribe();
+  }
+
+  getCurrentLocation() {
+    this.locationService
+      .getCurrentLocation$()
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe((val) => {
+        this.currentLocation.set(val);
+        this.resetState();
+      });
+  }
+
+  resetState() {
+    this.tableData.set([]);
+    this.dataSource.data = [];
+    this.form.reset({
+      sortDate: new Date(),
+    });
+  }
+
+  setSortCodeOption() {
+    this.sortCodeOption = [];
+    this.dataSource.data.forEach((item) => {
+      const isSortCodeAdded = this.sortCodeOption.find(
+        (i) => i.id === item.sortCode,
+      );
+      if (!isSortCodeAdded) {
+        this.sortCodeOption.push({
+          id: item.sortCode,
+          selected: true,
+        });
+      }
+    });
+  }
+
+  setDateRangeValidation() {
+    const dates = this.dataSource.data.map((item) =>
+      new Date(item.sortDate).getTime(),
+    );
+    // Find min date
+    this.tableMinSortDate = new Date(Math.min(...dates));
+
+    // Find max date
+    this.tableMaxSortDate = new Date(Math.max(...dates));
+
+    // enabled dates
+    this.enabledDates = dates.map((d) => new Date(d));
+  }
+
+  private createFilter(): (data: InboundScan, filter: string) => boolean {
+    return (data: InboundScan, filter: string) => {
+      const filters = JSON.parse(filter);
+
+      return Object.keys(filters).every((filterKey) => {
+        //Allows opening of row if filters are applied already
+        if (filters[filterKey] === '') {
+          return true;
+        }
+        return this.filterByColumn(filterKey, data, filters);
+      });
+    };
+  }
+
+  private filterByColumn(
+    filterKey: string,
+    data: InboundScan,
+    filters: InboundScan,
+  ) {
+    switch (filterKey) {
+      case ColumnIds.SORT_DATE:
+        if (filters.sortDate !== '') {
+          const filteredStartDate = new Date(filters.sortDate);
+          const dataDate = new Date(data.sortDate);
+          if (dataDate.getTime() === filteredStartDate.getTime()) {
+            return true;
+          }
+        }
+        return false;
+      case ColumnIds.SORT_CODE: {
+        const value = filters[filterKey];
+        const rowValue = data[filterKey];
+        const searchData = rowValue?.toString().toLowerCase() || '';
+        const searchValue = value?.toString().toLowerCase();
+        if (searchValue) {
+          return searchValue.includes(searchData);
+        }
+        return searchData.includes(searchValue);
+      }
+      default:
+        return this.setDefaults(filters, data, filterKey);
+    }
+  }
+
+  private setDefaults(
+    filters: InboundScan,
+    data: InboundScan,
+    filterKey: string,
+  ) {
+    const value = filters[filterKey as keyof InboundScan];
+    const rowValue = data[filterKey as keyof InboundScan];
+    const searchData = rowValue?.toString().toLowerCase() || '';
+    const searchValue = value?.toString().toLowerCase();
+    return searchData.includes(searchValue);
+  }
+
+  onStatusChangeForDropdowns($event: string | string[], field: TableColumn) {
+    field.ids[0] = $event as unknown as Items;
+    if (field.itemId === ColumnIds.SORT_CODE) {
+      this.sortCode.formControl.setValue($event);
+    }
+    this.search();
+  }
+
+  search() {
+    this.tableData();
+    this.commonUtils.searchFilter(
+      [this.trackingNumberData, this.sortDate],
+      this.dataSource,
+      [this.sortCode],
+    );
+  }
+
+  clearAllFilters() {
+    this.commonUtils.clearAllFilters(
+      this.dataSource,
+      this.tableData(),
+      [this.trackingNumberData.formControl, this.sortDate.formControl],
+      [this.sortCode],
+    );
+    this.resetSelectDropdowns.next(true);
+  }
+
+  get isFilterEnabled() {
+    return (
+      this.trackingNumberData.formControl.value !== '' ||
+      this.sortDate.formControl.value !== '' ||
+      this.sortCode.ids.length > 0
+    );
+  }
+
+  submit(fileData: FileReturn, isFileUpload: boolean) {
+    this.isFileUpload = isFileUpload;
+
+    const trackingNumber = fileData.returnData
+      .flatMap((val) => val)
+      .map((val) => val.trackingNumber);
+
+    const intercept = this.intercepts().filter((item) =>
+      trackingNumber.includes(item.trackingNumber),
+    );
+
+    if (intercept.length > 0) {
+      this.commonPopupUtils
+        .openPackageInterceptPopup(
+          intercept.map((val) => val.trackingNumber).toString(),
+          !!intercept.find((val) => val.interceptType === 'LOC'),
+        )
+        .afterClosed()
+        .subscribe((resp) => {
+          if (resp === 'yes') {
+            this.upload(fileData);
+          } else {
+            this.form.reset({
+              sortDate: this.commonUtils.getDateFromString(
+                this.form.get('sortDate')?.value,
+              ),
+              sortCode: this.form.get('sortCode')?.value,
+            });
+          }
+        });
+    } else {
+      this.upload(fileData);
+    }
+  }
+
+  private upload(fileData: FileReturn) {
+    if (this.isFileUpload) {
+      this.fileUpload(fileData);
+    } else {
+      this.manualUpload(fileData);
+    }
+  }
+
+  private manualUpload(fileData: FileReturn) {
+    this.isFormSubmitted.set(true);
+
+    const trackingNumber = fileData.returnData
+      .flatMap((val) => val)
+      .map((val) => val.trackingNumber);
+
+    const intercept = this.intercepts().find(
+      (item) => item.trackingNumber === trackingNumber[0],
+    );
+
+    const isLocalIntercept = intercept?.interceptType === 'LOC';
+
+    const revenueRecoveryRequest: RevenueRecoveryRequest = {
+      sortDate: formatDate(
+        this.form.get('sortDate')?.value,
+        'yyyy-MM-dd',
+        'en-US',
+      ),
+      additionalHandling: trackingNumber,
+      sortCode: this.form.get('sortCode')?.value,
+      intercept: !!(intercept && !isLocalIntercept),
+      localIntercept: isLocalIntercept,
+      sizeAudit: null,
+      weightAudit: null,
+      wWEF: null,
+    };
+
+    this._revenueRecoveryService
+      .revenueRecoveryFileUpload(revenueRecoveryRequest, 4)
+      .pipe(take(1))
+      .subscribe((val) => {
+        if (val.code === 200) {
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+
+          const index = this.tableData().findIndex(
+            (i) => i.trackingNumber === trackingNumber[0],
+          );
+
+          const formData = {
+            sortDate: this.form.get('sortDate')?.value,
+            sortCode: this.form.get('sortCode')?.value,
+            trackingNumber: trackingNumber[0] ?? '',
+          };
+
+          if (index > -1) {
+            this.tableData.update((current) => {
+              current[index] = formData;
+
+              return [...current];
+            });
+          } else {
+            this.tableData.update((current) => {
+              return [{ ...formData }, ...current];
+            });
+          }
+          this.dataSource.data = this.tableData();
+          this.setSortCodeOption();
+          this.setDateRangeValidation();
+          this.form.reset({
+            sortDate: this.commonUtils.getDateFromString(
+              revenueRecoveryRequest.sortDate,
+            ),
+          });
+        }
+      });
+  }
+
+  private fileUpload(fileData: FileReturn) {
+    const apis$ = fileData.returnData.map((val) => {
+      const revenueRecoveryRequest = {
+        sortCode: this.form.value.sortCode,
+        additionalHandling: val.map((val) => val.trackingNumber),
+        sortDate: formatDate(this.form.value.sortDate, 'yyyy-MM-dd', 'en-US'),
+        intercept: false,
+        localIntercept: false,
+        sizeAudit: null,
+        weightAudit: null,
+        wWEF: null,
+      };
+
+      return {
+        numbers: val.map((val) => val.trackingNumber),
+        call$: this._revenueRecoveryService
+          .revenueRecoveryFileUpload(revenueRecoveryRequest, 4)
+          .pipe(take(1)),
+      };
+    });
+
+    this.commonUtils
+      .runFileUploadCallsInChunks(
+        apis$,
+        this.commonUtils.generateUploadString(
+          new Date(),
+          this.currentLocation()?.location?.locationDetails.code || '',
+          this.currentUser()?.loginId || '',
+        ),
+        fileData.fileName,
+        fileData.fileSize,
+      )
+      .subscribe((succeeded) => {
+        if (succeeded) {
+          this.commonUtils.updateBannerType(BANNER_TYPE.API_SUCCESS);
+        }
+      });
+  }
+}

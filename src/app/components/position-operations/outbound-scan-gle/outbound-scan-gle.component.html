@@ -1,0 +1,378 @@
+<div class="outbound-scan-gle" id="scrollarea-invalid">
+  <div class="outbound-scan-gle-container">
+    <h3 class="page-title">Outbound Scan GLE</h3>
+    <ion-row>
+      <!-- Icons -->
+      <ion-col class="top-icons ion-no-padding action-btn-column">
+        <app-filter-icon
+          [isDisabled]="!isFilterEnabled"
+          (clearFilterEvent)="clearAllFilters()"
+        />
+        <app-excel-icon (exportExcelEvent)="exportExcel()" />
+        <app-new-item-icon (addItem)="addNewUldModal()" />
+      </ion-col>
+    </ion-row>
+    <!-- Table -->
+    <div class="outbound-scan-gle-table-container">
+      <table
+        matSort
+        class="outbound-scan-gle-table"
+        id="excel-table"
+        mat-table
+        multiTemplateDataRows
+        [dataSource]="dataSource"
+      >
+        <caption>
+          OutBound Scan GLE
+        </caption>
+
+        <!-- EQUIPMENT_NUMBER -->
+        <ng-container matColumnDef="equipmentNumber">
+          <th *matHeaderCellDef id="equipment-number-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.EQUIPMENT_NUMBER,
+                control: equipmentNumberData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 12,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+          <td
+            *matCellDef="let equipment; let i = index"
+            class="equipment-number"
+            headers="equipment-number-headers"
+            mat-cell
+          >
+            <a
+              class="open-outbound-scan-link"
+              (click)="openOutboundPopup(equipment, false)"
+            >
+              {{ equipment.equipmentNumber }}
+            </a>
+            <!-- </div>
+        </ng-container> -->
+          </td>
+        </ng-container>
+
+        <!-- EQUIPMENT_TYPE -->
+        <ng-container matColumnDef="equipmentType">
+          <th
+            *matHeaderCellDef
+            class="equipment-column-header"
+            id="equipment-type-headers"
+            mat-header-cell
+          >
+            <app-table-header-dropdown
+              [requiredInputs]="{
+                columnText: COLUMNTEXT.EQUIPMENT_TYPE,
+                searchResults: equipmentTypeOption,
+                resetData: resetSelectDropdowns,
+                textInputWidth: 175,
+              }"
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, equipmentTypeData)
+              "
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer equipment-number"
+            headers="equipment-type-headers"
+            mat-cell
+          >
+            {{ outboundScan.equipmentType }}
+          </td>
+        </ng-container>
+
+        <!-- SEAL_NUMBER -->
+        <ng-container matColumnDef="sealNumber">
+          <th *matHeaderCellDef id="seal-number-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.SEAL_NUMBER,
+                control: sealNumberData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 12,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="seal-number-headers"
+            mat-cell
+          >
+            {{ outboundScan.sealNumber }}
+          </td>
+        </ng-container>
+
+        <!-- CREATE_SORT_DATE -->
+        <ng-container matColumnDef="createSortDate">
+          <th *matHeaderCellDef id="createSortDate-headers" mat-header-cell>
+            <ion-row class="th-text">{{ COLUMNTEXT.CREATE_SORT_DATE }}</ion-row>
+            <div class="date-picker-container sort-date-picker-container">
+              <app-form-date-picker
+                [placeholder]="CONST.SELECT_DATE"
+                [requiredInputs]="{
+                  minDate: minDate,
+                  maxDate: maxDate,
+                  value: minDate,
+                }"
+                (valueChange)="search()"
+              />
+            </div>
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="createSortDate-headers"
+            mat-cell
+          >
+            {{ outboundScan.createSortDate | date: "mediumDate" }}
+          </td>
+        </ng-container>
+
+        <!-- SORT -->
+        <ng-container matColumnDef="sort">
+          <th
+            *matHeaderCellDef
+            class="sort-header-container"
+            id="sort-headers"
+            mat-header-cell
+          >
+            <app-table-header-dropdown
+              [requiredInputs]="{
+                columnText: COLUMNTEXT.SORT,
+                searchResults: sortOption,
+                resetData: resetSelectDropdowns,
+                textInputWidth: 175,
+              }"
+              (checkboxesUpdated)="onStatusChangeForDropdowns($event, sortData)"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer sort-type"
+            headers="sort-headers"
+            mat-cell
+          >
+            {{ outboundScan.sort }}
+          </td>
+        </ng-container>
+
+        <!-- LOAD_NAME -->
+        <ng-container matColumnDef="loadName">
+          <th *matHeaderCellDef id="load-name-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.LOAD_NAME,
+                control: loadNameData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 10,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="load-name-headers"
+            mat-cell
+          >
+            {{ outboundScan.loadName }}
+          </td>
+        </ng-container>
+
+        <!-- LOAD_CHART -->
+        <ng-container matColumnDef="loadChart">
+          <th *matHeaderCellDef id="load-chart-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.LOAD_CHART,
+                control: loadChartData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 10,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="load-chart-headers"
+            mat-cell
+          >
+            {{ outboundScan.loadChart }}
+          </td>
+        </ng-container>
+
+        <!-- MOVEMENT -->
+        <ng-container matColumnDef="movement">
+          <th *matHeaderCellDef id="parent-uld-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.MOVEMENT,
+                control: movementData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 10,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="parent-uld-headers"
+            mat-cell
+          >
+            {{ outboundScan.movement }}
+          </td>
+        </ng-container>
+
+        <!-- PARENT_ULD -->
+        <ng-container matColumnDef="parentUld">
+          <th *matHeaderCellDef id="movement-headers" mat-header-cell>
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.PARENT_ULD,
+                control: parentUldData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 10,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer"
+            headers="movement-headers"
+            mat-cell
+          >
+            {{ outboundScan.parentUld }}
+          </td>
+        </ng-container>
+
+        <!-- TYPE -->
+        <ng-container matColumnDef="type">
+          <th
+            *matHeaderCellDef
+            class="type-container"
+            id="type-headers"
+            mat-header-cell
+          >
+            <app-table-header-dropdown
+              [requiredInputs]="{
+                columnText: COLUMNTEXT.TYPE,
+                searchResults: typeOption,
+                resetData: resetSelectDropdowns,
+                textInputWidth: 175,
+              }"
+              (checkboxesUpdated)="onStatusChangeForDropdowns($event, typeData)"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 3)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let outboundScan; let i = index"
+            class="selectable cursor-pointer type"
+            headers="type-headers"
+            mat-cell
+          >
+            {{ outboundScan.type }}
+          </td>
+        </ng-container>
+
+        <!-- Action -->
+        <ng-container matColumnDef="action">
+          <th *matHeaderCellDef id="action-headers" mat-header-cell>
+            <ion-row class="th-text"> {{ COLUMNTEXT.ACTION }} </ion-row>
+            <div class="empty-item"></div>
+          </th>
+          <td
+            *matCellDef="let admin; let i = index"
+            headers="action-headers"
+            mat-cell
+          >
+            @let isDomestic =
+              admin?.rawUlo?.loadKey?.discriminator === "DOMESTIC";
+            <div
+              class="action-btns"
+              [class]="{
+                'ion-justify-content-end': !isDomestic,
+              }"
+            >
+              @if (isDomestic) {
+                <button
+                  class="button-for-icons action-move-icon"
+                  (click)="openTransferUldModal(admin)"
+                >
+                  <ion-icon
+                    class="action-move-icon"
+                    src="assets/move-down.svg"
+                  />
+                </button>
+              }
+              <button
+                class="button-for-icons action-delete-icon"
+                (click)="closeUld(admin, i)"
+              >
+                <img alt="cancel" src="assets/cancel.svg" />
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr
+          *matHeaderRowDef="displayedColumns; sticky: true"
+          mat-header-row
+        ></tr>
+        <tr
+          *matRowDef="let row; columns: displayedColumns; let i = dataIndex"
+          mat-row
+          [class]="{ 'alt-row': 0 !== i % 2 }"
+        ></tr>
+
+        <tr *matNoDataRow class="mat-row">
+          <td
+            [attr.colspan]="displayedColumns.length"
+            class="mat-cell no-border no-results"
+          >
+            <app-no-results-found />
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <app-table-pagination [datasource]="dataSource" />
+</div>

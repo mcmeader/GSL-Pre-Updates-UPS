@@ -1,0 +1,17 @@
+<div
+  [class.disabled]="isDisabled()"
+  class="filter-wrapper"
+  (click)="!isDisabled() ? clearFilterEvent.emit() : null"
+>
+  <img
+    [class.disabled]="isDisabled()"
+    alt="filter"
+    class="filter-icon"
+    [src]="
+      isDisabled() ? 'assets/inactive-filter.svg' : 'assets/active-filter.svg'
+    "
+  />
+  <div class="text">
+    {{ DISP_CONSTS.BUTTON_TEXT }}
+  </div>
+</div>

@@ -1,0 +1,279 @@
+<div class="device-admin-table">
+  <!-- Table header -->
+  <app-table-header
+    [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
+    [headerInput]="{
+      hasHeader: true,
+      headerText: CONSTANTS.WELCOME_TEXT,
+    }"
+    [addItemInput]="{
+      hasIcon: true,
+      disabled:
+        !devicePermissionsUtils.canAddEditDeleteDeviceAdmin(currentUserRole),
+    }"
+    [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 11 }"
+    [radioInput]="{ hasRadioButton: false }"
+    (clearFilterEvent)="clearAllFilters()"
+    (exportExcelEvent)="exportExcel()"
+    (addItemEvent)="addDevice()"
+  />
+  <div class="device-table-container">
+    <table mat-table matSort [dataSource]="dataSource" class="device-table">
+      <caption>
+        Device Admin
+      </caption>
+      <!-- Employee ID -->
+      <ng-container matColumnDef="employeeId">
+        <th mat-header-cell *matHeaderCellDef id="route-headers">
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.EMPLOYEE_ID,
+              control: lastNameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 15,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="route-headers"
+          class="left-data-column"
+        >
+          {{ admin.employeeId }}
+        </td>
+      </ng-container>
+
+      <!-- Email -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef id="email-headers">
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.EMAIL,
+              control: emailData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 50,
+              allowedSpecialChars: SPECIAL_CHARS.EMAIL,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="email-headers"
+          class="left-data-column"
+        >
+          {{ admin.email }}
+        </td>
+      </ng-container>
+
+      <!-- Last Name -->
+      <ng-container matColumnDef="lastName">
+        <th mat-header-cell *matHeaderCellDef id="email-headers">
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LAST_NAME,
+              control: lastNameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 30,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHA_SPACE_ONLY,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="email-headers"
+          class="left-data-column"
+        >
+          {{ admin.lastName }}
+        </td>
+      </ng-container>
+
+      <!-- First Name -->
+      <ng-container matColumnDef="firstName">
+        <th mat-header-cell *matHeaderCellDef id="email-headers">
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.FIRST_NAME,
+              control: firstNameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 100,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHA_SPACE_ONLY,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="email-headers"
+          class="left-data-column"
+        >
+          {{ admin.firstName }}
+        </td>
+      </ng-container>
+
+      <!-- Last Used -->
+      <ng-container matColumnDef="lastUsed">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          id="lastUsed-headers"
+          onKeyDown="sortData(displayedColumns[5])"
+          (click)="sortData(displayedColumns[5] ?? '')"
+        >
+          <app-table-sorting-box
+            [title]="COLUMNTEXT.LAST_USED"
+            [sortAddedAsc]="sortLastUsedAsc"
+          />
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let device"
+          headers="lastUsed-headers"
+          class="left-data-column"
+        >
+          {{ device.lastLoggedIn | date: "yyyy/MM/dd" }}
+        </td>
+      </ng-container>
+
+      <!-- Added -->
+      <ng-container matColumnDef="addedDate">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          id="added-headers"
+          onKeyDown="sortData(displayedColumns[6])"
+          (click)="sortData(displayedColumns[6] ?? '')"
+        >
+          <app-table-sorting-box
+            [title]="COLUMNTEXT.ADDED"
+            [sortAddedAsc]="sortAddedAsc"
+          />
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let device"
+          headers="added-headers"
+          class="left-data-column"
+        >
+          {{ device.insertTime | date: "yyyy/MM/dd" }}
+        </td>
+      </ng-container>
+
+      <!-- Added By -->
+      <ng-container matColumnDef="addedBy">
+        <th mat-header-cell *matHeaderCellDef id="email-headers">
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.ADDED_BY,
+              control: addedByData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 15,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHA_SPACE_ONLY,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="email-headers"
+          class="left-data-column"
+        >
+          {{ admin.addedBy }}
+        </td>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="enabled">
+        <th mat-header-cell *matHeaderCellDef id="status-headers">
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.ENABLED,
+              data: enabledData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[0] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, enabledData)"
+          />
+        </th>
+
+        <td
+          mat-cell
+          *matCellDef="let admin"
+          headers="status-headers"
+          class="extra-left-data-column"
+        >
+          <img
+            [src]="
+              admin.enabled ? 'assets/check-circle.svg' : 'assets/cancel.svg'
+            "
+            alt="admin-status"
+          />
+        </td>
+      </ng-container>
+
+      <!-- Action -->
+      <ng-container matColumnDef="actions">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          id="actions-headers"
+          class="action-column"
+        >
+          <ion-row class="th-text">{{ CONSTANTS.ACTIONS }} </ion-row>
+          <ion-row class="search-wrapper" />
+        </th>
+        <td mat-cell *matCellDef="let admin" headers="actions-headers">
+          <app-table-action-cell
+            [requiredInputs]="{
+              data: admin,
+              hasEditButton:
+                devicePermissionsUtils.canAddEditDeleteDeviceAdmin(
+                  currentUserRole
+                ),
+              editButtonDisabled: false,
+              hasDeleteButton:
+                devicePermissionsUtils.canAddEditDeleteDeviceAdmin(
+                  currentUserRole
+                ),
+              deleteButtonDisabled: admin.enabled,
+            }"
+            (emitDeleteButton)="deleteDevice(admin)"
+            (emitEditButton)="editDevice(admin)"
+          />
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row no-results" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          <app-no-results-found />
+        </td>
+      </tr>
+    </table>
+  </div>
+  <app-table-pagination [datasource]="dataSource" />
+</div>

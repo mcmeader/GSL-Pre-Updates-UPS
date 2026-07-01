@@ -1,0 +1,64 @@
+<app-modal-frame
+  [headerText]="CONSTANTS.ARRIVE"
+  [rightButton]="{
+    type: BUTTON_TYPES.NONE,
+  }"
+  (emitExit)="onClose()"
+  (emitRightClick)="submit()"
+>
+  <form [formGroup]="arriveForm">
+    <ion-row class="top-row">
+      <ion-col size="12">
+        <div>{{ CONSTANTS.ARRIVE_CONFIRMATION_TEXT }}</div>
+      </ion-col>
+    </ion-row>
+
+    <ion-row class="other-rows">
+      <!-- Arrive Date -->
+      <ion-col class="pr-12" size="6">
+        <div class="control-label">
+          {{ CONSTANTS.ARRIVE_DATE }} <span class="required-field">*</span>
+        </div>
+        <app-form-date-picker
+          formControlName="arriveDate"
+          [placeholder]="CONSTANTS.ARRIVE_DATE_PLACEHOLDER"
+          [required]="true"
+          [requiredInputs]="{
+            minDate: minDate,
+            maxDate: maxDate,
+            value: arriveForm.get('arriveDate')?.value,
+          }"
+        />
+      </ion-col>
+
+      <!-- Arrive Time -->
+      <ion-col class="pl-12" size="6">
+        <app-form-time-picker
+          [requiredInputs]="{
+            headerText: CONSTANTS.ARRIVE_TIME,
+            defaultStartTime: defaultArriveTime,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+
+    <div class="footer ion-margin-top">
+      <ion-row>
+        <ion-col size="8.25">
+          <ion-button class="cancel-btn" fill="outline" (click)="onClose()">
+            <span>{{ CONSTANTS.CANCEL }}</span>
+          </ion-button>
+        </ion-col>
+        <ion-col size="3.75">
+          <ion-button
+            class="submit-btn"
+            [disabled]="arriveForm.invalid"
+            (click)="submit()"
+          >
+            <span>{{ CONSTANTS.ARRIVE }}</span>
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+  </form>
+</app-modal-frame>

@@ -1,0 +1,60 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  margin-left: 2vw;
+  margin-right: 2vw;
+
+  .centered {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    display: inline-flex;
+    flex-direction: column;
+    margin-top: 7vh;
+    margin-left: 1vw;
+    width: 100%;
+    overflow: auto;
+
+    .welcome-wrapper {
+      margin-left: 0.85rem;
+    }
+
+    .welcome-title {
+      font-weight: 700;
+      font-style: Bold;
+      font-size: 32px;
+      line-height: 100%;
+      letter-spacing: 0%;
+      vertical-align: middle;
+    }
+
+    .welcome-text {
+      text-align: left;
+      font-size: 20px;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    .home-col {
+      --inner-padding: 0;
+    }
+  }
+
+  .add-button {
+    display: flex;
+    justify-self: flex-end;
+    width: 9.5rem;
+    margin-right: 0.7rem;
+    --border-color: #2196f3;
+
+    .button-text {
+      font-family: Roboto, "Helvetica Neue", sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 100%;
+      letter-spacing: 0%;
+      vertical-align: middle;
+      text-transform: none;
+      color: #2196f3;
+    }
+  }
+}

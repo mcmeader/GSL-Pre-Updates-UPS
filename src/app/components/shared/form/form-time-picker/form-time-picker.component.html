@@ -1,0 +1,35 @@
+<div class="container">
+  <label for="formfield">{{ requiredInputs().headerText }}</label>
+
+  <mat-form-field class="time-wrapper" #formfield appearance="outline">
+    <input
+      matInput
+      class="form-field"
+      [ngModel]="control?.value"
+      [format]="24"
+      [ngModelOptions]="{ standalone: true }"
+      [ngxMatTimepicker]="picker"
+      [placeholder]="requiredInputs().defaultStartTime"
+      (blur)="onBlur()"
+      (ngModelChange)="onTimeSet($event)"
+    />
+
+    @if (!disabled) {
+      <img
+        class="icon"
+        src="assets/clock-icon.svg"
+        matSuffix
+        aria-label="Open time picker"
+        type="button"
+        (click)="picker.open()"
+      />
+    }
+
+    <ngx-mat-timepicker
+      #picker
+      [format]="24"
+      [defaultTime]="requiredInputs().defaultStartTime"
+      (timeSet)="onTimeSet($event)"
+    />
+  </mat-form-field>
+</div>

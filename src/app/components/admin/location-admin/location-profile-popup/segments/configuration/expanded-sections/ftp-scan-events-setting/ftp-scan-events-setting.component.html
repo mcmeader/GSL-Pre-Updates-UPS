@@ -1,0 +1,127 @@
+<form [formGroup]="form()">
+  <ion-grid class="ftp-scan-row">
+    <ng-container formArrayName="ftpEvents">
+      @for (item of getArray.controls; track item; let i = $index) {
+        <div [formGroupName]="i">
+          <ion-row>
+            <!-- Secure FTPS-->
+            <ion-col size="1">
+              <div class="secure-container">
+                <p class="text-label">
+                  {{ CONSTANTS.SECURE_FTP }}
+                </p>
+                <app-form-checkbox
+                  formControlName="isSecureftp"
+                  label=""
+                  [isDisabled]="false"
+                />
+              </div>
+            </ion-col>
+            <!------------------>
+            <!-- HostName -->
+            <ion-col size="2">
+              <app-form-text-field
+                formControlName="hostName"
+                [placeholderText]="CONSTANTS.HOST_NAME_PLACEHOLDER"
+                [requiredInputs]="{
+                  labelText: CONSTANTS.HOST_NAME,
+                  max: 100,
+                  min: 0,
+                  control: 'hostName',
+                }"
+              />
+            </ion-col>
+            <!------------------>
+            <!-- Directory -->
+            <ion-col size="2">
+              <app-form-text-field
+                formControlName="directory"
+                [placeholderText]="CONSTANTS.DIRECTORY_PLACEHOLDER"
+                [requiredInputs]="{
+                  labelText: CONSTANTS.DIRECTORY,
+                  max: 100,
+                  min: 0,
+                  control: 'directory',
+                }"
+              />
+            </ion-col>
+            <!------------------>
+            <!-- User Name -->
+            <ion-col size="2">
+              <app-form-text-field
+                formControlName="userName"
+                [placeholderText]="CONSTANTS.USER_NAME_PLACEHOLDER"
+                [requiredInputs]="{
+                  labelText: CONSTANTS.USER_NAME,
+                  max: 100,
+                  min: 0,
+                  control: 'userName',
+                }"
+              />
+            </ion-col>
+            <!------------------>
+            <!-- Password -->
+            <ion-col size="2">
+              <app-form-text-field
+                formControlName="password"
+                [placeholderText]="CONSTANTS.PASSWORD_PLACEHOLDER"
+                [requiredInputs]="{
+                  labelText: CONSTANTS.PASSWORD,
+                  max: 100,
+                  min: 0,
+                  control: 'password',
+                }"
+              />
+            </ion-col>
+            <!------------------>
+            <!-- Port Number -->
+            <ion-col size="2">
+              <app-form-text-field
+                formControlName="sftpPortnum"
+                [placeholderText]="CONSTANTS.PORT_NUMBER_PLACEHOLDER"
+                [requiredInputs]="{
+                  labelText: CONSTANTS.PORT_NUMBER,
+                  max: 100,
+                  min: 0,
+                  control: 'sftpPortnum',
+                }"
+              />
+            </ion-col>
+            <!------------------>
+            <!-- Actions -->
+            <ion-col class="hv-center" size="1">
+              @if (this.getArray.controls[i].valid) {
+                <ion-button
+                  class="delete-btn"
+                  fill="clear"
+                  (click)="deleteFtpScanRow(i)"
+                >
+                  <img alt="" class="trash" src="assets/trash-red.svg" />
+                </ion-button>
+              } @else {
+                <ion-button class="delete-btn" fill="clear">
+                  <img
+                    alt=""
+                    class="trash"
+                    src="assets/trash-red-inactive.svg"
+                  />
+                </ion-button>
+              }
+            </ion-col>
+            <!------------------>
+          </ion-row>
+        </div>
+      }
+    </ng-container>
+  </ion-grid>
+  <ion-row class="add-ftp-row ion-justify-content-end">
+    <ion-col size="1">
+      <ion-button class="add-btn" (click)="addFtpScanRow()">
+        <ion-icon class="icon" src="assets/add-circle.svg" />
+        <span class="text">
+          {{ CONSTANTS.ADD }}
+        </span>
+      </ion-button>
+    </ion-col>
+  </ion-row>
+</form>

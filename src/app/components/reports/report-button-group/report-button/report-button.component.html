@@ -1,0 +1,30 @@
+<ion-card
+  class="container"
+  (click)="emitButtonClick.emit($event)"
+  (onkeypress)="emitButtonClick.emit($event)"
+>
+  <ion-row class="row">
+    <ion-col
+      class="text ion-no-padding"
+      [size]="
+        requiredInputs().hasDownloadIcon || requiredInputs().hasArrowIcon
+          ? 11
+          : 12
+      "
+    >
+      {{ requiredInputs().buttonText }}
+    </ion-col>
+
+    @if (requiredInputs().hasDownloadIcon) {
+      <ion-col class="icon-col" [size]="1">
+        <ion-icon class="icon" src="assets/download.svg" />
+      </ion-col>
+    }
+
+    @if (requiredInputs().hasArrowIcon) {
+      <ion-col class="icon-col" [size]="1">
+        <ion-icon class="icon" src="assets/arrow-vector.svg" />
+      </ion-col>
+    }
+  </ion-row>
+</ion-card>

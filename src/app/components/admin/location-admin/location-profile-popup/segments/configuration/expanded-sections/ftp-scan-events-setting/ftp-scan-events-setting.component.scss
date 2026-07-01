@@ -1,0 +1,85 @@
+.ftp-scan-row {
+  width: 100%;
+  justify-content: center;
+  margin-top: 16px;
+
+  .text-label {
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+    margin-bottom: 0;
+  }
+}
+
+.input-label {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 100%;
+  letter-spacing: 0%;
+  text-align: center;
+  color: #212121;
+}
+
+.secure-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.form-control {
+  height: 2.5rem;
+  border-radius: 2px;
+}
+
+.hv-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.delete-btn {
+  width: 40px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+
+  .trash {
+    height: 24px;
+    width: 24px;
+  }
+}
+
+.add-ftp-row {
+  margin-right: 2rem;
+
+  .add-btn {
+    min-height: 22px;
+    text-transform: none;
+    width: 58px;
+    --background: #2196f3;
+    --padding-start: 0;
+    --padding-end: 0;
+    --border-radius: 2px;
+    &[disabled] {
+      --background: #aeaeae;
+      opacity: 1;
+    }
+
+    .icon {
+      height: 12px;
+      width: 12px;
+    }
+
+    .text {
+      font-size: 12px;
+      font-weight: 300;
+      margin-left: 6px;
+    }
+  }
+}

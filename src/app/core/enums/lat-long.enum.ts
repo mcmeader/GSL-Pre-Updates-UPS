@@ -1,0 +1,4 @@
+export enum LATITUDE_LONGITUDE {
+  LATITUDE,
+  LONGITUDE,
+}

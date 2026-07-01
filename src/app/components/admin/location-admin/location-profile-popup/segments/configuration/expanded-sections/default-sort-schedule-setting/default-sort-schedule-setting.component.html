@@ -1,0 +1,93 @@
+<ion-col size="12">
+  <form [formGroup]="form1">
+    <table>
+      <thead>
+        <tr>
+          <th class="field-labels"></th>
+          <th class="field-labels">Sort</th>
+          @for (
+            day of [
+              "Sunday",
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ];
+            track day
+          ) {
+            <th class="field-labels" colspan="3">{{ day }}</th>
+          }
+        </tr>
+        <tr>
+          <th></th>
+          <th></th>
+          @for (
+            day of [
+              "Sunday",
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ];
+            track day
+          ) {
+            <th>Start</th>
+            <th>End</th>
+            <th>Offset</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of TABLE_DATA; track row) {
+          <tr>
+            <td>{{ row[0]?.label }}</td>
+            <td>
+              <ion-checkbox
+                (ionChange)="onCheckboxToggle($event.detail.checked, row)"
+              />
+            </td>
+
+            @for (cell of row.slice(1); track cell) {
+              <td>
+                <input
+                  class="start-time-field"
+                  maxlength="5"
+                  placeholder="HH:MM"
+                  type="text"
+                  [formControl]="getFormControl(cell.formControlStart)"
+                  (keypress)="onKeyPress($event)"
+                />
+              </td>
+              <td>
+                <input
+                  class="end-time-field"
+                  maxlength="5"
+                  placeholder="HH:MM"
+                  type="text"
+                  [formControl]="getFormControl(cell.formControlEnd)"
+                  (keypress)="onKeyPress($event)"
+                />
+              </td>
+              <td>
+                <ng-select
+                  bindLabel="label"
+                  bindValue="value"
+                  class="offset-field"
+                  [clearable]="false"
+                  [formControl]="getFormControl(cell.formControlOffset)"
+                  [items]="OFFSET_OPTIONS"
+                  [searchable]="false"
+                />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </form>
+</ion-col>

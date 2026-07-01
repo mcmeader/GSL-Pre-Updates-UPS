@@ -1,0 +1,62 @@
+<app-modal-frame
+  [headerText]="data.edit ? CONSTANTS.EDIT_HEADER : CONSTANTS.ADD_HEADER"
+  [leftButton]="getLeftButton"
+  [rightButton]="getRightButton"
+  (emitExit)="onClose()"
+  (emitLeftClick)="leftButtonClick()"
+  (emitRightClick)="rightButtonClick()"
+>
+  <div class="card-content">
+    <ion-row class="segment-container">
+      <ion-segment
+        class="segment ion-justify-content-start"
+        [(ngModel)]="currentTab"
+      >
+        <ion-segment-button
+          class="segment-btn"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.LOCATION)
+          "
+          [value]="AVAILABLE_TABS.LOCATION"
+        >
+          <ion-label>{{ AVAILABLE_TABS.LOCATION }}</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button
+          class="segment-btn"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.GROUP)
+          "
+          [value]="AVAILABLE_TABS.GROUP"
+        >
+          <ion-label>{{ AVAILABLE_TABS.GROUP }}</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button
+          class="segment-btn large-btn"
+          [disabled]="
+            !data.edit && !this.getIsSectionValid(AVAILABLE_TABS.CONFIGURATION)
+          "
+          [value]="AVAILABLE_TABS.CONFIGURATION"
+        >
+          <ion-label>{{ AVAILABLE_TABS.CONFIGURATION }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-row>
+
+    <ion-row class="content">
+      @if (currentTab === AVAILABLE_TABS.LOCATION) {
+        <app-location-form
+          [countryList]="countryOptionList()"
+          [form]="locationForm"
+        />
+      }
+      @if (currentTab === AVAILABLE_TABS.GROUP) {
+        <app-group [form]="groupForm" />
+      }
+      @if (currentTab === AVAILABLE_TABS.CONFIGURATION) {
+        <app-configuration [form]="configForm" [unit]="getCurrUnit" />
+      }
+    </ion-row>
+  </div>
+</app-modal-frame>

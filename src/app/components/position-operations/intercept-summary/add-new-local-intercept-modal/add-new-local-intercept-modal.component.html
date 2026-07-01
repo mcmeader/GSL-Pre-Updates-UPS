@@ -1,0 +1,97 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  (emitExit)="
+    activeFormType === FormType.ADD
+      ? dialogRef.close()
+      : (activeFormType = FormType.ADD)
+  "
+>
+  <div class="new-local-intercept-modal">
+    <form
+      class="new-local-intercept-modal-form"
+      [formGroup]="localInterceptForm"
+    >
+      <div>
+        @switch (activeFormType) {
+          @case (FormType.ADD) {
+            <ion-row>
+              <ion-col class="pr-col text-box-container" size="12">
+                <app-form-text-field
+                  formControlName="trackingNumber"
+                  [placeholderText]="CONST.ENTER_TRACKING_NUMBER"
+                  [required]="true"
+                  [requiredInputs]="{
+                    labelText: CONST.TRACKING_NUMBER,
+                    max: 100,
+                    min: 0,
+                    control: 'trackingNumber',
+                  }"
+                  (keypress)="
+                    commonUtils.preventSpecialCharacters(
+                      $event,
+                      SPECIAL_CHARS.ALPHABET_NUMBER
+                    )
+                  "
+                />
+              </ion-col>
+            </ion-row>
+            <ion-row class="ion-justify-content-between footer-container">
+              <ion-button
+                class="cancel-btn"
+                fill="outline"
+                onkeypress="dialogRef.close()"
+                [buttonType]="'button'"
+                (click)="dialogRef.close()"
+              >
+                {{ CONST.BACK }}
+              </ion-button>
+              <ion-button
+                class="submit-btn"
+                onkeypress="activeFormType = FormType.VIEW"
+                [disabled]="localInterceptForm.invalid"
+                (click)="activeFormType = FormType.VIEW"
+              >
+                {{ CONST.ADD }}
+              </ion-button>
+            </ion-row>
+          }
+          @default {
+            <h3 class="confirmation-message">
+              {{ CONST.CONFIRMATION_MESSAGE }}
+            </h3>
+            <div class="tracking-number-container">
+              <img
+                alt="warning"
+                class="warning-icon"
+                src="assets/warning-icon.svg"
+              />
+              <h3 class="text">
+                {{ localInterceptForm.value.trackingNumber }}
+              </h3>
+            </div>
+            <ion-row
+              class="ion-justify-content-between footer-container confirmation-action-btn-container"
+            >
+              <ion-button
+                class="cancel-btn"
+                fill="outline"
+                onkeypress="activeFormType = FormType.ADD"
+                [buttonType]="'button'"
+                (click)="activeFormType = FormType.ADD"
+              >
+                {{ CONST.NO }}
+              </ion-button>
+              <ion-button
+                class="submit-btn"
+                onkeypress="dialogRef.close(localInterceptForm.value)"
+                (click)="dialogRef.close(localInterceptForm.value)"
+              >
+                {{ CONST.YES }}
+              </ion-button>
+            </ion-row>
+          }
+        }
+      </div>
+    </form>
+  </div>
+</app-modal-frame>

@@ -1,0 +1,214 @@
+<app-modal-frame
+  [headerText]="data.edit ? CONSTANTS.HEADER_EDIT : CONSTANTS.HEADER_ADD"
+  [rightButton]="{
+    text: CONSTANTS.BUTTON_TEXT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+    disable: swapForm.invalid || swapForm.pristine,
+  }"
+  (emitExit)="clickExit()"
+  (emitRightClick)="clickSave()"
+>
+  <form class="container" [formGroup]="swapForm">
+    <!--ID, NAME, ACTIVE-->
+    <ion-row>
+      <ion-col size="3">
+        <app-read-only-fields
+          [fieldText]="swapForm.get('id')?.value ?? '-'"
+          [labelText]="CONSTANTS.BODY.ID"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-read-only-fields
+          [fieldText]="swapForm.get('name')?.value"
+          [labelText]="CONSTANTS.BODY.NAME"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="active"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.ACTIVE,
+            options: ACTIVE_DROPDOWN_OPTIONS,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- Effective and Expiry Date-->
+    <ion-row>
+      <ion-col size="3">
+        <div>{{ CONSTANTS.BODY.EFFECTIVE_DATE }}</div>
+        <app-form-date-picker
+          formControlName="effective"
+          [requiredInputs]="{
+            minDate: defaultEffectiveDate,
+            maxDate: defaultEffectiveDate,
+            value: defaultEffectiveDate,
+          }"
+        />
+      </ion-col>
+      <ion-col push="1" size="3">
+        <div>{{ CONSTANTS.BODY.EXPIRY_DATE }}</div>
+        <app-form-date-picker
+          formControlName="expires"
+          [requiredInputs]="{
+            minDate: defaultEffectiveDate,
+            maxDate: defaultEffectiveDate,
+            value: defaultEffectiveDate,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- Availability-->
+    <ion-row class="ion-margin-top">
+      {{ CONSTANTS.BODY.AVAILABILITY }}
+    </ion-row>
+    <ion-row class="ion-margin-bottom">
+      @for (val of AVAILABILITIES; track val; let i = $index) {
+        <ion-col size="1">
+          <app-form-checkbox
+            [formControlName]="val.control"
+            [isDisabled]="false"
+            [label]="val.label"
+          />
+        </ion-col>
+      }
+    </ion-row>
+    <!---------------------->
+    <!-- Orig Code and Sort-->
+    <ion-row>
+      <ion-col size="3">
+        <app-form-text-field
+          formControlName="origCode"
+          [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER"
+          [requiredInputs]="{
+            labelText: CONSTANTS.BODY.ORIG_CODE,
+            max: 5,
+            min: 0,
+            control: 'origCode',
+          }"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="origSort"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.ORIG_SORT,
+            options: DEST_SORT_OPTIONS,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- Dest Slic and Sort-->
+    <ion-row>
+      <ion-col size="3">
+        <app-form-text-field
+          formControlName="destSlic"
+          [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER"
+          [requiredInputs]="{
+            labelText: CONSTANTS.BODY.DEST_SLIC,
+            max: 5,
+            min: 0,
+            control: 'destSlic',
+          }"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="destSort"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.DEST_SORT,
+            options: DEST_SORT_OPTIONS,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- Swap Slic and Sort-->
+    <ion-row>
+      <ion-col size="3">
+        <app-form-text-field
+          ,
+          ,
+          formControlName="swapSlic"
+          [hasRequiredSign]="true"
+          [regexType]="SPECIAL_CHARS.ALPHABET_NUMBER"
+          [requiredInputs]="{
+            labelText: CONSTANTS.BODY.SWAP_SLIC,
+            max: 5,
+            min: 0,
+            control: 'swapSlic',
+          }"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="swapSort"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.SWAP_SORT,
+            options: DEST_SORT_OPTIONS,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- SVC and Swap SVC-->
+    <ion-row>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="service"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.SVC,
+            options: SERVICE_OPTIONS,
+          }"
+        />
+      </ion-col>
+      <ion-col size="3">
+        <app-form-select
+          formControlName="swapService"
+          [requiredInputs]="{
+            label: CONSTANTS.BODY.SWAP_SVC,
+            options: SERVICE_OPTIONS,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <!---------------------->
+    <!-- LCD-->
+    <ion-row>
+      @for (val of LCDS; track val) {
+        <ion-col size="3">
+          <app-form-text-field
+            [formControlName]="val.control"
+            type="number"
+            [regexType]="SPECIAL_CHARS.NUMBER_ONLY"
+            [requiredInputs]="{
+              labelText: val.label,
+              max: 0,
+              min: 0,
+              control: val.control,
+            }"
+          />
+        </ion-col>
+      }
+    </ion-row>
+    <!---------------------->
+    <!-- Swap Loc Role-->
+    @if (data.isEdi) {
+      <ion-row>
+        <ion-col size="3">
+          <app-form-select
+            formControlName="swapPkgLocRole"
+            [requiredInputs]="{
+              label: CONSTANTS.BODY.SWAP_LOC_ROLES,
+              options: SWAP_LOC_OPTIONS,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+    }
+    <!---------------------->
+  </form>
+</app-modal-frame>

@@ -1,0 +1,48 @@
+.th-text {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  padding-left: 1rem;
+  background-color: #e4e4e4;
+  border: 1px solid #9b9b9b;
+  border-left: none;
+  white-space: nowrap;
+  font-size: 12px;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  height: 30px;
+  font-weight: 500;
+
+  &.align-header-right {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+}
+
+.sorting-box-container {
+  height: 70px;
+
+  .sort-column {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    padding-left: 1rem;
+
+    &.align-dropdown-right {
+      justify-content: right;
+      padding-left: 0;
+      padding-right: 1rem;
+    }
+
+    .sort-box {
+      border: 1px solid #cccccc;
+      width: 77px;
+      height: 2.5rem;
+
+      .sort-icon {
+        height: 38px;
+        width: 38px;
+      }
+    }
+  }
+}

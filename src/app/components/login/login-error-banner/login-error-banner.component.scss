@@ -1,0 +1,35 @@
+.error-container {
+  border: #7f1701;
+  border-style: solid;
+  border-width: 1px;
+  border-left-width: 6px;
+  background-color: #fceae6;
+  width: 27rem;
+  border-radius: 4px;
+  opacity: 1;
+  padding: 12px 14px 12px 16px;
+  margin-bottom: 1rem;
+  margin-top: 0.25rem;
+
+  .yield {
+    width: 20px;
+    height: 20px;
+  }
+
+  .error-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 6.75rem;
+    color: #7f1701;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 500;
+    vertical-align: middle;
+
+    .error-header {
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+  }
+}

@@ -1,0 +1,47 @@
+<app-modal-frame
+  [hasHeaderCloseButton]="false"
+  [headerText]="modalInput.header"
+  (emitExit)="onClose(buttonClick.ACCEPT)"
+>
+  <ion-grid class="warning-modal-container">
+    <ion-row>
+      <ion-col class="body" [innerHTML]="modalInput.body" />
+    </ion-row>
+    @if (modalInput.extraText) {
+      <ion-row>
+        <ion-col class="body extra-text-container">
+          <ion-icon class="image" src="assets/yield.svg" />
+          {{ modalInput.extraText }}
+        </ion-col>
+      </ion-row>
+    }
+    <ion-row>
+      <ion-col
+        class="buttons"
+        [class]="{
+          'ion-justify-content-end': !hasRejectButton,
+          'ion-justify-content-center': modalInput.hasOkButton,
+        }"
+      >
+        @if (hasRejectButton) {
+          <ion-button
+            class="reject-button"
+            expand="block"
+            fill="outline"
+            (click)="onClose(buttonClick.REJECT)"
+          >
+            {{ rejectText }}
+          </ion-button>
+        }
+        <ion-button
+          class="confirm-button"
+          expand="block"
+          fill="solid"
+          (click)="onClose(buttonClick.ACCEPT)"
+        >
+          {{ confirmText }}
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</app-modal-frame>

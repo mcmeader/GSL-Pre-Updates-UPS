@@ -1,0 +1,14 @@
+.parent-load-container {
+  padding: 1rem 2rem;
+}
+
+.child-load-container {
+  padding: 0 2rem;
+}
+
+::ng-deep {
+  .cancel-button,
+  .right-button {
+    width: 200px !important;
+  }
+}

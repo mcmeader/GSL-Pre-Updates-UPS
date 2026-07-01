@@ -1,0 +1,116 @@
+<div class="form-group {{ customClass() }}">
+  @if (requiredInputs().label.length > 0) {
+    <div class="label-container">
+      <label [for]="requiredInputs().label">
+        {{ requiredInputs().label }}
+
+        @if (required() && !disabled) {
+          <span class="required-field"> * </span>
+        }
+      </label>
+      @if (hasTooltip()) {
+        <ion-icon
+          #tooltip="matTooltip"
+          class="icon"
+          name="help-circle-outline"
+          [matTooltip]="tooltipText()"
+          [matTooltipPosition]="'above'"
+        />
+      }
+    </div>
+  }
+
+  <ng-select
+    class="custom-select"
+    bindLabel="label"
+    bindValue="value"
+    [class.alt-height]="hasAltHeight()"
+    [class.error-box]="required() && hasErrors()"
+    [class.is-disabled]="disabled"
+    [class.no-icons]="!hasIcons"
+    [class.small-select]="hasSmallSelect()"
+    [clearable]="false"
+    [dropdownPosition]="dropdownPosition()"
+    [items]="requiredInputs().options"
+    [ngModel]="value"
+    [ngModelOptions]="{ standalone: true }"
+    [placeholder]="placeholder()"
+    [disabled]="disabled"
+    [searchable]="isSearchable()"
+    [searchFn]="customSearchFn"
+    [trackByFn]="trackByValue"
+    (blur)="onBlur()"
+    (close)="onBlur()"
+    (keypress)="allowAlphaNumericOnly($event)"
+    (ngModelChange)="setValue($event)"
+  >
+    <!-- How each option appears in the dropdown -->
+    <ng-template let-item="item" ng-option-tmp>
+      @switch (item.label) {
+        @case (IMAGE_OPTIONS.ACTIVE) {
+          <div class="option">
+            <img
+              alt="active"
+              class="select-icons active-icon"
+              src="assets/check-circle.svg"
+            />
+          </div>
+        }
+        @case (IMAGE_OPTIONS.DEACTIVATED) {
+          <div class="option">
+            <img
+              alt="cancel"
+              class="select-icons cancel-icon"
+              src="assets/cancel.svg"
+            />
+          </div>
+        }
+        @default {
+          <div class="option tooltip-wrapper">
+            {{ item.label }}
+            @if (item.tooltip) {
+              <span class="custom-tooltip">{{ item.tooltip }}</span>
+            }
+          </div>
+        }
+      }
+    </ng-template>
+
+    <!-- How the selected value appears in the closed control -->
+    <ng-template let-item="item" ng-label-tmp>
+      @switch (item.label) {
+        @case (IMAGE_OPTIONS.ACTIVE) {
+          <span class="option">
+            <img
+              alt="active"
+              class="select-icons active-icon"
+              src="assets/check-circle.svg"
+            />
+          </span>
+        }
+        @case (IMAGE_OPTIONS.DEACTIVATED) {
+          <span class="option">
+            <img
+              alt="cancel"
+              class="select-icons cancel-icon"
+              src="assets/cancel.svg"
+            />
+          </span>
+        }
+        @default {
+          <span class="option">{{ item.label }}</span>
+        }
+      }
+    </ng-template>
+  </ng-select>
+
+  @if (required() && control?.invalid && (control?.dirty || control?.touched)) {
+    <div class="alert validation-message">
+      @if (control?.errors?.["required"]) {
+        <span>
+          {{ CONSTANTS.REQUIRED }}
+        </span>
+      }
+    </div>
+  }
+</div>

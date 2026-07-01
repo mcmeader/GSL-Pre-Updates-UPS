@@ -1,0 +1,219 @@
+<div class="clear-security-screening">
+  <div class="clear-security-screening-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <app-security-screening-form />
+
+    <!-- Table -->
+    <div class="clear-security-screening-table-container">
+      <table
+        matSort
+        class="clear-security-screening-table"
+        id="excel-table"
+        mat-table
+        [dataSource]="dataSource"
+      >
+        <caption>
+          Clear Security Screening
+        </caption>
+
+        <!-- TRACKING_NUMBER -->
+        <ng-container matColumnDef="trackingNumber">
+          <th
+            *matHeaderCellDef
+            class="column-left-alignment"
+            id="tracking-number-headers"
+            mat-header-cell
+            style="width: 20%"
+          >
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.TRACKING_NUMBER,
+                control: trackingNumberData.formControl,
+                rightAlign: false,
+                placeholder: CONST.SEARCH,
+                max: 18,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let clearSecurityScreening; let i = index"
+            class="selectable cursor-pointer"
+            headers="tracking-number-headers"
+            mat-cell
+            style="text-align: left !important; padding-left: 30px !important"
+          >
+            {{ clearSecurityScreening.trackingNumber }}
+          </td>
+        </ng-container>
+
+        <!-- SCREENING_TYPE -->
+        <ng-container matColumnDef="screeningType">
+          <th
+            *matHeaderCellDef
+            class="screening-type"
+            id="screening-type-headers"
+            mat-header-cell
+            style="width: 20%"
+          >
+            <app-table-header-dropdown
+              [popoverStyle]="{ maxWidth: 153, offsetX: -110 }"
+              [requiredInputs]="{
+                columnText: COLUMNTEXT.SCREENING_TYPE,
+                searchResults: screeningTypeOption,
+                resetData: resetSelectDropdowns,
+                textInputWidth: 153,
+              }"
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, screeningTypeData)
+              "
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let clearSecurityScreening; let i = index"
+            class="selectable cursor-pointer"
+            headers="departDate-headers"
+            mat-cell
+          >
+            {{ clearSecurityScreening.screeningType }}
+          </td>
+        </ng-container>
+
+        <!-- SCREENING_METHOD -->
+        <ng-container matColumnDef="screeningMethod">
+          <th
+            *matHeaderCellDef
+            class="screening-method"
+            id="screening-method-headers"
+            mat-header-cell
+            style="width: 20%"
+          >
+            <app-table-header-dropdown
+              [popoverStyle]="{ maxWidth: 210, offsetX: -160 }"
+              [requiredInputs]="{
+                columnText: COLUMNTEXT.SCREENING_METHOD,
+                searchResults: screeningMethodOption,
+                resetData: resetSelectDropdowns,
+                textInputWidth: 207,
+              }"
+              (checkboxesUpdated)="
+                onStatusChangeForDropdowns($event, screeningMethodData)
+              "
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let clearSecurityScreening; let i = index"
+            class="selectable cursor-pointer"
+            headers="departDate-headers"
+            mat-cell
+          >
+            {{ clearSecurityScreening.screeningMethod }}
+          </td>
+        </ng-container>
+
+        <!-- SCREENER_ID -->
+        <ng-container matColumnDef="screenerID">
+          <th
+            *matHeaderCellDef
+            class="screening-id"
+            id="screening-id-headers"
+            mat-header-cell
+            style="width: 20%"
+          >
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.SCREENER_ID,
+                control: screenerIdData.formControl,
+                rightAlign: false,
+                placeholder: CONST.SEARCH,
+                max: 18,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let clearSecurityScreening; let i = index"
+            class="selectable cursor-pointer"
+            headers="departDate-headers"
+            mat-cell
+          >
+            {{ clearSecurityScreening.screenerID }}
+          </td>
+        </ng-container>
+
+        <!-- SECONDARY_SCREENING -->
+        <ng-container matColumnDef="secondaryScreening">
+          <th
+            *matHeaderCellDef
+            class="secondary-screening"
+            id="secondary-screening-headers"
+            mat-header-cell
+            style="width: 20%"
+          >
+            <app-table-dropdown-status
+              [requiredInputs]="{
+                header: COLUMNTEXT.SECONDARY_SCREENING,
+                data: secondaryScreeningData,
+                resetData: resetSelectDropdowns,
+                showDropdown: dropdownOpen[2] ?? false,
+              }"
+              (dropdownChange)="
+                dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+              "
+              (emitStatusChange)="
+                onStatusChangeForDropdowns($event, secondaryScreeningData)
+              "
+            />
+          </th>
+
+          <td
+            *matCellDef="let clearSecurityScreening; let i = index"
+            class="status-data-column"
+            headers="status-headers"
+            mat-cell
+          >
+            <ion-icon
+              [class.cancel-icon]="!clearSecurityScreening.secondaryScreening"
+              class="status-icon"
+              [src]="
+                clearSecurityScreening.secondaryScreening
+                  ? 'assets/check-circle.svg'
+                  : 'assets/cancel.svg'
+              "
+            />
+          </td>
+        </ng-container>
+
+        <tr
+          *matHeaderRowDef="displayedColumns; sticky: true"
+          mat-header-row
+        ></tr>
+        <tr
+          *matRowDef="let row; columns: displayedColumns; let i = dataIndex"
+          mat-row
+        ></tr>
+
+        <tr *matNoDataRow class="mat-row">
+          <td
+            [attr.colspan]="displayedColumns.length"
+            class="mat-cell no-border no-results"
+          >
+            <app-no-results-found />
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>

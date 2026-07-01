@@ -1,0 +1,30 @@
+<ion-col class="radio-group-container ion-no-padding" size="6">
+  <ion-radio-group
+    class="form-group"
+    [helperText]="inputOptions().radioHeader"
+    [value]="inputOptions().radioModel"
+    (ionChange)="buttonChange.emit($event)"
+  >
+    <div class="radio-group">
+      <ion-radio
+        class="form-control"
+        [labelPlacement]="'end'"
+        [id]="inputOptions().firstOptionValue"
+        [name]="inputOptions().firstOptionValue"
+        [value]="inputOptions().firstOptionValue"
+      >
+        {{ inputOptions().firstOptionName }}
+      </ion-radio>
+
+      <ion-radio
+        class="form-control"
+        [labelPlacement]="'end'"
+        [id]="inputOptions().secondOptionValue"
+        [name]="inputOptions().secondOptionValue"
+        [value]="inputOptions().secondOptionValue"
+      >
+        {{ inputOptions().secondOptionName }}
+      </ion-radio>
+    </div>
+  </ion-radio-group>
+</ion-col>

@@ -1,0 +1,40 @@
+<form [formGroup]="form()">
+  <div class="container">
+    <ion-row class="content">
+      <ion-col size="6">
+        <!--Assigned Values -->
+        <app-column-form
+          formControlName="assignedGroups"
+          [items]="assignedGroupsSignal()"
+          [requiredInputs]="{
+            header: CONSTANTS.ASSIGNED_GROUPS,
+            buttonText: CONSTANTS.UNASSIGN_BUTTON_TEXT,
+            iconName: 'assets/remove-circle.svg',
+            disable: disableAssignedColumn(),
+            searchPlaceholder: CONSTANTS.SEARCH_PLACEHOLDER,
+          }"
+          (emitAssignUnassign)="onAssignUnassign($event, true)"
+          (emitCheckboxesSelected)="onCheckValue($event, false)"
+        />
+        <!------------------->
+      </ion-col>
+      <ion-col size="6">
+        <!--Available Values -->
+        <app-column-form
+          formControlName="availableGroups"
+          [items]="availableGroupsSignal()"
+          [requiredInputs]="{
+            header: CONSTANTS.ALL_GROUPS,
+            buttonText: CONSTANTS.ASSIGN_BUTTON_TEXT,
+            iconName: 'assets/add-circle.svg',
+            disable: disableAvailableColumn(),
+            searchPlaceholder: CONSTANTS.SEARCH_PLACEHOLDER,
+          }"
+          (emitAssignUnassign)="onAssignUnassign($event, false)"
+          (emitCheckboxesSelected)="onCheckValue($event, true)"
+        />
+        <!------------------->
+      </ion-col>
+    </ion-row>
+  </div>
+</form>

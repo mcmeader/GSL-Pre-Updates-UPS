@@ -1,0 +1,163 @@
+<div class="handling-scan">
+  <div class="handling-scan-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <ion-col size="10">
+        <app-add-new-scan
+          [hasFileUploadButton]="true"
+          [isPTN]="true"
+          [requiredInputs]="{
+            form: form,
+            isFormSubmitted: false,
+            hasLocationControl: false,
+            fileType: FILE_TYPE.TRACKINGNUMBER_ONLY,
+          }"
+          (emitSubmit)="submit($event, false)"
+          (emitFileUpload)="submit($event, true)"
+        />
+      </ion-col>
+      <!-- Icons -->
+      @if (dataSource.data.length > 0) {
+        <ion-col class="top-icons ion-no-padding action-btn-column" size="2">
+          <app-filter-icon
+            [isDisabled]="!isFilterEnabled"
+            (clearFilterEvent)="clearAllFilters()"
+          />
+        </ion-col>
+      }
+    </ion-row>
+
+    <!-- Table -->
+    @if (dataSource.data.length > 0 && !isFileUpload) {
+      <div class="handling-scan-table-container">
+        <table
+          matSort
+          class="handling-scan-table"
+          mat-table
+          [dataSource]="dataSource"
+        >
+          <caption>
+            OutBound Scan GLE
+          </caption>
+
+          <!-- TRACKING_NUMBER -->
+          <ng-container matColumnDef="trackingNumber">
+            <th *matHeaderCellDef id="header" mat-header-cell>
+              <app-table-search-component
+                [requiredInputs]="{
+                  columnName: COLUMNTEXT.TRACKING_NUMBER,
+                  control: trackingNumberData.formControl,
+                  rightAlign: false,
+                  placeholder: '',
+                  max: 18,
+                  allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+                }"
+                (emitSearch)="search()"
+              />
+            </th>
+
+            <td
+              *matCellDef="let inboundScan"
+              class="tracking-number-data-column"
+              headers="trackingNumber-headers"
+              mat-cell
+            >
+              <app-table-tracking-number-cell
+                [trackingNumber]="inboundScan.trackingNumber"
+              />
+            </td>
+          </ng-container>
+
+          <!-- SORT_DATE -->
+          <ng-container matColumnDef="sortDate">
+            <th *matHeaderCellDef id="header" mat-header-cell>
+              <ion-row class="date-column-header th-text">
+                {{ COLUMNTEXT.SORT_DATE }}
+              </ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container table-sort-date-picker"
+              >
+                <app-form-date-picker
+                  [enabledDates]="enabledDates"
+                  [placeholder]="CONST.SELECT_DATE"
+                  [requiredInputs]="{
+                    minDate: minSortDate,
+                    maxDate: maxSortDate,
+                    value: minSortDate,
+                  }"
+                  (valueChange)="search()"
+                />
+              </div>
+            </th>
+
+            <td
+              *matCellDef="let inboundScan"
+              class="selectable cursor-pointer sortDate-data-column"
+              headers="sortDate-headers"
+              mat-cell
+            >
+              {{ inboundScan.sortDate }}
+            </td>
+          </ng-container>
+
+          <!-- SORT_CODE -->
+          <ng-container matColumnDef="sortCode">
+            <th *matHeaderCellDef id="header" mat-header-cell>
+              <app-table-header-dropdown
+                [requiredInputs]="{
+                  columnText: COLUMNTEXT.SORT_CODE,
+                  searchResults: sortCodeOption,
+                  resetData: resetSelectDropdowns,
+                  textInputWidth: 175,
+                }"
+                (checkboxesUpdated)="
+                  onStatusChangeForDropdowns($event, sortCode)
+                "
+                (dropdownChange)="
+                  dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+                "
+              />
+            </th>
+
+            <td
+              *matCellDef="let inboundScan"
+              class="sortCode-data-column"
+              headers="sortCode-headers"
+              mat-cell
+            >
+              {{ inboundScan.sortCode }}
+            </td>
+          </ng-container>
+
+          <tr
+            *matHeaderRowDef="displayedColumns; sticky: true"
+            mat-header-row
+          ></tr>
+
+          <tr
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            mat-row
+          ></tr>
+
+          <tr *matNoDataRow class="mat-row">
+            <td
+              [attr.colspan]="displayedColumns.length"
+              class="mat-cell no-border no-results"
+            >
+              <app-no-results-found />
+            </td>
+          </tr>
+        </table>
+      </div>
+    }
+
+    @if (
+      isFileUpload &&
+      (commonUtils.fileUploadResponse().accepted !== 0 ||
+        commonUtils.fileUploadResponse().rejected.length !== 0 ||
+        commonUtils.fileUploadResponse().itemsNonProcessed.length !== 0)
+    ) {
+      <app-file-upload-results [response]="commonUtils.fileUploadResponse()" />
+    }
+  </div>
+</div>

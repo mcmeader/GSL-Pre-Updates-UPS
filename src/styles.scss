@@ -1,0 +1,73 @@
+//Style ALL the checkboxes in the app
+@use "@angular/material" as mat;
+
+@font-face {
+  font-family: "Roboto";
+  src:
+    local(Roboto),
+    url("./assets/fonts/Roboto/Roboto-Regular.ttf") format("truetype");
+}
+
+table {
+  & caption {
+    display: none;
+  }
+}
+
+ion-input {
+  --highlight-color: none !important;
+}
+
+//Prevent scroll bar from showing on modal opening
+.cdk-global-scrollblock {
+  overflow-y: hidden;
+}
+
+.table-container {
+  .mat-sort-header-content {
+    display: block;
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  .mat-sort-header-arrow {
+    display: none;
+  }
+}
+
+// Customize the entire app. Change :root to your selector if you want to scope the styles.
+:root {
+  .mat-mdc-dialog-surface {
+    height: auto;
+  }
+
+  @include mat.checkbox-overrides(
+    (
+      label-text-color: #2196f3,
+      selected-pressed-icon-color: #2196f3,
+      selected-icon-color: #2196f3,
+      selected-hover-icon-color: #2196f3,
+      selected-focus-icon-color: #2196f3,
+      selected-hover-state-layer-color: rgba(0, 0, 0, 0.14),
+      unselected-pressed-state-layer-color: rgba(0, 0, 0, 0.14),
+      unselected-hover-state-layer-color: rgba(0, 0, 0, 0.14),
+      selected-pressed-state-layer-color: rgba(0, 0, 0, 0.14),
+      selected-focus-state-layer-color: rgba(0, 0, 0, 0.14),
+    )
+  );
+}
+
+// Explicitly limit mat dialog overlay to a z-index that is BELOW the loading modal
+.cdk-overlay-container {
+  z-index: 10000 !important;
+}
+
+.cdk-overlay-pane {
+  .loading-dialog-panel {
+    z-index: 20000 !important;
+  }
+
+  .dialog-offset-viewport {
+    transform: translateY(3%) !important;
+  }
+}

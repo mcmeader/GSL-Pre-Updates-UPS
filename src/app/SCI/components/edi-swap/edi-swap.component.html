@@ -1,0 +1,989 @@
+<div class="edi-swap">
+  <app-table-header
+    [clearFilterInput]="{ hasIcon: false, disabled: false }"
+    [clearFilterInput]="{ hasIcon: false, disabled: false }"
+    [deleteInput]="{ hasIcon: true, disabled: !selectedEdi }"
+    [editInput]="{ hasIcon: true, disabled: !selectedEdi }"
+    [fileDownloadInput]="{ hasInput: true, text: CONSTANTS.SWAP_TEMPLATE }"
+    [fileUploadInput]="{ hasInput: true, text: CONSTANTS.SWAP_UPLOAD }"
+    [headerInput]="{
+      hasHeader: true,
+      headerText: CONSTANTS.HEADER_TEXT,
+    }"
+    [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 10 }"
+    (addItemEvent)="addEdi()"
+    (deleteEvent)="deleteEdi()"
+    (editEvent)="editEdi()"
+    (exportExcelEvent)="exportExcel()"
+    (fileDownloadEvent)="saveTemplate()"
+    (fileUploadEvent)="uploadSwap()"
+  />
+
+  <!-- table -->
+  <div class="edi-swap-table-container">
+    <table class="edi-swap-table" mat-table [dataSource]="dataSource">
+      <caption>
+        EDI Swap
+      </caption>
+
+      <!-- Radio Button Column -->
+      <ng-container matColumnDef="select">
+        <th *matHeaderCellDef class="th-text" mat-header-cell></th>
+        <td *matCellDef="let edi" mat-cell>
+          <mat-radio-button
+            name="ediSelection"
+            [value]="edi"
+            [checked]="selectedEdi === edi"
+            (change)="selectedEdi = edi"
+          />
+        </td>
+      </ng-container>
+
+      <!-- ID -->
+      <ng-container matColumnDef="id">
+        <th
+          *matHeaderCellDef
+          class="id-headers"
+          id="id-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.ID,
+              control: idData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 14,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="id-headers"
+          mat-cell
+        >
+          {{ edi.id }}
+        </td>
+      </ng-container>
+
+      <!-- Name -->
+      <ng-container matColumnDef="name">
+        <th
+          *matHeaderCellDef
+          class="name-headers"
+          id="name-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.NAME,
+              control: nameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 24,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="name-headers"
+          mat-cell
+        >
+          {{ edi.name }}
+        </td>
+      </ng-container>
+
+      <!-- Active -->
+      <ng-container matColumnDef="active">
+        <th
+          *matHeaderCellDef
+          class="active-headers"
+          id="active-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.ACTIVE,
+              searchResults: activeDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 60,
+            }"
+            (checkboxesUpdated)="onStatusChangeForDropdowns($event, activeData)"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="active-headers"
+          mat-cell
+        >
+          {{ edi.active }}
+        </td>
+      </ng-container>
+
+      <!-- effective -->
+      <ng-container matColumnDef="effective">
+        <th
+          *matHeaderCellDef
+          class="date-header effective-headers"
+          id="effective-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.EFFECTIVE,
+              control: effectiveData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="effective-headers"
+          mat-cell
+        >
+          {{ edi.effective }}
+        </td>
+      </ng-container>
+
+      <!-- expires -->
+      <ng-container matColumnDef="expires">
+        <th
+          *matHeaderCellDef
+          class="date-header expires-headers"
+          id="expires-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.EXPIRES,
+              control: expiresData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="expires-headers"
+          mat-cell
+        >
+          {{ edi.expires }}
+        </td>
+      </ng-container>
+
+      <!-- mon -->
+      <ng-container matColumnDef="mon">
+        <th
+          *matHeaderCellDef
+          class="mon-headers"
+          id="mon-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.MON,
+              data: monData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[1] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, monData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="mon-headers"
+          mat-cell
+        >
+          @if (edi.mon === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- tue -->
+      <ng-container matColumnDef="tue">
+        <th
+          *matHeaderCellDef
+          class="tue-headers"
+          id="tue-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [dropdownWidth]="60"
+            [requiredInputs]="{
+              header: COLUMNTEXT.TUE,
+              data: tueData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[2] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 2)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, tueData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="tue-headers"
+          mat-cell
+        >
+          @if (edi.tue === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- wed -->
+      <ng-container matColumnDef="wed">
+        <th
+          *matHeaderCellDef
+          class="wed-headers"
+          id="name-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [dropdownWidth]="60"
+            [requiredInputs]="{
+              header: COLUMNTEXT.WED,
+              data: wedData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[3] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 3)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, wedData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="wed-headers"
+          mat-cell
+        >
+          @if (edi.wed === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- thu -->
+      <ng-container matColumnDef="thu">
+        <th
+          *matHeaderCellDef
+          class="thu-headers"
+          id="thu-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.THU,
+              data: thuData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[4] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 4)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, thuData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="thu-headers"
+          mat-cell
+        >
+          @if (edi.thu === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- fri -->
+      <ng-container matColumnDef="fri">
+        <th
+          *matHeaderCellDef
+          class="fri-headers"
+          id="fri-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.FRI,
+              data: friData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[5] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 5)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, friData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="fri-headers"
+          mat-cell
+        >
+          @if (edi.fri === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- sat -->
+      <ng-container matColumnDef="sat">
+        <th
+          *matHeaderCellDef
+          class="sat-headers"
+          id="sat-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.SAT,
+              data: satData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[6] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 6)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, satData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="sat-headers"
+          mat-cell
+        >
+          @if (edi.sat === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- sun -->
+      <ng-container matColumnDef="sun">
+        <th
+          *matHeaderCellDef
+          class="sun-headers"
+          id="sun-headers"
+          mat-header-cell
+        >
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: COLUMNTEXT.SUN,
+              data: sunData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[7] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 7)
+            "
+            (emitStatusChange)="onStatusChangeForDropdowns($event, sunData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="sun-headers"
+          mat-cell
+        >
+          @if (edi.sun === true) {
+            <img alt="true" src="assets/check-circle.svg" />
+          } @else {
+            <img alt="false" src="assets/cancel.svg" />
+          }
+        </td>
+      </ng-container>
+
+      <!-- origCode -->
+      <ng-container matColumnDef="origCode">
+        <th
+          *matHeaderCellDef
+          class="origCode-headers"
+          id="origCode-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.ORIG_CODE,
+              control: origCodeData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="origCode-headers"
+          mat-cell
+        >
+          {{ edi.origCode }}
+        </td>
+      </ng-container>
+
+      <!-- origSort -->
+      <ng-container matColumnDef="origSort">
+        <th
+          *matHeaderCellDef
+          class="origSort-headers"
+          id="origSort-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.ORIG_SORT,
+              searchResults: origSortDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 60,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdowns($event, origSortData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 8)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="origSort-headers"
+          mat-cell
+        >
+          {{ edi.origSort }}
+        </td>
+      </ng-container>
+
+      <!-- destSlic -->
+      <ng-container matColumnDef="destSlic">
+        <th
+          *matHeaderCellDef
+          class="destSlic-headers"
+          id="destSlic-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.DEST_SLIC,
+              control: destSlicData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="destSlic-headers"
+          mat-cell
+        >
+          {{ edi.destSlic }}
+        </td>
+      </ng-container>
+
+      <!-- destSort -->
+      <ng-container matColumnDef="destSort">
+        <th
+          *matHeaderCellDef
+          class="destSort-headers"
+          id="destSort-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.DEST_SORT,
+              searchResults: destSortDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 60,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdowns($event, destSortData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 9)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="destSort-headers"
+          mat-cell
+        >
+          {{ edi.destSort }}
+        </td>
+      </ng-container>
+
+      <!-- service -->
+      <ng-container matColumnDef="service">
+        <th
+          *matHeaderCellDef
+          class="service-headers"
+          id="service-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.SERVICE,
+              searchResults: serviceDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 60,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdowns($event, serviceData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 10)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="service-headers"
+          mat-cell
+        >
+          {{ edi.service }}
+        </td>
+      </ng-container>
+
+      <!-- swapSlic -->
+      <ng-container matColumnDef="swapSlic">
+        <th
+          *matHeaderCellDef
+          class="swapSlic-headers"
+          id="swapSlic-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.SWAP_SLIC,
+              control: swapSlicData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="swapSlic-headers"
+          mat-cell
+        >
+          {{ edi.swapSlic }}
+        </td>
+      </ng-container>
+
+      <!-- swapSort -->
+      <ng-container matColumnDef="swapSort">
+        <th
+          *matHeaderCellDef
+          class="swapSort-headers"
+          id="swapSort-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.SWAP_SORT,
+              searchResults: swapSortDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 60,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdowns($event, swapSortData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 11)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="swapSort-headers"
+          mat-cell
+        >
+          {{ edi.swapSort }}
+        </td>
+      </ng-container>
+
+      <!-- swapService -->
+      <ng-container matColumnDef="swapService">
+        <th
+          *matHeaderCellDef
+          class="swapService-headers"
+          id="swapService-headers"
+          mat-header-cell
+        >
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.SWAP_SERVICE,
+              searchResults: swapServiceDropDown,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 76,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdowns($event, swapServiceData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 12)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="swapService-headers"
+          mat-cell
+        >
+          {{ edi.swapService }}
+        </td>
+      </ng-container>
+
+      <!-- swapPkgLocRole -->
+      <ng-container matColumnDef="swapPkgLocRole">
+        <th
+          *matHeaderCellDef
+          class="swapPkgLocRole-headers"
+          id="swapPkgLocRole-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.SWAP_PKG_LOC_ROLE,
+              control: swapPkgLocRoleData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="swapPkgLocRole-headers"
+          mat-cell
+        >
+          {{ edi.swapPkgLocRole }}
+        </td>
+      </ng-container>
+
+      <!-- monLcd -->
+      <ng-container matColumnDef="monLcd">
+        <th
+          *matHeaderCellDef
+          class="monLcd-headers"
+          id="monLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.MON_LCD,
+              control: monLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="monLcd-headers"
+          mat-cell
+        >
+          {{ edi.monLcd }}
+        </td>
+      </ng-container>
+
+      <!-- tueLcd -->
+      <ng-container matColumnDef="tueLcd">
+        <th
+          *matHeaderCellDef
+          class="tueLcd-headers"
+          id="tueLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.TUE_LCD,
+              control: tueLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="tueLcd-headers"
+          mat-cell
+        >
+          {{ edi.tueLcd }}
+        </td>
+      </ng-container>
+
+      <!-- wedLcd -->
+      <ng-container matColumnDef="wedLcd">
+        <th
+          *matHeaderCellDef
+          class="wedLcd-headers"
+          id="wedLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.WED_LCD,
+              control: wedLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="wedLcd-headers"
+          mat-cell
+        >
+          {{ edi.wedLcd }}
+        </td>
+      </ng-container>
+
+      <!-- thuLcd -->
+      <ng-container matColumnDef="thuLcd">
+        <th
+          *matHeaderCellDef
+          class="thuLcd-headers"
+          id="thuLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.THU_LCD,
+              control: thuLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="thuLcd-headers"
+          mat-cell
+        >
+          {{ edi.thuLcd }}
+        </td>
+      </ng-container>
+
+      <!-- friLcd -->
+      <ng-container matColumnDef="friLcd">
+        <th
+          *matHeaderCellDef
+          class="friLcd-headers"
+          id="friLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.FRI_LCD,
+              control: friLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="friLcd-headers"
+          mat-cell
+        >
+          {{ edi.friLcd }}
+        </td>
+      </ng-container>
+
+      <!-- satLcd -->
+      <ng-container matColumnDef="satLcd">
+        <th
+          *matHeaderCellDef
+          class="satLcd-headers"
+          id="satLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.SAT_LCD,
+              control: satLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="satLcd-headers"
+          mat-cell
+        >
+          {{ edi.satLcd }}
+        </td>
+      </ng-container>
+
+      <!-- sunLcd -->
+      <ng-container matColumnDef="sunLcd">
+        <th
+          *matHeaderCellDef
+          class="sunLcd-headers"
+          id="sunLcd-headers"
+          mat-header-cell
+        >
+          <app-table-search-component
+            [autoCapitalizeCharacters]="true"
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.SUN_LCD,
+              control: sunLcdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.DATE_NEGATIVE_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let edi"
+          class="left-data-column"
+          headers="sunLcd-headers"
+          mat-cell
+        >
+          {{ edi.sunLcd }}
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+      <tr *matRowDef="let row; columns: displayedColumns" mat-row></tr>
+
+      <tr *matNoDataRow class="mat-row no-data-row">
+        <td [attr.colspan]="displayedColumns.length" class="mat-cell no-border">
+          <app-no-results-found />
+        </td>
+      </tr>
+    </table>
+  </div>
+  <app-table-pagination [datasource]="dataSource" />
+</div>

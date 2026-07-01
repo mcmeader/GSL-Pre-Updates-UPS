@@ -1,0 +1,452 @@
+<div class="wwef">
+  <div class="wwef-container">
+    <h3 class="page-title">{{ CONST.HEADER }}</h3>
+    <ion-row>
+      <ion-col size="12">
+        @if (isFormSubmitted(); as submitted) {
+          @if (submitted && form.get("weight")?.errors?.maxError) {
+            <span class="error-message">
+              {{
+                CONST.WEIGHT_ERROR.replace(
+                  "%max",
+                  form.get("weight")?.errors?.maxError.max +
+                    unitConfig.weight?.charAt(0)?.toUpperCase() +
+                    unitConfig.weight?.slice(1)?.toLowerCase()
+                )
+              }}
+            </span>
+          }
+        }
+      </ion-col>
+      <ion-col size="10">
+        <app-add-new-scan
+          [hasButton]="false"
+          [hasFileUpload]="false"
+          [requiredInputs]="{
+            form: form,
+            isFormSubmitted: false,
+            hasLocationControl: false,
+            fileType: PARSE_TYPE.TRACKINGNUMBER_ONLY,
+          }"
+        >
+          <form [formGroup]="form">
+            <ion-row>
+              <ion-col size="auto">
+                <div class="country-list-dropdown-container">
+                  <app-form-select
+                    formControlName="destination"
+                    [placeholder]="CONST.SELECT_COUNTRY"
+                    [required]="true"
+                    [requiredInputs]="{
+                      label: CONST.DESTINATION_CC,
+                      options: countryList(),
+                    }"
+                  />
+                </div>
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col size="auto" class="margin-right">
+                <app-form-text-field
+                  class="input-field length-input"
+                  formControlName="length"
+                  [regexType]="SPECIAL_CHARS.SPECIAL_WITH_PERIOD"
+                  [required]="true"
+                  [requiredInputs]="{
+                    labelText: CONST.LENGTH,
+                    max: 5,
+                    min: 0,
+                    control: 'length',
+                  }"
+                  [suffix]="unitConfig['length'] ?? ''"
+                />
+              </ion-col>
+              <ion-col size="auto" class="margin-right">
+                <app-form-text-field
+                  class="input-field width-input"
+                  formControlName="width"
+                  [regexType]="SPECIAL_CHARS.SPECIAL_WITH_PERIOD"
+                  [required]="true"
+                  [requiredInputs]="{
+                    labelText: CONST.WIDTH,
+                    max: 5,
+                    min: 0,
+                    control: 'width',
+                  }"
+                  [suffix]="unitConfig['width'] ?? ''"
+                />
+              </ion-col>
+              <ion-col size="auto" class="margin-right">
+                <app-form-text-field
+                  class="input-field height-input"
+                  formControlName="height"
+                  [regexType]="SPECIAL_CHARS.SPECIAL_WITH_PERIOD"
+                  [required]="true"
+                  [requiredInputs]="{
+                    labelText: CONST.HEIGHT,
+                    max: 5,
+                    min: 0,
+                    control: 'height',
+                  }"
+                  [suffix]="unitConfig['height'] ?? ''"
+                />
+              </ion-col>
+              <ion-col size="auto">
+                <app-form-text-field
+                  calss="input-field weight-input"
+                  (keyup.dot)="lbInput.focus()"
+                  class="input-field weight-input"
+                  formControlName="weight"
+                  [regexType]="SPECIAL_CHARS.NUMBER_ONLY"
+                  [required]="true"
+                  [requiredInputs]="{
+                    labelText: CONST.WEIGHT,
+                    max: 4,
+                    min: 0,
+                    control: 'weight',
+                  }"
+                />
+              </ion-col>
+              <ion-col
+                class="decimal-separator-col"
+                size="auto"
+                [class]="{
+                  'has-error':
+                    (form.get('length')?.dirty &&
+                      form.get('length')?.invalid) ||
+                    (form.get('width')?.dirty && form.get('width')?.invalid) ||
+                    (form.get('height')?.dirty &&
+                      form.get('height')?.invalid) ||
+                    (form.get('weight')?.dirty && form.get('weight')?.invalid),
+                }"
+              >
+                <div class="decimal-separator">.</div>
+              </ion-col>
+              <ion-col size="auto">
+                <app-form-text-field
+                  #lbInput
+                  class="input-field lb-input"
+                  formControlName="lb"
+                  [hasRequiredSign]="false"
+                  [regexType]="SPECIAL_CHARS.NUMBER_ONLY"
+                  [requiredInputs]="{
+                    labelText: '',
+                    max: 1,
+                    min: 0,
+                    control: 'lb',
+                  }"
+                  [suffix]="unitConfig['weight'] ?? ''"
+                />
+              </ion-col>
+              <!-- <ion-col class="submit-button" size="auto">
+                <ion-button
+                  class="submit-btn"
+                  [disabled]="form.invalid"
+                  (click)="submit()"
+                >
+                  {{ CONST.SUBMIT }}
+                </ion-button>
+              </ion-col> -->
+            </ion-row>
+            <ion-row>
+              <ion-col class="submit-button" size="auto">
+                <ion-button
+                  class="submit-btn"
+                  [disabled]="form.invalid"
+                  (click)="submit()"
+                >
+                  {{ CONST.SUBMIT }}
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </form>
+        </app-add-new-scan>
+      </ion-col>
+      <!-- Icons -->
+      @if (dataSource.data.length > 0) {
+        <ion-col class="top-icons ion-no-padding action-btn-column" size="5">
+          <app-filter-icon
+            [isDisabled]="!isFilterEnabled"
+            (clearFilterEvent)="clearAllFilters()"
+          />
+        </ion-col>
+      }
+    </ion-row>
+
+    <!-- Table -->
+    @if (dataSource.data.length > 0) {
+      <div class="wwef-table-container">
+        <table class="wwef-table" mat-table [dataSource]="dataSource">
+          <caption>
+            SIZE AUDIT
+          </caption>
+          <!-- Tracking Numbers -->
+          <ng-container matColumnDef="trackingNumber">
+            <th
+              *matHeaderCellDef
+              class="tracking-number-column-header"
+              id="trackingNumber-headers"
+              mat-header-cell
+            >
+              <app-table-search-component
+                [requiredInputs]="{
+                  columnName: COLUMNTEXT.TRACKING_NUMBER,
+                  control: trackingNumber.formControl,
+                  rightAlign: false,
+                  placeholder: '',
+                  max: 18,
+                  allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+                }"
+                (emitSearch)="search()"
+              />
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              class="selectable cursor-pointer tracking-number-link tracking-number-data-column"
+              headers="tracking-number-header"
+              mat-cell
+            >
+              <app-table-tracking-number-cell
+                [trackingNumber]="wwefRow.trackingNumber"
+              />
+            </td>
+          </ng-container>
+
+          <!-- Sort Date -->
+          <ng-container matColumnDef="sortDate">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="sortDate-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{ COLUMNTEXT.SORT_DATE }}</ion-row>
+              <div class="sort-date-picker-container date-picker-container">
+                <app-form-date-picker
+                  [enabledDates]="enabledDates"
+                  [formControl]="sortDate.formControl"
+                  [placeholder]="CONST.SELECT_DATE"
+                  [requiredInputs]="{
+                    minDate: tableMinSortDate,
+                    maxDate: tableMaxSortDate,
+                    value: sortDate.formControl.value,
+                  }"
+                  (valueChange)="search()"
+                />
+              </div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="sort-date-header"
+              mat-cell
+            >
+              {{ wwefRow.sortDate }}
+            </td>
+          </ng-container>
+
+          <!-- Sort Code -->
+          <ng-container matColumnDef="sortCode">
+            <th
+              *matHeaderCellDef
+              class="sortCode-header-container"
+              id="sortCode-headers"
+              mat-header-cell
+            >
+              <app-table-header-dropdown
+                [requiredInputs]="{
+                  columnText: COLUMNTEXT.SORT_CODE,
+                  searchResults: sortCodeOption,
+                  resetData: resetSelectDropdowns,
+                  textInputWidth: 175,
+                }"
+                (checkboxesUpdated)="
+                  onStatusChangeForDropdowns($event, sortCode)
+                "
+                (dropdownChange)="
+                  dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+                "
+              />
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="sort-code-header"
+              mat-cell
+            >
+              {{ wwefRow.sortCode }}
+            </td>
+          </ng-container>
+
+          <!-- Destination CC -->
+          <ng-container matColumnDef="destinationCC">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="destinationCC-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{ COLUMNTEXT.DESTINATION_CC }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="destinationCC-column-header"
+              mat-cell
+            >
+              {{ wwefRow.destination }}
+            </td>
+          </ng-container>
+
+          <!-- Length -->
+          <ng-container matColumnDef="length">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="length-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{
+                COLUMNTEXT.LENGTH.replace("%unit", unitConfig["length"] ?? "")
+              }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="length-column-header"
+              mat-cell
+            >
+              {{ wwefRow.length }}
+            </td>
+          </ng-container>
+
+          <!-- Width -->
+          <ng-container matColumnDef="width">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="width-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{
+                COLUMNTEXT.WIDTH.replace("%unit", unitConfig["width"] ?? "")
+              }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="width-column-header"
+              mat-cell
+            >
+              {{ wwefRow.width }}
+            </td>
+          </ng-container>
+
+          <!-- Height -->
+          <ng-container matColumnDef="height">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="height-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{
+                COLUMNTEXT.HEIGHT.replace("%unit", unitConfig["height"] ?? "")
+              }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="height-column-header"
+              mat-cell
+            >
+              {{ wwefRow.height }}
+            </td>
+          </ng-container>
+
+          <!-- Weight -->
+          <ng-container matColumnDef="weight">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="weight-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{
+                COLUMNTEXT.WEIGHT_LB.replace(
+                  "%unit",
+                  unitConfig["weight"] ?? ""
+                )
+              }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="weight-column-header"
+              mat-cell
+            >
+              {{ wwefRow.weight }}
+            </td>
+          </ng-container>
+
+          <!-- UOW Type -->
+          <ng-container matColumnDef="uowType">
+            <th
+              *matHeaderCellDef
+              class="sort-date-header"
+              id="uow-headers"
+              mat-header-cell
+            >
+              <ion-row class="th-text">{{ COLUMNTEXT.UOW_TYPE }}</ion-row>
+              <div
+                class="sort-date-picker-container date-picker-container height-40"
+              ></div>
+            </th>
+
+            <td
+              *matCellDef="let wwefRow; let i = index"
+              headers="uow-type-header"
+              mat-cell
+            >
+              {{ wwefRow.uowType }}
+            </td>
+          </ng-container>
+
+          <tr
+            *matHeaderRowDef="displayedColumns; sticky: true"
+            mat-header-row
+          ></tr>
+          <tr
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            mat-row
+          ></tr>
+
+          <tr *matNoDataRow class="mat-row">
+            <td
+              [attr.colspan]="displayedColumns.length"
+              class="mat-cell no-border no-results"
+            >
+              <app-no-results-found />
+            </td>
+          </tr>
+        </table>
+      </div>
+    }
+  </div>
+</div>

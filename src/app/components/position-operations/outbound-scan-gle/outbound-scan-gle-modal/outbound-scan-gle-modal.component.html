@@ -1,0 +1,318 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [leftButton]="{
+    type: BUTTON_TYPES.NONE,
+  }"
+  [rightButton]="{
+    type: BUTTON_TYPES.NONE,
+  }"
+  (emitExit)="closePopup()"
+>
+  <form class="modal-container" [formGroup]="uldForm">
+    <ion-row>
+      <!-- Sort Date -->
+      <ion-col class="custom-col" size="auto">
+        <div class="md-control text-box-container disabled-input-box-container">
+          <app-form-text-field
+            [formControlName]="IDS.SORT_DATE"
+            [placeholderText]="CONST.SORT_DATE"
+            [required]="false"
+            [requiredInputs]="{
+              labelText: CONST.SORT_DATE,
+              max: 100,
+              min: 0,
+              control: IDS.SORT_DATE,
+            }"
+          />
+        </div>
+      </ion-col>
+
+      <!-- Sort Code -->
+      <ion-col size="auto">
+        <div class="md-control text-box-container disabled-input-box-container">
+          <app-form-text-field
+            [formControlName]="IDS.SORT"
+            [placeholderText]="CONST.SORT"
+            [required]="false"
+            [requiredInputs]="{
+              labelText: CONST.SORT,
+              max: 100,
+              min: 0,
+              control: IDS.SORT,
+            }"
+          />
+        </div>
+      </ion-col>
+    </ion-row>
+    <ion-row class="mt-12">
+      <!-- Load Chart/Load Name -->
+      <ion-col class="custom-col" size="auto">
+        <div class="md-control text-box-container disabled-input-box-container">
+          @let isLoadChart =
+            (_data?.sealNumber && _data?.movement) ||
+            (_data?.equipment?.sealNumber && _data?.equipment?.movement) ||
+            isInternationalLoad;
+          <app-form-text-field
+            [formControlName]="isLoadChart ? IDS.LOAD_CHART : IDS.LOAD_NAME"
+            [hasRequiredSign]="false"
+            [placeholderText]="isLoadChart ? CONST.LOAD_CHART : CONST.LOAD_NAME"
+            [requiredInputs]="{
+              labelText: isLoadChart ? CONST.LOAD_CHART : CONST.LOAD_NAME,
+              max: 0,
+              min: 0,
+              control: isLoadChart ? IDS.LOAD_CHART : IDS.LOAD_NAME,
+            }"
+          />
+        </div>
+      </ion-col>
+      <!-- Equipment Number -->
+      <ion-col class="custom-col" size="auto">
+        <div
+          class="formmd-control text-box-container disabled-input-box-container"
+        >
+          <app-form-text-field
+            [formControlName]="IDS.EQUIPMENT_NUMBER"
+            [placeholderText]="CONST.NUMBER_PLACEHOLDER"
+            [required]="false"
+            [requiredInputs]="{
+              labelText: CONST.EQUIPMENT_NUMBER,
+              max: 100,
+              min: 0,
+              control: IDS.EQUIPMENT_NUMBER,
+            }"
+          />
+        </div>
+      </ion-col>
+    </ion-row>
+    @if (
+      (_data.sealNumber && _data.movement) ||
+      (_data?.equipment?.sealNumber && _data?.equipment?.movement) ||
+      isInternationalLoad
+    ) {
+      <ion-row class="mt-12">
+        <!-- Movement -->
+        <ion-col class="custom-col" size="auto">
+          <div
+            class="md-control text-box-container disabled-input-box-container"
+          >
+            <app-form-text-field
+              [formControlName]="IDS.MOVEMENT"
+              [placeholderText]="CONST.MOVEMENT"
+              [required]="false"
+              [requiredInputs]="{
+                labelText: CONST.MOVEMENT,
+                max: 100,
+                min: 0,
+                control: IDS.MOVEMENT,
+              }"
+            />
+          </div>
+        </ion-col>
+        <!-- Seal Control -->
+        <ion-col class="custom-col" size="auto">
+          <div
+            class="md-control text-box-container disabled-input-box-container"
+          >
+            <app-form-text-field
+              [formControlName]="IDS.SEAL_CONTROL"
+              [placeholderText]="CONST.SEAL_CONTROL_PLACEHOLDER"
+              [required]="false"
+              [requiredInputs]="{
+                labelText: CONST.SEAL_CONTROL,
+                max: 100,
+                min: 0,
+                control: 'hostName',
+              }"
+            />
+          </div>
+        </ion-col>
+      </ion-row>
+    }
+    <ion-row>
+      <!-- Action -->
+      <ion-col size="auto">
+        <div class="md-control lg-select common-select">
+          <app-form-select
+            formControlName="''"
+            [formControlName]="IDS.ACTION"
+            [isSearchable]="false"
+            [placeholder]="CONST.SELECT"
+            [requiredInputs]="{
+              label: CONST.ACTION,
+              options: ACTION_LIST,
+            }"
+          />
+        </div>
+      </ion-col>
+    </ion-row>
+    @if (_data.outboundScan) {
+      <!-- Hazmat/Dry Ice Checkbox -->
+      <ion-col class="hazmat-dryice-container" size="12">
+        <div class="checkbox-group">
+          <ion-item class="item" lines="none">
+            <ion-checkbox
+              class="checkbox-btn"
+              formControlName="hazmat"
+              ngDefaultControl
+              slot="start"
+              (ionChange)="onHazmatChange($event.detail.checked)"
+            />
+            <ion-label class="btn-label">{{ CONST.HAZMAT }}</ion-label>
+          </ion-item>
+
+          <ion-item class="item" lines="none">
+            <ion-checkbox
+              class="checkbox-btn"
+              formControlName="dryIce"
+              ngDefaultControl
+              slot="start"
+              (ionChange)="onDryIceChange($event.detail.checked)"
+            />
+            <ion-label class="btn-label">{{ CONST.DRY_ICE }}</ion-label>
+          </ion-item>
+          @if (uldForm.get("dryIce")?.value) {
+            <div class="dry-ice-details">
+              <app-form-text-field
+                class="dry-ice-amount-one"
+                formControlName="dryIceAmountOne"
+                [requiredInputs]="{
+                  labelText: CONST.AMOUNT,
+                  max: 3,
+                  min: 0,
+                  control: 'dryIceAmountOne',
+                }"
+                (keypress)="
+                  commonUtils.preventSpecialCharacters(
+                    $event,
+                    SPECIAL_CHARS.NUMBER_ONLY
+                  )
+                "
+              />
+              <app-form-text-field
+                class="dry-ice-amount-two"
+                formControlName="dryIceAmountTwo"
+                [requiredInputs]="{
+                  labelText: '',
+                  max: 2,
+                  min: 0,
+                  control: 'dryIceAmountTwo',
+                }"
+                (keypress)="
+                  commonUtils.preventSpecialCharacters(
+                    $event,
+                    SPECIAL_CHARS.NUMBER_ONLY
+                  )
+                "
+              />
+
+              <app-form-select
+                formControlName="unitOfMeasure"
+                [required]="true"
+                [requiredInputs]="{
+                  label: CONST.UNIT_OF_MEASURE,
+                  options: UNITS,
+                }"
+              />
+            </div>
+          }
+        </div>
+      </ion-col>
+    }
+
+    <!-- Tracking Number Input -->
+    <ion-row>
+      <ion-col class="custom-col" size="auto">
+        <div class="tracking-number-container">
+          <ion-item
+            class="tracking-number-item"
+            lines="none"
+            [class]="{
+              'has-error':
+                uldForm.get('trackingNumbers')?.invalid &&
+                uldForm.get('trackingNumbers')?.value &&
+                (uldForm.get('trackingNumbers')?.touched ||
+                  uldForm.get('trackingNumbers')?.dirty),
+            }"
+          >
+            <ion-textarea
+              appUppercase
+              class="form-textarea"
+              cols="1"
+              formControlName="trackingNumbers"
+              maxlength="18"
+              type="text"
+              [autoGrow]="true"
+              [placeholder]="CONST.TRACKING_NUMBER_PLACEHOLDER"
+              (keypress)="commonUtils.preventSpecialCharacters($event)"
+            />
+            <ion-button
+              class="upload-btn"
+              fill="clear"
+              slot="end"
+              (click)="fileUpload()"
+            >
+              <ion-icon class="btn-icon" src="assets/upload.svg" />
+              <span class="btn-text"> {{ CONST.FILE_UPLOAD }} </span>
+            </ion-button>
+          </ion-item>
+          <div class="action-bar">
+            <ion-button
+              class="submit-btn"
+              [disabled]="uldForm.invalid"
+              (click)="submit()"
+            >
+              {{ CONST.SUBMIT }}
+            </ion-button>
+          </div>
+        </div>
+        @if (
+          uldForm.get("trackingNumbers")?.invalid &&
+          uldForm.get("trackingNumbers")?.value &&
+          (uldForm.get("trackingNumbers")?.touched ||
+            uldForm.get("trackingNumbers")?.dirty)
+        ) {
+          <p class="error-msg">
+            {{ CONST.INVALID_TRACKING_NUMBER }}
+          </p>
+        }
+      </ion-col>
+    </ion-row>
+
+    <!-- Uld/Loose Count-->
+    <ion-row>
+      <ion-col class="custom-col" size="auto">
+        <div class="md-control uld-count-items">
+          <p class="count">{{ CONST.ULD_COUNT }}: {{ uldCount }}</p>
+          <p class="count">{{ CONST.LOOSE_COUNT }}: {{ looseCount }}</p>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    @if (tableData.length > 0) {
+      <ion-row>
+        <ion-col>
+          <div
+            [style.opacity]="!tableData.length ? 0 : 1"
+            class="uld-count-table-container"
+          >
+            <app-table
+              #childTable
+              [requiredInputs]="{
+                maxHeight: 10,
+                data: tableData,
+                columns: COLUMN_CONFIG,
+                displayedColumns: displayedColumn,
+              }"
+            />
+          </div>
+        </ion-col>
+      </ion-row>
+    }
+
+    <div class="footer">
+      <ion-button class="next-btn footer-btn" (click)="closePopup()">
+        {{ CONST.DONE }}
+      </ion-button>
+    </div>
+  </form>
+</app-modal-frame>

@@ -1,0 +1,29 @@
+<app-modal-frame
+  [headerText]="CONSTS.HEADER"
+  [rightButton]="{
+    type: BUTTON_TYPES.REPORT_BUTTON,
+  }"
+  (emitExit)="onExit()"
+  (emitRightClick)="getReport()"
+>
+  <div class="manifest">
+    <form class="manifest-form report-form" [formGroup]="manifestForm">
+      <ion-row>
+        <ion-col size="12">
+          <div class="form-group form-group-lg no-margin">
+            <label class="big-label">{{ CONSTS.SORT_DATE }} </label>
+          </div>
+          <app-form-date-picker
+            class="report-date-picker"
+            formControlName="sortDate"
+            [requiredInputs]="{
+              minDate: minDate,
+              maxDate: maxDate,
+              value: manifestForm.get('sortDate')?.value,
+            }"
+          />
+        </ion-col>
+      </ion-row>
+    </form>
+  </div>
+</app-modal-frame>

@@ -1,0 +1,172 @@
+<div class="shipper-config">
+  <div class="shipper-config">
+    <app-table-header
+      [addItemInput]="{
+        hasIcon: true,
+        disabled: !isAddShipperConfigDisabled,
+      }"
+      [clearFilterInput]="{ hasIcon: false, disabled: false }"
+      [hasExcel]="false"
+      [headerInput]="{
+        hasHeader: true,
+        headerText: CONSTS.WELCOME_TEXT,
+      }"
+      [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 7 }"
+      [radioInput]="{
+        hasRadioButton: false,
+        firstOptionValue: '',
+        firstOptionName: '',
+        secondOptionValue: '',
+        secondOptionName: '',
+        radioHeader: '',
+        radioModel: '',
+      }"
+      (addItemEvent)="addShipperConfig()"
+      (clearFilterEvent)="clearAllFilters()"
+    />
+    <div class="shipper-config-table-container">
+      <!-- Table -->
+      <table class="shipper-config-table" mat-table [dataSource]="dataSource">
+        <caption>
+          Shipper Config
+        </caption>
+
+        <!-- Shipper Id -->
+        <ng-container matColumnDef="shipperId">
+          <th
+            *matHeaderCellDef
+            class="header"
+            class="portCode-headers"
+            mat-header-cell
+          >
+            <app-table-search-component
+              [requiredInputs]="{
+                columnName: COLUMNTEXT.SHIPPER_ID,
+                control: shipperIdData.formControl,
+                rightAlign: false,
+                placeholder: '',
+                max: 5,
+                allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+              }"
+              (emitSearch)="search()"
+            />
+          </th>
+
+          <td
+            *matCellDef="let config; let i = index"
+            headers="portCode-headers"
+            mat-cell
+          >
+            {{ config.shipperId }}
+          </td>
+        </ng-container>
+
+        <!-- PKG SLIC -->
+        <ng-container matColumnDef="code">
+          <th *matHeaderCellDef class="portCode-headers" mat-header-cell>
+            <ion-row class="th-text md">
+              {{ COLUMNTEXT.CODE }}
+            </ion-row>
+            <ion-row class="search-wrapper md" />
+          </th>
+
+          <td
+            *matCellDef="let config; let i = index"
+            class="left-data-column"
+            headers="portCode-headers"
+            mat-cell
+          >
+            {{ config.code }}
+          </td>
+        </ng-container>
+
+        <!-- Country -->
+        <ng-container matColumnDef="originCountry">
+          <th *matHeaderCellDef class="portCode-headers" mat-header-cell>
+            <ion-row class="th-text md">
+              {{ COLUMNTEXT.ORIGIN_COUNTRY }}
+            </ion-row>
+            <ion-row class="search-wrapper md" />
+          </th>
+
+          <td
+            *matCellDef="let config; let i = index"
+            class="left-data-column"
+            headers="portCode-headers"
+            mat-cell
+          >
+            {{ config.origCountry }}
+          </td>
+        </ng-container>
+
+        <!-- Region -->
+        <ng-container matColumnDef="originSlic">
+          <th *matHeaderCellDef class="large-header" mat-header-cell>
+            <ion-row class="th-text md">
+              {{ COLUMNTEXT.ORIGIN_SLIC }}
+            </ion-row>
+            <ion-row class="search-wrapper md" />
+          </th>
+
+          <td
+            *matCellDef="let config; let i = index"
+            class="left-data-column"
+            headers="region-headers"
+            mat-cell
+          >
+            {{ config.origSlic }}
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th *matHeaderCellDef class="action-headers" mat-header-cell>
+            <ion-row class="th-text"> {{ CONSTS.ACTIONS }} </ion-row>
+            <ion-row class="search-wrapper">
+              <div class="search-header-labels"></div>
+            </ion-row>
+          </th>
+          <td
+            *matCellDef="let config; let i = index"
+            headers="action-headers"
+            mat-cell
+          >
+            <!-- delete operation is still a WIP for back-end and will be disabled until work is completed -->
+            <!-- will be set by role from this context -->
+            <app-table-action-cell
+              [requiredInputs]="{
+                data: config,
+                hasEditButton: true,
+                editButtonDisabled: !canEditDeleteShipperConfig,
+                hasDeleteButton: true,
+                deleteButtonDisabled: !canEditDeleteShipperConfig,
+              }"
+              (emitDeleteButton)="onRemoveShipperConfig(config.shipperId)"
+              (emitEditButton)="editShipperConfiguration(config, i)"
+            />
+          </td>
+        </ng-container>
+
+        <tr
+          *matHeaderRowDef="displayedColumns; sticky: true"
+          mat-header-row
+        ></tr>
+
+        <tr
+          *matRowDef="let row; columns: displayedColumns; let i = index"
+          mat-row
+        ></tr>
+
+        <tr *matNoDataRow class="mat-row no-data-row">
+          <td
+            [attr.colspan]="displayedColumns.length"
+            class="mat-cell no-border message"
+          >
+            <app-no-results-found />
+          </td>
+        </tr>
+      </table>
+    </div>
+    <app-table-pagination [datasource]="dataSource" />
+  </div>
+</div>

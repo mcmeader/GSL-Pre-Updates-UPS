@@ -1,0 +1,170 @@
+<div class="location-group-page">
+  <!-- Table header -->
+  <app-table-header
+    [addItemInput]="{ hasIcon: false, disabled: true }"
+    [clearFilterInput]="{ hasIcon: false, disabled: true }"
+    [hasExcel]="false"
+    [headerInput]="{
+      hasHeader: true,
+      headerText: CONSTANTS.WELCOME_TEXT,
+    }"
+    [radioInput]="{ hasRadioButton: false }"
+  />
+  <div class="location-table">
+    <div class="left-container">
+      <!-- Table Header-->
+      <app-table-header
+        [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
+        [paddingInput]="{ hasCollapsedPadding: false }"
+        (addItemEvent)="addGroup()"
+        (clearFilterEvent)="clearAllFilters()"
+        (exportExcelEvent)="exportExcel()"
+      />
+
+      <!-- Table -->
+      <div #webview class="left-table-container">
+        <table matSort class="left-table" mat-table [dataSource]="dataSource">
+          <caption>
+            Location Group
+          </caption>
+          <!-- Group -->
+          <ng-container matColumnDef="code">
+            <th *matHeaderCellDef class="group-header" mat-header-cell>
+              <app-table-search-component
+                [requiredInputs]="{
+                  columnName: COLUMNTEXT.GROUP,
+                  control: groupData.formControl,
+                  rightAlign: false,
+                  placeholder: CONSTANTS.SEARCH_GROUP_PLACEHOLDER,
+                  max: 30,
+                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
+                }"
+                (emitSearch)="search()"
+              />
+            </th>
+            <td
+              *matCellDef="let location; let i = index"
+              class="left-data-column"
+              headers="group-headers"
+              mat-cell
+            >
+              <div class="text-container">{{ location?.code }}</div>
+            </td>
+          </ng-container>
+
+          <!-- Description -->
+          <ng-container matColumnDef="name">
+            <th *matHeaderCellDef class="description-header" mat-header-cell>
+              <app-table-search-component
+                [requiredInputs]="{
+                  columnName: COLUMNTEXT.DESCRIPTION_COL,
+                  control: descriptionData.formControl,
+                  rightAlign: false,
+                  placeholder: CONSTANTS.SEARCH_DESC_PLACEHOLDER,
+                  max: 20,
+                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
+                }"
+                (emitSearch)="search()"
+              />
+            </th>
+
+            <td
+              *matCellDef="let location; let i = index"
+              class="left-data-column"
+              headers="description-headers"
+              mat-cell
+            >
+              <div [title]="location.name">
+                {{ location?.name | slice: 0 : 30 }}
+                {{ location?.name?.length > 30 ? "..." : "" }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Number of Sites. -->
+          <ng-container matColumnDef="siteCount">
+            <th *matHeaderCellDef class="no-of-site-header" mat-header-cell>
+              <app-table-search-component
+                [requiredInputs]="{
+                  columnName: COLUMNTEXT.SITE_COUNT,
+                  control: noOfSiteData.formControl,
+                  rightAlign: true,
+                  placeholder: CONSTANTS.ENTER,
+                  max: 20,
+                  allowedSpecialChars: SPECIAL_CHARACTERS.ALPHABET_NUMBER,
+                }"
+                (emitSearch)="search()"
+              />
+            </th>
+
+            <td
+              *matCellDef="let location; let i = index"
+              class="align-right"
+              headers="noOfSites-headers"
+              mat-cell
+            >
+              {{ location?.siteCount }}
+            </td>
+          </ng-container>
+
+          <!-- Action -->
+          <ng-container matColumnDef="action">
+            <th *matHeaderCellDef mat-header-cell>
+              <ion-row class="action-header">
+                {{ COLUMNTEXT.ACTION }}
+              </ion-row>
+              <ion-row class="empty-block" />
+            </th>
+            <td
+              *matCellDef="let location; let i = index"
+              class="action-data"
+              headers="action-headers"
+              mat-cell
+            >
+              <ion-button
+                class="view-btn"
+                fill="clear"
+                onkeypress="getLinkedSite(location, i)"
+                (click)="getLinkedSite(location, i)"
+              >
+                <span class="btn-text">{{ CONSTANTS.VIEW_SITE }}</span>
+                <ion-icon class="icon" src="assets/arrow-right.svg" />
+              </ion-button>
+            </td>
+          </ng-container>
+
+          <tr
+            *matHeaderRowDef="displayedColumns; sticky: true"
+            mat-header-row
+          ></tr>
+          <tr
+            *matRowDef="let row; columns: displayedColumns; let i = index"
+            mat-row
+            [class]="{
+              'selected-row': i === selectedIndex,
+            }"
+          ></tr>
+
+          <tr *matNoDataRow class="mat-row no-data-row">
+            <td
+              [attr.colspan]="displayedColumns.length"
+              class="mat-cell no-border"
+            >
+              <app-no-results-found />
+            </td>
+          </tr>
+        </table>
+      </div>
+      <app-table-pagination [datasource]="dataSource" />
+    </div>
+    <div class="right-container">
+      @if (selectedGroup()) {
+        <app-linked-sites
+          [group]="selectedGroup()"
+          [isDeleteDisabled]="isDeleteDisabled"
+          (linkSiteChanges)="getLocationGroup()"
+        />
+      }
+    </div>
+  </div>
+</div>

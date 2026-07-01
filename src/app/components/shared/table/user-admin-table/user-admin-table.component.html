@@ -1,0 +1,346 @@
+<div class="user-admin">
+  <app-table-header
+    [addItemInput]="{
+      hasIcon: requiredInputs().isAdminSearch && canAddUsers,
+      disabled: false,
+    }"
+    [clearFilterInput]="{ hasIcon: true, disabled: !isFilterEnabled }"
+    [headerInput]="{
+      hasHeader: true,
+      headerText: requiredInputs().headerText,
+    }"
+    [paddingInput]="{ hasCollapsedPadding: true, rightPadding: 10 }"
+    [radioInput]="{
+      hasRadioButton: requiredInputs().hasRadioButton,
+      firstOptionValue: firstOption()?.value ?? '',
+      firstOptionName: firstOption()?.name ?? '',
+      secondOptionValue: secondOption()?.value ?? '',
+      secondOptionName: secondOption()?.name ?? '',
+      radioHeader: radioInput()?.header ?? '',
+      radioModel: radioInput()?.model ?? '',
+    }"
+    (addItemEvent)="addUser()"
+    (clearFilterEvent)="clearAllFilters()"
+    (exportExcelEvent)="exportExcel()"
+    (exportRadioButtonChange)="emitRadioButtonChange($event)"
+  />
+  <div
+    [class.admin-search-screen]="requiredInputs().isAdminSearch"
+    class="user-admin-table-container"
+  >
+    <table class="user-admin-table" mat-table [dataSource]="dataSource">
+      <caption>
+        User Admin
+      </caption>
+      <!-- User ID -->
+      <ng-container matColumnDef="loginId">
+        <th *matHeaderCellDef id="user-id-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.USER_ID,
+              control: userIdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 10,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="user-id-headers"
+          mat-cell
+          onkeypress="viewUser(admin)"
+          (click)="viewUser(admin)"
+        >
+          <a class="selectable">
+            {{ admin.loginId }}
+          </a>
+        </td>
+      </ng-container>
+
+      <!-- Employee ID -->
+      <ng-container matColumnDef="employeeId">
+        <th *matHeaderCellDef id="employee-id-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.EMPLOYEE_ID,
+              control: employeeIdData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 15,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="employee-id-headers"
+          mat-cell
+          onkeypress="viewUser(admin)"
+          (click)="viewUser(admin)"
+        >
+          <a class="selectable">
+            {{ admin.employeeId }}
+          </a>
+        </td>
+      </ng-container>
+
+      <!-- Last name -->
+      <ng-container matColumnDef="familyName">
+        <th *matHeaderCellDef id="last-name-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LAST_NAME,
+              control: lastNameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 30,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_ONLY,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="last-name-headers"
+          mat-cell
+        >
+          {{ admin.familyName }}
+        </td>
+      </ng-container>
+
+      <!-- First name -->
+      <ng-container matColumnDef="givenName">
+        <th *matHeaderCellDef id="first-name-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.FIRST_NAME,
+              control: firstNameData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 30,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_ONLY,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="first-name-headers"
+          mat-cell
+        >
+          {{ admin.givenName }}
+        </td>
+      </ng-container>
+
+      <!-- Location Group -->
+      <ng-container matColumnDef="locationGroupCode">
+        <th *matHeaderCellDef id="location-group-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LOCATION_GROUP,
+              control: locationGroupData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 19,
+              allowedSpecialChars: SPECIAL_CHARS.ADDRESS,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="location-group-headers"
+          mat-cell
+        >
+          {{ admin.locationGroupCode }}
+        </td>
+      </ng-container>
+
+      <!-- Location -->
+      <ng-container matColumnDef="locationCode">
+        <th *matHeaderCellDef id="location-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LOCATION,
+              control: locationData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 19,
+              allowedSpecialChars: SPECIAL_CHARS.ADDRESS,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="location-headers"
+          mat-cell
+        >
+          {{ admin.locationCode }}
+        </td>
+      </ng-container>
+
+      <!-- User Role -->
+      <ng-container matColumnDef="roleName">
+        <th *matHeaderCellDef id="user-role-headers" mat-header-cell>
+          <app-table-header-dropdown
+            [requiredInputs]="{
+              columnText: COLUMNTEXT.USER_ROLE,
+              searchResults: roles,
+              resetData: resetSelectDropdowns,
+              textInputWidth: 175,
+            }"
+            (checkboxesUpdated)="
+              onStatusChangeForDropdown($event, userRoleData)
+            "
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 0)
+            "
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="user-role-headers"
+          mat-cell
+        >
+          {{ admin.roleName }}
+        </td>
+      </ng-container>
+
+      <!-- Email -->
+      <ng-container matColumnDef="email">
+        <th *matHeaderCellDef id="email-headers" mat-header-cell>
+          <ion-row class="th-text"> {{ COLUMNTEXT.EMAIL }} </ion-row>
+          <ion-row class="search-wrapper">
+            <div class="search-header-labels"></div>
+          </ion-row>
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="email-headers"
+          mat-cell
+        >
+          {{ admin.email }}
+        </td>
+      </ng-container>
+
+      <!-- Last Logged In-->
+      <ng-container matColumnDef="lastLoggedIn">
+        <th *matHeaderCellDef id="last-login-headers" mat-header-cell>
+          <app-table-search-component
+            [requiredInputs]="{
+              columnName: COLUMNTEXT.LAST_LOGIN,
+              control: lastLoginData.formControl,
+              rightAlign: false,
+              placeholder: '',
+              max: 19,
+              allowedSpecialChars: SPECIAL_CHARS.ALPHABET_NUMBER,
+            }"
+            (emitSearch)="search()"
+          />
+        </th>
+        <td
+          *matCellDef="let admin"
+          class="left-data-column"
+          headers="last-login-headers"
+          mat-cell
+        >
+          {{ admin.lastLoggedIn ?? "" }}
+        </td>
+      </ng-container>
+
+      <!-- Status -->
+      <ng-container matColumnDef="enabled">
+        <th *matHeaderCellDef id="status-headers" mat-header-cell>
+          <app-table-dropdown-status
+            [requiredInputs]="{
+              header: CONSTS.ACTIVE,
+              data: statusData,
+              resetData: resetSelectDropdowns,
+              showDropdown: dropdownOpen[1] ?? false,
+            }"
+            (dropdownChange)="
+              dropdownOpen = commonUtils.updateDropdown(dropdownOpen, 1)
+            "
+            (emitStatusChange)="onStatusChangeForDropdown($event, statusData)"
+          />
+        </th>
+
+        <td
+          *matCellDef="let admin"
+          class="extra-left-data-column"
+          headers="status-headers"
+          mat-cell
+        >
+          <img
+            alt="admin-status"
+            [src]="
+              admin.enabled ? 'assets/check-circle.svg' : 'assets/cancel.svg'
+            "
+          />
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="action">
+        <th *matHeaderCellDef id="action-headers" mat-header-cell>
+          <ion-row class="th-text">
+            <span>{{ CONSTS.ACTIONS }}</span>
+          </ion-row>
+          <ion-row class="search-wrapper">
+            <div class="search-header-labels"></div>
+          </ion-row>
+        </th>
+        <td *matCellDef="let admin" headers="action-headers" mat-cell>
+          @if (canEditUsers || canDeleteUsers) {
+            <app-table-action-cell
+              [requiredInputs]="{
+                data: admin,
+                hasEditButton: true,
+                editButtonDisabled: !canEditUsers,
+                hasDeleteButton: true,
+                deleteButtonDisabled: !canDeleteUsers || admin.enabled === true,
+              }"
+              (emitDeleteButton)="removeUser(admin)"
+              (emitEditButton)="editUser(admin)"
+            />
+          }
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+      <tr
+        *matRowDef="let row; columns: displayedColumns"
+        [class.selectedRow]="selectedUser === row"
+        mat-row
+      ></tr>
+
+      <tr *matNoDataRow class="mat-row no-data-row">
+        <td [attr.colspan]="displayedColumns.length" class="mat-cell no-border">
+          <app-no-results-found />
+        </td>
+      </tr>
+    </table>
+  </div>
+  <app-table-pagination [datasource]="dataSource" />
+</div>

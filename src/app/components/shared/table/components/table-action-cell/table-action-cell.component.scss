@@ -1,0 +1,35 @@
+.row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  align-items: center;
+  border: none;
+  height: 100%;
+  width: 100%;
+  margin-right: 0;
+  margin-left: -5px;
+
+  .button-for-icons {
+    width: 32px;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    border: none;
+    overflow: hidden;
+    outline: none;
+
+    & .action-edit-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    & .action-delete-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .active {
+      transform: scale(1.37);
+      cursor: pointer;
+    }
+  }
+}

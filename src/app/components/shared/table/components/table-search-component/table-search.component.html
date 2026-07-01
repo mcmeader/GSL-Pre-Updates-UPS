@@ -1,0 +1,49 @@
+<ion-row
+  [class.align-header-right]="requiredInputs().rightAlign"
+  class="th-text"
+>
+  {{ requiredInputs().columnName }}
+  @if (isSort()) {
+    <ion-button
+      class="sorting-btn"
+      fill="clear"
+      size="small"
+      (click)="onSortChange()"
+    >
+      <ion-icon class="btn-icon" src="assets/sort-up-down.svg" />
+    </ion-button>
+  }
+</ion-row>
+<ion-row
+  [class.align-search-right]="requiredInputs().rightAlign"
+  class="search-wrapper"
+>
+  <ion-col size="11">
+    <ion-input
+      class="input-container"
+      fill="outline"
+      [autocapitalize]="autoCapitalizeCharacters()"
+      [formControl]="requiredInputs().control"
+      [maxlength]="requiredInputs().max"
+      [placeholder]="requiredInputs().placeholder"
+      [type]="InputType.text"
+      (keypress)="preventSpecialCharacters($event)"
+      (keyup)="search($event)"
+    />
+    <div
+      class="clear-search-text-icons"
+      onkeypress="clearText()"
+      (click)="clearText()"
+    >
+      <img
+        alt="cancel"
+        [src]="
+          requiredInputs().control.value.length > 0
+            ? 'assets/clear-text-field.svg'
+            : 'assets/search.svg'
+        "
+        [class.active-click]="requiredInputs().control.value.length > 0"
+      />
+    </div>
+  </ion-col>
+</ion-row>

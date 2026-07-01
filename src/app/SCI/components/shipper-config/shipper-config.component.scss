@@ -1,0 +1,188 @@
+.shipper-config {
+  max-width: -webkit-fill-available;
+  max-width: -moz-available;
+
+  .shipper-config-table-container {
+    margin: 1.5rem 2.5rem 1rem;
+    border-left: 1px solid #979797;
+    border-right: 1px solid #979797;
+    border-bottom: 1px solid #979797;
+    height: 64vh;
+    overflow: auto;
+
+    .shipper-config-table {
+      max-height: calc(90vh - 130px);
+
+      .left-data-column {
+        text-align: left !important;
+        padding-left: 12px !important;
+      }
+
+      .right-data-column {
+        text-align: right !important;
+        padding-right: 12px !important;
+      }
+
+      .header {
+        width: 20%;
+        min-width: 250px;
+      }
+
+      .large-header {
+        width: 25%;
+        min-width: 280px;
+      }
+
+      .location-code-headers {
+        width: 154px;
+      }
+
+      .location-name-headers {
+        width: 256px;
+      }
+
+      .timezone-headers {
+        width: 247px;
+      }
+
+      .group-code-headers {
+        width: 272px;
+      }
+
+      .actions-headers {
+        width: 139px;
+      }
+
+      .th-text {
+        display: flex;
+        align-items: center;
+        justify-content: left;
+        background-color: #e4e4e4;
+        border-bottom: 1px solid #9b9b9b;
+        border-right: 1px solid #9b9b9b;
+        border-top: 1px solid #9b9b9b;
+        font-size: 12px;
+        font-family: Roboto, "Helvetica Neue", sans-serif;
+        height: 30px;
+        padding-left: 1rem;
+        font-weight: 500;
+      }
+
+      .search-wrapper {
+        justify-content: left;
+        align-items: center;
+        min-height: 70px;
+        padding-left: 16px;
+      }
+
+      .mat-mdc-row {
+        &:nth-child(even) {
+          background-color: #ededed;
+        }
+      }
+
+      .custom-select {
+        .ng-select-container {
+          .ng-value {
+            &-label {
+              color: black !important;
+            }
+            &-container {
+              .ng-placeholder {
+                font-size: 14px;
+              }
+            }
+          }
+        }
+        .ng-dropdown-panel {
+          &-items {
+            max-height: 140px !important;
+          }
+          .ng-option {
+            &-label {
+              color: black !important;
+            }
+          }
+        }
+
+        &.device-status-dropdown {
+          width: 100px;
+          margin: 16px auto 16px 22px;
+        }
+      }
+      td.timezone-column-data {
+        text-align: left !important;
+        padding-left: 34px !important;
+      }
+
+      .no-data-row {
+        width: 100%;
+      }
+      ::ng-deep {
+        .dropdown-container {
+          justify-content: left;
+          padding-left: 16px;
+        }
+        .no-results {
+          margin: 24px;
+        }
+      }
+    }
+  }
+}
+
+.admin-search-screen {
+  //Overwrite the max table height so it fit on admin search screen
+  height: 67vh !important;
+}
+
+:host {
+  app-table-sorting-box {
+    width: 100% !important;
+  }
+
+  ::ng-deep {
+    .ng-select-container {
+      border-radius: 2px;
+      height: 2.5rem;
+      .ng-arrow {
+        border-color: #282829 transparent transparent;
+      }
+      .ng-value-container {
+        justify-content: center;
+      }
+    }
+
+    &.ng-select-opened {
+      z-index: 4;
+      .ng-select-container .ng-arrow {
+        border-color: transparent transparent #282829;
+      }
+    }
+
+    .ng-dropdown-panel {
+      &-items {
+        .ng-option {
+          border-bottom: 1px solid #aeaeae;
+        }
+      }
+    }
+
+    // Post angular 17 update
+    & .mdc-data-table__cell {
+      padding: 1rem !important;
+    }
+    & .mdc-data-table__header-cell {
+      padding: 0 !important;
+      text-align: center !important;
+    }
+
+    .mat-sort-header-container {
+      display: block;
+    }
+
+    .mat-sort-header-arrow {
+      display: none;
+    }
+  }
+}

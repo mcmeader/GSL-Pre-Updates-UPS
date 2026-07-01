@@ -1,0 +1,110 @@
+<ion-row class="th-text">
+  <ion-col>
+    {{ requiredInputs().header }}
+  </ion-col>
+</ion-row>
+<ion-row class="dropdown-search-wrapper">
+  <div [style.width.px]="dropdownWidth()" class="checkbox-search">
+    @if (showTooltip) {
+      <div
+        #tooltip="matTooltip"
+        class="custom-filter-container"
+        onkeypress="updateDropdown()"
+        [matTooltip]="toolTipText"
+        [matTooltipPosition]="'right'"
+        (click)="updateDropdown()"
+      >
+        <span class="selected-icon">
+          @switch (displayedData) {
+            @case (ImageOptions.ALL_SELECTED) {
+              <div>
+                {{ displayedData }}
+              </div>
+            }
+            @case (ImageOptions.ACTIVE) {
+              <img alt="active" class="icon" src="assets/check-circle.svg" />
+            }
+            @case (ImageOptions.SUSPENDED) {
+              <img alt="yield" class="icon" src="assets/yield.svg" />
+            }
+            @case (ImageOptions.DEACTIVATED) {
+              <img alt="cancel" class="icon" src="assets/cancel.svg" />
+            }
+            @default {
+              <div class="dropdown-text">{{ displayedData }}</div>
+            }
+          }
+        </span>
+
+        <img alt="search" src="assets/arrow-dropdown.svg" />
+      </div>
+    }
+    @if (!showTooltip) {
+      <div
+        class="custom-filter-container"
+        onkeypress="updateDropdown()"
+        (click)="updateDropdown()"
+      >
+        <span class="selected-icon">
+          @switch (displayedData) {
+            @case (ImageOptions.ALL_SELECTED) {
+              <div>
+                {{ displayedData }}
+              </div>
+            }
+            @case (ImageOptions.ACTIVE) {
+              <img alt="active" class="icon" src="assets/check-circle.svg" />
+            }
+            @case (ImageOptions.SUSPENDED) {
+              <img alt="yield" class="icon" src="assets/yield.svg" />
+            }
+            @case (ImageOptions.DEACTIVATED) {
+              <img alt="cancel" class="icon" src="assets/cancel.svg" />
+            }
+            @default {
+              <div class="dropdown-text">{{ displayedData }}</div>
+            }
+          }
+        </span>
+
+        <img alt="search" src="assets/arrow-dropdown.svg" />
+      </div>
+    }
+    @if (requiredInputs().showDropdown) {
+      <div class="search-results">
+        <ion-item-group [style.width.px]="dropdownWidth()" class="item-group">
+          <ion-item
+            lines="none"
+            onkeypress="onAllSelect()"
+            (click)="onAllSelect()"
+          >
+            <ion-checkbox
+              class="checkbox dropdown-text"
+              justify="start"
+              labelPlacement="end"
+              slot="start"
+              [(ngModel)]="allOptionsSelected"
+            >
+              <div>
+                {{ SELECT_ALL }}
+              </div>
+            </ion-checkbox>
+          </ion-item>
+          @for (status of statusOptions; track status) {
+            <ion-item
+              #tooltip="matTooltip"
+              lines="none"
+              onkeypress="statusChange()"
+              [matTooltip]="status.id"
+              [matTooltipPosition]="'right'"
+              (click)="statusChange()"
+            >
+              <ion-checkbox slot="start" [(ngModel)]="status.selected" />
+              <img alt="status" [src]="status.src" />
+            </ion-item>
+          }
+        </ion-item-group>
+      </div>
+    }
+  </div>
+</ion-row>

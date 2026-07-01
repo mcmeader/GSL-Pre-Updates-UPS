@@ -1,0 +1,110 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 3.125rem;
+  width: calc(100vw - 50px);
+  margin: auto 0;
+  padding: 0px;
+
+  & .icon {
+    height: 3.125rem;
+    cursor: pointer;
+    width: 3.125rem;
+    float: left;
+    margin-top: -1px;
+  }
+
+  & .icon-fail {
+    height: 3.125rem;
+    cursor: pointer;
+    width: 3.125rem;
+    float: left;
+    margin-top: -1px;
+    margin-left: -1px;
+  }
+
+  & .text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0px;
+    text-align: center;
+  }
+
+  & .nav-open {
+    padding-left: 10.45vw;
+  }
+
+  & .background-success {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: inherit;
+    background-color: rgba(51, 153, 0, 0.2);
+    border: 1px solid rgb(144, 216, 109);
+  }
+
+  & .caution-container {
+    display: flex;
+    flex-direction: column;
+
+    & .background-caution {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      width: inherit;
+      background-color: rgba(255, 181, 0, 0.2);
+      border: 1px solid rgba(255, 181, 0, 1);
+    }
+
+    & .file-upload-response-container {
+      z-index: 1000;
+      background-color: #fff !important;
+      height: auto;
+
+      & .results-from-upload {
+        display: flex;
+        max-height: 300px;
+        overflow-y: auto;
+        flex-direction: column;
+        background-color: rgba(255, 181, 0, 0.2);
+        border: 1px solid rgba(255, 181, 0, 1);
+        border-top: none;
+        padding: 10px;
+        width: calc(100vw - 50px);
+      }
+    }
+  }
+
+  & .fail-container {
+    display: flex;
+    flex-direction: column;
+
+    & .background-fail {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      width: inherit;
+      background-color: rgba(204, 0, 0, 0.2);
+      border: 1px solid rgba(204, 0, 0, 1);
+    }
+
+    & .error-message {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      text-align: center;
+      background-color: #c003;
+      width: min-content;
+      border: 1px solid rgb(204, 0, 0);
+      border-top: none;
+      padding: 10px;
+      width: calc(100vw - 50px);
+    }
+  }
+}

@@ -1,0 +1,159 @@
+<app-modal-frame
+  [headerText]="CONST.HEADER"
+  [leftButton]="{
+    type: BUTTON_TYPES.BACK_BUTTON,
+  }"
+  [rightButton]="{
+    text: CONST.SUBMIT,
+    type: BUTTON_TYPES.TEXT_BUTTON,
+  }"
+  (emitExit)="onClose()"
+  (emitLeftClick)="onClose()"
+  (emitRightClick)="submit()"
+>
+  <div class="transfer-uld-container" [formGroup]="transferUldForm">
+    <ion-row class="mb-24">
+      <!-- Sort date -->
+      <ion-col class="plr-8 disabled-form-control" size="3">
+        <app-form-text-field
+          formControlName="sortDate"
+          [disabled]="true"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.SORT_DATE,
+            max: 100,
+            min: 0,
+            control: 'sortDate',
+          }"
+        />
+      </ion-col>
+
+      <ion-col class="plr-8 disabled-form-control" size="3">
+        <!-- Load name -->
+        <app-form-text-field
+          formControlName="loadName"
+          [disabled]="true"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.LOAD_NAME,
+            max: 100,
+            min: 0,
+            control: 'loadName',
+          }"
+        />
+      </ion-col>
+
+      <ion-col class="plr-8 disabled-form-control" size="3">
+        <!-- Equipment Number -->
+        <app-form-text-field
+          formControlName="equipmentNumber"
+          [disabled]="true"
+          [regexType]="SPECIAL_CHARS"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.EQUIPMENT_NUMBER,
+            max: 11,
+            min: 0,
+            control: 'equipmentNumber',
+          }"
+        />
+      </ion-col>
+
+      <ion-col class="plr-8 disabled-form-control" size="2">
+        <!-- origin Sort -->
+        <app-form-text-field
+          formControlName="originSort"
+          [disabled]="true"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.ORIGIN_SORT,
+            max: 100,
+            min: 0,
+            control: 'originSort',
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <ion-row class="mb-24">
+      <ion-col class="plr-8" size="3">
+        <!-- EquipmentNumber second -->
+        <app-form-text-field
+          formControlName="equipmentNumberSecond"
+          [regexType]="SPECIAL_CHARS"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.EQUIPMENT_NUMBER,
+            max: 11,
+            min: 0,
+            control: 'sortDate',
+          }"
+        />
+      </ion-col>
+      <ion-col class="plr-8" size="3">
+        <!-- Equipment Type -->
+        <app-form-select
+          formControlName="equipmentType"
+          [isSearchable]="false"
+          [required]="false"
+          [requiredInputs]="{
+            label: CONST.EQUIPMENT_TYPE,
+            options: equipmentTypeOptions,
+          }"
+        />
+      </ion-col>
+      <ion-col class="plr-8" size="3">
+        <!-- destCountry -->
+        <app-form-text-field
+          formControlName="destCountry"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.DEST_COUNTRY,
+            max: 18,
+            min: 0,
+            control: 'sortDate',
+          }"
+        />
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col class="plr-8" size="3">
+        <!-- destination slic -->
+        <app-form-text-field
+          formControlName="destSlic"
+          [required]="false"
+          [requiredInputs]="{
+            labelText: CONST.DESTINATION_SLIC,
+            max: 18,
+            min: 0,
+            control: 'sortDate',
+          }"
+        />
+      </ion-col>
+
+      <ion-col class="plr-8" size="3">
+        <!-- Destination Sort -->
+        <app-form-select
+          formControlName="destSort"
+          [isSearchable]="false"
+          [required]="false"
+          [requiredInputs]="{
+            label: CONST.DESTINATION_SORT,
+            options: sortOptions,
+          }"
+        />
+      </ion-col>
+      <ion-col class="plr-8" size="3">
+        <!-- Service Level -->
+        <app-form-select
+          formControlName="serviceLevel"
+          [isSearchable]="false"
+          [required]="false"
+          [requiredInputs]="{
+            label: CONST.SERVICE_LEVEL,
+            options: serviceLevelOptions,
+          }"
+        />
+      </ion-col>
+    </ion-row>
+  </div>
+</app-modal-frame>

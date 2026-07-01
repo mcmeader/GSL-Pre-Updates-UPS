@@ -1,0 +1,93 @@
+<div
+  [style.max-height.rem]="requiredInputs().maxHeight"
+  class="table-container"
+>
+  <table matSort class="app-table" mat-table [dataSource]="dataSource">
+    <caption>
+      Table
+    </caption>
+    @for (column of requiredInputs().columns; track column; let i = $index) {
+      <ng-container [matColumnDef]="column.key">
+        <th
+          *matHeaderCellDef
+          [attr.mat-sort-header]="!!column.canSort"
+          class="table-header"
+          mat-header-cell
+          [class]="column?.headerClass ? column?.headerClass : ''"
+        >
+          @if (
+            !!column?.hasCustomHeader && customInputs()?.customHeader;
+            as customHeader
+          ) {
+            <ng-container
+              [ngTemplateOutlet]="customInputs()?.customHeader"
+              [ngTemplateOutletContext]="{
+                $implicit: column,
+                columnItem: column,
+                columnConfig: column,
+                index: i,
+              }"
+            />
+          } @else {
+            <ion-row class="th-text">
+              {{
+                column.isUpperCase ? (column.title | uppercase) : column.title
+              }}</ion-row
+            >
+            @if (customInputs()?.customHeader) {
+              <div class="custom-header-empty-size"></div>
+            }
+          }
+        </th>
+
+        <td
+          *matCellDef="let columnData; let i = index"
+          [attr.rowspan]="!!column?.hasRowSpan && getRowSpan(column.key, i)"
+          [class.border-right]="column?.hasRowSpan"
+          [style.display]="
+            !!column?.hasRowSpan && (getRowSpan(column.key, i) ? '' : 'none')
+          "
+          mat-cell
+          [class]="
+            groupInputs().groupFieldName &&
+            getGroupClass(groupInputs().groupFieldName, i + 1)
+          "
+        >
+          @if (
+            !!column?.hasRender && customInputs()?.customColumn;
+            as customColumn
+          ) {
+            <ng-container
+              [ngTemplateOutlet]="customColumn"
+              [ngTemplateOutletContext]="{
+                $implicit: columnData,
+                columnItem: columnData,
+                columnConfig: column,
+                index: i,
+              }"
+            />
+          } @else {
+            {{ columnData[column.key] }}
+          }
+        </td>
+      </ng-container>
+    }
+
+    <tr
+      *matHeaderRowDef="requiredInputs().displayedColumns"
+      mat-header-row
+    ></tr>
+    <tr
+      *matRowDef="let row; columns: requiredInputs().displayedColumns"
+      mat-row
+    ></tr>
+    <tr *matNoDataRow class="mat-row no-data-row">
+      <td
+        [attr.colspan]="requiredInputs().displayedColumns.length"
+        class="mat-cell no-border message"
+      >
+        <app-no-results-found />
+      </td>
+    </tr>
+  </table>
+</div>

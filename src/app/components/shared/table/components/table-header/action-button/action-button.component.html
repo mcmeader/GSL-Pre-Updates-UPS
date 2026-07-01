@@ -1,0 +1,12 @@
+<div class="action-button-wrapper">
+  <ion-button
+    class="action-button"
+    [fill]="buttonFill()"
+    (click)="addItem.emit()"
+  >
+    <ion-icon class="icon" slot="start" [src]="requiredInputs().src" />
+    <div class="button-text" slot="end">
+      {{ requiredInputs().buttonText }}
+    </div>
+  </ion-button>
+</div>

@@ -1,0 +1,11 @@
+<ion-button
+  class="file-upload-btn"
+  fill="outline"
+  [disabled]="disabled()"
+  (click)="uploadClick.emit()"
+>
+  <ion-icon src="assets/upload.svg" />
+  <span class="upload-text">
+    {{ CONSTS.FILE_UPLOAD }}
+  </span>
+</ion-button>

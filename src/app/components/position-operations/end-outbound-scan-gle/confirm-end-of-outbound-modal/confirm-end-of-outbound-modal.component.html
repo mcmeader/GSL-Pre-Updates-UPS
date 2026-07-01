@@ -1,0 +1,25 @@
+<app-modal-frame [hasHeaderCloseButton]="false" [headerText]="CONST.HEADER">
+  <div class="confirm-end-scan-modal">
+    <div class="confirm-end-scan-modal-body">
+      <div class="message">{{ CONST.MOVEMENT }}: {{ data.movement }}</div>
+      <div class="message">{{ CONST.DEPART_DATE }}: {{ data.departDate }}</div>
+    </div>
+    <ion-row class="ion-justify-content-between">
+      <ion-button
+        class="back-btn"
+        fill="outline"
+        onkeypress="dialogRef.close()"
+        (click)="dialogRef.close()"
+      >
+        {{ CONST.BACK }}
+      </ion-button>
+      <ion-button
+        class="end-btn"
+        onkeypress="endOutboundScan()"
+        (click)="endOutboundScan()"
+      >
+        {{ CONST.END }}
+      </ion-button>
+    </ion-row>
+  </div>
+</app-modal-frame>

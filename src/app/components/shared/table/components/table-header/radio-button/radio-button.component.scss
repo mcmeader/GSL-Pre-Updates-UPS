@@ -1,0 +1,27 @@
+.radio-group-container {
+  margin-left: 1rem;
+
+  .form-group {
+    margin-right: 2rem;
+    color: #212121;
+    font-size: 14px;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+
+    .radio-group {
+      display: flex;
+      flex-direction: row;
+    }
+
+    .form-control {
+      cursor: pointer;
+      margin-right: 2rem;
+      --color-checked: #64b5f6;
+    }
+  }
+
+  ::ng-deep {
+    .helper-text {
+      margin-bottom: 10px;
+    }
+  }
+}

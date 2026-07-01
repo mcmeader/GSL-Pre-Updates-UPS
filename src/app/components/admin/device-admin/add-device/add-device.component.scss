@@ -1,0 +1,53 @@
+.add-device-form {
+  .card-content {
+    margin: 2.5rem 2rem;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+
+    ion-col {
+      font-size: 12px;
+      color: #212121;
+      padding-right: 2rem;
+    }
+  }
+}
+
+.profile-headers {
+  font-size: 12px;
+}
+
+.profile-values {
+  font-size: 16px;
+  margin-top: 0.75rem;
+}
+
+.footer-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 0 2rem;
+  width: 100%;
+
+  .continue-button {
+    --background: #2196f3;
+    height: 2rem;
+    width: 5.25rem;
+    text-transform: none;
+  }
+
+  .reset-button {
+    --border-color: #2196f3;
+    --color: #2196f3;
+    --border-width: 1px;
+    --border-radius: 5px;
+    height: 35px;
+    width: 70px;
+    text-transform: none;
+  }
+}
+
+.button-text {
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 18.75px;
+  text-align: left;
+}

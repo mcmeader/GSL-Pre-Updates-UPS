@@ -1,0 +1,62 @@
+<form [formGroup]="form()">
+  <ion-row class="revenue-config-row">
+    <ion-col size="4">
+      <app-form-text-field
+        formControlName="maxDimension"
+        [regexType]="REGEX"
+        [requiredInputs]="{
+          labelText: CONSTANTS.MAX_DIMENSION,
+          max: 5,
+          min: 0,
+          control: 'maxDimension',
+        }"
+        [suffix]="getUnit('dimension')"
+        [type]="'number'"
+      />
+    </ion-col>
+    <ion-col push="1" size="4">
+      <app-form-text-field
+        formControlName="minDimension"
+        [regexType]="REGEX"
+        [requiredInputs]="{
+          labelText: CONSTANTS.MIN_DIMENSION,
+          max: 5,
+          min: 0,
+          control: 'minDimension',
+        }"
+        [suffix]="getUnit('dimension')"
+        [type]="'number'"
+      />
+    </ion-col>
+  </ion-row>
+  <ion-row class="revenue-config-row">
+    <ion-col size="4">
+      <app-form-text-field
+        formControlName="maxWeight"
+        [regexType]="REGEX"
+        [requiredInputs]="{
+          labelText: CONSTANTS.MAX_WEIGHT,
+          max: 6,
+          min: 0,
+          control: 'maxWeight',
+        }"
+        [suffix]="getUnit('weight')"
+        [type]="'number'"
+      />
+    </ion-col>
+    <ion-col push="1" size="4">
+      <app-form-text-field
+        formControlName="minWeight"
+        [regexType]="REGEX"
+        [requiredInputs]="{
+          labelText: CONSTANTS.MIN_WEIGHT,
+          max: 6,
+          min: 0,
+          control: 'minWeight',
+        }"
+        [suffix]="getUnit('weight')"
+        [type]="'number'"
+      />
+    </ion-col>
+  </ion-row>
+</form>
